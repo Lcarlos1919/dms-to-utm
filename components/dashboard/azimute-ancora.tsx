@@ -257,7 +257,7 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
                           <label key={i} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 ${i === candidataIdx ? "border-lime-500 bg-lime-500/10" : "border-zinc-800"}`}>
                             <input type="radio" name="candidata" className="mt-1" checked={i === candidataIdx} onChange={() => { setCandidataIdx(i); setModo("base") }} />
                             <span className="text-zinc-300">
-                              Posição {i + 1}: {c.vertice} no {descreverCanto([c.este, c.norte], dados.base.anel)} · {c.sobreDivisa}/{c.total} vértices na divisa · {c.dentro}/{c.total} dentro
+                              Posição {i + 1}: {c.vertice} no {descreverCanto([c.este, c.norte], dados.base?.anel ?? [])} · {c.sobreDivisa}/{c.total} vértices na divisa · {c.dentro}/{c.total} dentro
                               <span className="text-zinc-500"> · pontuação {c.pontuacao}</span>
                             </span>
                           </label>

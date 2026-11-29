@@ -254,6 +254,7 @@ export function conferirLoteComMemorial(q: Consulta, lote: LoteBase, areaMemoria
 
 /** Descreve em palavras onde fica o ponto no lote: "canto sudoeste do lote". `anel` e `ponto` no mesmo CRS plano (UTM). */
 export function descreverCanto(ponto: [number, number], anel: [number, number][]): string {
+  if (!anel.length) return 'canto do lote';
   const cx = anel.reduce((a, p) => a + p[0], 0) / anel.length, cy = anel.reduce((a, p) => a + p[1], 0) / anel.length;
   const dx = ponto[0] - cx, dy = ponto[1] - cy;
   const ang = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360; // 0 = norte, 90 = leste
