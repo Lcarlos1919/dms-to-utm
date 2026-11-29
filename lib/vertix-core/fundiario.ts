@@ -52,11 +52,14 @@ export function nomeCasa(nomeMemorial: string | undefined, nomeBase: string): bo
   return palavras.length > 0 && palavras.every(w => alvo.includes(w));
 }
 
+/** "05" e "5" são a mesma gleba; "2A" e "02A" também. */
+export const glebaIgual = (a: unknown, b: unknown) => normalizar(a).replace(/^0+(?=\d)/, '') === normalizar(b).replace(/^0+(?=\d)/, '');
+
 function confere(q: Consulta, nome: string, gleba: string, lote: string) {
   const ql = normalizar(q.lote), l = normalizar(lote);
   return {
     nome: nomeCasa(q.nomeGleba, nome),
-    gleba: !q.gleba || normalizar(gleba) === normalizar(q.gleba),
+    gleba: !q.gleba || glebaIgual(gleba, q.gleba),
     lote: l === ql || (!!numeroInicial(ql) && numeroInicial(ql) === numeroInicial(l)),
   };
 }
@@ -213,4 +216,48 @@ export function aneilParaUtm(anel: Anel, fuso: number): [number, number][] {
   const pts = anel.map(([lo, la]) => { const u = lonLatParaUtm(lo, la, fuso); return [u.E, u.N] as [number, number]; });
   const [a, z] = [pts[0], pts[pts.length - 1]];
   return a[0] === z[0] && a[1] === z[1] ? pts.slice(0, -1) : pts;
+}
+
+// ---------- conferência do lote encontrado com o memorial ----------
+export interface ConferenciaLoteBase { bloqueia: boolean; motivo?: string; avisos: string[] }
+
+const descreve = (l: LoteBase) => `gleba ${l.gleba || '—'}${l.nomeGleba ? ` (${l.nomeGleba})` : ''}`;
+
+/**
+ * O lote achado na base é o mesmo do memorial? A busca é frouxa de propósito (o nome vem com acento quebrado), então o
+ * mesmo número de lote existe em várias glebas. Sem gleba/nome no memorial, ou com gleba diferente, o Vertix NÃO escolhe
+ * sozinho: bloqueia o encaixe automático e diz o que a base trouxe. Área muito diferente também bloqueia.
+ */
+export function conferirLoteComMemorial(q: Consulta, lote: LoteBase, areaMemorialHa?: number): ConferenciaLoteBase {
+  const avisos: string[] = [];
+  const achou = `A base traz o lote ${lote.lote} só em ${descreve(lote)}${lote.areaOficialHa ? `, ${lote.areaOficialHa.toLocaleString('pt-BR')} ha` : ''}.`;
+  if (!q.gleba?.trim() && !q.nomeGleba?.trim()) {
+    return { bloqueia: true, avisos, motivo: `O memorial não informa a gleba nem o nome da gleba, então não dá para saber qual lote ${q.lote} é o certo. ${achou} Informe a gleba e busque de novo.` };
+  }
+  if (q.gleba?.trim() && !glebaIgual(lote.gleba, q.gleba)) {
+    return { bloqueia: true, avisos, motivo: `O memorial diz gleba ${q.gleba}${q.nomeGleba ? ` (${q.nomeGleba})` : ''}, mas ${achou.charAt(0).toLowerCase()}${achou.slice(1)} Pode ser outro lote de mesmo número: confira antes de usar.` };
+  }
+  if (!q.gleba?.trim() && q.nomeGleba?.trim() && !nomeCasa(q.nomeGleba, lote.nomeGleba)) {
+    return { bloqueia: true, avisos, motivo: `O memorial diz "${q.nomeGleba}", mas ${achou.charAt(0).toLowerCase()}${achou.slice(1)} Confira antes de usar.` };
+  }
+  if (q.nomeGleba?.trim() && !nomeCasa(q.nomeGleba, lote.nomeGleba)) {
+    avisos.push(`O nome da gleba no memorial ("${q.nomeGleba}") difere do da base ("${lote.nomeGleba}"), mas o número da gleba confere.`);
+  }
+  if (areaMemorialHa && lote.areaOficialHa) {
+    const dif = (Math.abs(areaMemorialHa - lote.areaOficialHa) / areaMemorialHa) * 100;
+    const txt = `Área do memorial ${areaMemorialHa.toLocaleString('pt-BR')} ha; na base ${lote.areaOficialHa.toLocaleString('pt-BR')} ha (diferença ${dif.toFixed(1).replace('.', ',')}%).`;
+    if (dif > 10) return { bloqueia: true, avisos, motivo: `${txt} A diferença é grande demais: provavelmente não é o mesmo lote.` };
+    if (dif > 1.5) avisos.push(`${txt} Confira no mapa.`);
+  }
+  return { bloqueia: false, avisos };
+}
+
+/** Descreve em palavras onde fica o ponto no lote: "canto sudoeste do lote". `anel` e `ponto` no mesmo CRS plano (UTM). */
+export function descreverCanto(ponto: [number, number], anel: [number, number][]): string {
+  const cx = anel.reduce((a, p) => a + p[0], 0) / anel.length, cy = anel.reduce((a, p) => a + p[1], 0) / anel.length;
+  const dx = ponto[0] - cx, dy = ponto[1] - cy;
+  const ang = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360; // 0 = norte, 90 = leste
+  const pontos = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'];
+  const dir = pontos[Math.round(ang / 45) % 8];
+  return `canto ${dir} do lote`;
 }

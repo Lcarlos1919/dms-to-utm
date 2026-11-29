@@ -141,11 +141,25 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
   }
   const fusoDeclarado = Boolean(fusoTexto) || coord?.lon !== undefined
 
+  // Identificação que o memorial não trouxe pode vir da planta (rodapé). Só completa, nunca troca o que o memorial diz.
+  const gleba = memorial?.gleba ?? planta.gleba
+  const lote = memorial?.lote ?? planta.lote
+  if (memorial && !memorial.gleba && planta.gleba) avisos.push(`Gleba ${planta.gleba} lida da planta (o memorial não a trouxe): confira.`)
+  if (memorial && !memorial.gleba && !planta.gleba) avisos.push("Gleba não identificada no memorial nem na planta: preencha a gleba, senão o lote não pode ser localizado com segurança na base fundiária.")
+
+  // Datum: a tabela de azimutes não traz coordenadas, então o Vertix posiciona pela base fundiária (SIRGAS 2000) ou pelo
+  // ponto que o usuário informar. Memoriais dos anos 80 foram feitos em Córrego Alegre/SAD 69; isso não é presumido em silêncio.
+  if (memorial && !coord?.datum) {
+    avisos.push(`O memorial não declara o datum nem o fuso UTM. O resultado sai em SIRGAS 2000, fuso ${fuso}, posicionado pela base fundiária ou pelo ponto que você informar. Memoriais antigos costumam ser SAD 69 ou Córrego Alegre: confira o encaixe no mapa.`)
+  } else if (coord?.datum === "SAD69" || coord?.datum === "Córrego Alegre") {
+    avisos.push(`O memorial declara datum ${coord.datum}, que o Vertix ainda não converte para SIRGAS 2000.`)
+  }
+
   const dados: AzimuteDados = {
     versao: 1,
     cabecalho: {
-      lote: memorial?.lote,
-      gleba: memorial?.gleba,
+      lote,
+      gleba,
       nomeGleba: memorial?.nomeGleba,
       municipio: memorial?.municipio,
       uf: memorial?.uf,
