@@ -21,7 +21,7 @@ async function descobrirUsuario(dados: Dados, pedidoId: string): Promise<string 
   if (anterior?.user_id) return anterior.user_id
   const email = typeof dados.customer?.email === "string" ? dados.customer.email.trim().toLowerCase() : ""
   if (email) {
-    const { data } = await db.from("profiles").select("user_id").ilike("email", email).limit(1).maybeSingle()
+    const { data } = await db.from("profiles").select("user_id").eq("email", email).limit(1).maybeSingle()
     if (data?.user_id) return data.user_id
   }
   return null
