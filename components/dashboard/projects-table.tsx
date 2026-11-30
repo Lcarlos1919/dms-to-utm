@@ -5,6 +5,7 @@ import { useMemo, useState } from "react"
 import { FolderOpen, Search } from "lucide-react"
 import { DashboardCard } from "@/components/dashboard/dashboard-card"
 import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/dashboard/status-badge"
 import { formatArea, formatDate, statusLabels, type ProjectStatus } from "@/lib/format"
 
 export type ProjectRow = {
@@ -47,6 +48,12 @@ export function ProjectsTable({ projects }: { projects: ProjectRow[] }) {
           <FolderOpen className="mx-auto h-8 w-8 text-zinc-600" aria-hidden="true" />
           <p className="mt-3 font-medium text-zinc-300">Nenhum projeto ainda</p>
           <p className="mt-1 text-sm text-zinc-500">Envie seu primeiro memorial descritivo para começar.</p>
+          <Link
+            href="/dashboard/novo"
+            className="mt-5 inline-flex min-h-10 items-center rounded-full bg-zinc-100 px-5 text-sm font-medium text-zinc-900 transition-colors hover:bg-white"
+          >
+            Enviar primeiro memorial
+          </Link>
         </div>
       </DashboardCard>
     )
@@ -95,7 +102,7 @@ export function ProjectsTable({ projects }: { projects: ProjectRow[] }) {
                     </div>
                     <div>
                       <span className="mb-1 block text-xs text-zinc-500 sm:hidden">Status</span>
-                      <p className="text-sm text-zinc-400">{rotuloStatus(project)}</p>
+                      <StatusBadge status={project.status} label={rotuloStatus(project)} pendente={rotuloStatus(project) !== (statusLabels[project.status] ?? project.status)} />
                     </div>
                     <div>
                       <span className="mb-1 block text-xs text-zinc-500 sm:hidden">Área</span>

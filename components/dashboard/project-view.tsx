@@ -1,10 +1,11 @@
 "use client"
 
-import { useMemo, useState, useTransition } from "react"
+import { useEffect, useMemo, useState, useTransition } from "react"
 import dynamic from "next/dynamic"
 import { Map as MapIcon, Plus, Save, Trash2 } from "lucide-react"
 import { saveProjectVertices } from "@/app/dashboard/novo/actions"
 import { DashboardCard } from "@/components/dashboard/dashboard-card"
+import { ProjectAlerts } from "@/components/dashboard/project-alerts"
 import { ExportButton } from "@/components/dashboard/export-button"
 import { displayDatum } from "@/lib/project-status"
 import { resolveKmlCrs } from "@/lib/export/kml-availability"
@@ -80,16 +81,26 @@ export function ProjectView({
   const [message, setMessage] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const metrics = useMemo(() => computeMetrics(vertices), [vertices])
+  const [dirty, setDirty] = useState(false)
+
+  useEffect(() => {
+    if (!dirty) return
+    const aviso = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener("beforeunload", aviso)
+    return () => window.removeEventListener("beforeunload", aviso)
+  }, [dirty])
 
   function save() {
     setMessage(null)
     startTransition(async () => {
       const result = await saveProjectVertices({ projectId, vertices })
       setMessage(result.ok ? "Vértices salvos." : result.error)
+      if (result.ok) setDirty(false)
     })
   }
 
   function addVertex() {
+    setDirty(true)
     setVertices((current) => {
       const code = `MANUAL-${current.length + 1}`
       const next = current.map((vertex, index) => ({
@@ -121,6 +132,7 @@ export function ProjectView({
   }
 
   function removeVertex(index: number) {
+    setDirty(true)
     setVertices((current) => {
       const remaining = current.filter((_, currentIndex) => currentIndex !== index)
       return remaining.map((vertex, sequence) => ({
@@ -137,6 +149,8 @@ export function ProjectView({
     if (!normalized) return
     const parsed = Number(normalized)
     if (!Number.isFinite(parsed)) return
+    if (parsed === vertices[index]?.[field]) return
+    setDirty(true)
 
     setVertices((current) =>
       current.map((vertex, currentIndex) =>
@@ -178,6 +192,9 @@ export function ProjectView({
           />
         </div>
       </div>
+      {canExport && (
+        <ProjectAlerts datumInformado={Boolean(initialDatum?.trim())} datum={datum} fechado={isClosed ?? null} erroM={distanceDivergence} />
+      )}
       {exportError && (
         <p role="alert" className="text-sm text-amber-400">
           {exportError}
@@ -205,7 +222,7 @@ export function ProjectView({
                 </TableHeader>
                 <TableBody>
                   {vertices.map((vertex, index) => (
-                    <TableRow key={`${vertex.codigo}-${index}`} className="border-zinc-800/60">
+                    <TableRow key={`${vertex.codigo}-${index}`} className={vertex.editado ? "border-zinc-800/60 bg-amber-500/5" : "border-zinc-800/60"}>
                       <TableCell className="font-mono text-zinc-200">{vertex.codigo}</TableCell>
                       {(["este", "norte"] as const).map((field) => (
                         <TableCell key={field}>
@@ -215,7 +232,7 @@ export function ProjectView({
                             defaultValue={vertex[field]}
                             onBlur={(event) => updateVertex(index, field, event.target.value)}
                             aria-label={`${field === "este" ? "E" : "N"} do vértice ${vertex.codigo}`}
-                            className="w-32 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 font-mono text-sm text-zinc-100"
+                            className="w-32 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 font-mono text-sm text-zinc-100 focus-visible:border-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-600"
                           />
                         </TableCell>
                       ))}
@@ -245,7 +262,8 @@ export function ProjectView({
                 <Plus className="h-4 w-4" aria-hidden="true" /> Adicionar vértice
               </button>
               <div className="flex items-center gap-3">
-                {message && <span role="status" className="text-sm text-zinc-400">{message}</span>}
+                {dirty && !isPending && <span className="text-sm text-amber-400">Alterações não salvas</span>}
+                {message && !dirty && <span role="status" className="text-sm text-zinc-400">{message}</span>}
                 <button
                   type="button"
                   onClick={save}
