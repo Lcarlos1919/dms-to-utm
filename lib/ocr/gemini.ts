@@ -4,7 +4,7 @@
 const TEMPO_MS = 25_000
 // Inline data do Gemini aceita até ~20 MB no pedido inteiro; acima disso nem tentamos.
 const LIMITE_BYTES = 18 * 1024 * 1024
-const MODELO_PADRAO = "gemini-flash-latest"
+const MODELO_PADRAO = "gemini-flash-lite-latest"
 
 export class ErroGemini extends Error {
   constructor(mensagem: string) {
@@ -66,7 +66,8 @@ export async function transcreverPaginasComGemini(bytes: Uint8Array, paginas: nu
             ],
           },
         ],
-        generationConfig: { temperature: 0, maxOutputTokens: 8192 },
+        // Transcrição não precisa de raciocínio: desligar o "thinking" corta o custo de tokens de saída.
+        generationConfig: { temperature: 0, maxOutputTokens: 8192, ...(process.env.GEMINI_THINKING === "on" ? {} : { thinkingConfig: { thinkingBudget: 0 } }) },
       }),
       signal: AbortSignal.timeout(TEMPO_MS),
     })
