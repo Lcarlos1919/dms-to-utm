@@ -16,6 +16,7 @@ import {
   MessageCircle,
   type LucideIcon,
 } from "lucide-react"
+import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 
 type NavItem = { href: string; label: string; icon: LucideIcon; exact?: boolean; permission?: string; adminOnly?: boolean }
@@ -45,7 +46,7 @@ export function SideNav({ variant, adminPermissions = [], adminRole, createProje
   const visibleItems = navItems[variant].filter((item) => variant !== "admin" || (!item.adminOnly || adminRole === "org:admin") && (!item.permission || adminRole === "org:admin" || adminPermissions.includes(item.permission)))
 
   return (
-    <ul className="flex md:flex-col gap-1 overflow-x-auto">
+    <ul className="flex gap-1 overflow-x-auto md:flex-col">
       {visibleItems.map((item) => {
         const Icon = item.icon
         const active = item.exact ? pathname === item.href : pathname.startsWith(item.href)
@@ -72,12 +73,21 @@ export function SideNav({ variant, adminPermissions = [], adminRole, createProje
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors",
-                  active ? "bg-zinc-800 text-zinc-100" : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100",
+                  "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                  active ? "text-zinc-50" : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100",
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {item.label}
+                {active && (
+                  <motion.span
+                    layoutId={`nav-ativo-${variant}`}
+                    className="absolute inset-0 rounded-lg bg-white/[0.07] ring-1 ring-white/10"
+                    transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                  >
+                    <span className="absolute left-0 top-2 bottom-2 hidden w-0.5 rounded-full bg-primary md:block" />
+                  </motion.span>
+                )}
+                <Icon className={cn("relative h-4 w-4 shrink-0", active && "text-primary")} aria-hidden="true" />
+                <span className="relative">{item.label}</span>
               </Link>
             )}
           </li>

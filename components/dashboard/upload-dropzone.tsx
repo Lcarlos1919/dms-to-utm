@@ -61,12 +61,12 @@ function PdfUploadField({
           onDrop={onDrop}
           disabled={busy}
           className={cn(
-            "flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-60 sm:p-12",
-            file && "border-emerald-500/40",
-            dragging ? "border-zinc-400 bg-zinc-900" : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-600",
+            "flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:cursor-not-allowed disabled:opacity-60 sm:p-12",
+            file && "border-primary/50",
+            dragging ? "scale-[1.01] border-primary bg-primary/10" : "border-white/10 bg-white/[0.02] hover:border-primary/40 hover:bg-primary/[0.04]",
           )}
         >
-          <FileUp className="size-8 text-zinc-500" aria-hidden="true" />
+          <span className={cn("flex size-14 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/25 transition-transform", dragging && "-translate-y-1")}><FileUp className="size-7 text-primary" aria-hidden="true" /></span>
           <span className="font-medium text-zinc-200">{title}</span>
           <span className="text-sm text-zinc-500">
             {file ? "Clique para trocar o arquivo" : "ou clique para selecionar · PDF até 50 MB"}
@@ -474,7 +474,7 @@ export function UploadDropzone({
           !canCreateCoordinates ||
           (memorialType === "azimute" && (!canUseAzimute || !plantaFile))
         }
-        className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full bg-zinc-100 px-6 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:pointer-events-none disabled:opacity-50"
+        className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-all hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:pointer-events-none disabled:opacity-50"
       >
         {busy && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
         {busy ? "Processando..." : memorialType === "azimute" ? "Enviar e processar" : "Processar memorial"}

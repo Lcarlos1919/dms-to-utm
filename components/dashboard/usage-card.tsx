@@ -8,11 +8,11 @@ export function UsageCard({ usage }: { usage: UsageStatus }) {
   const isPro = usage.plano === "pro"
 
   return (
-    <DashboardCard className="w-full max-w-xl" borderRadius={16} glowIntensity={1.2}>
+    <DashboardCard className="w-full max-w-xl">
       <section aria-labelledby="usage-title" className="w-full space-y-4 p-5">
         <div className="flex items-center justify-between">
           <h2 id="usage-title" className="text-sm font-medium text-zinc-400">{isPro ? "Plano Pro" : "Plano Grátis"}</h2>
-          <span className="rounded-full border border-zinc-700 px-2 py-0.5 text-xs text-zinc-300">{isPro ? "Pro" : "Grátis"}</span>
+          <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{isPro ? "Pro" : "Grátis"}</span>
         </div>
 
         {!usage.canCreateMemorials ? (
@@ -24,7 +24,7 @@ export function UsageCard({ usage }: { usage: UsageStatus }) {
             <p className="text-zinc-100">
               <span className="font-display text-2xl font-semibold">{usage.diasRestantes ?? 0}</span> dias restantes · memoriais ilimitados
             </p>
-            <Progress value={((usage.diasRestantes ?? 0) / 30) * 100} aria-label="Dias restantes do Pro" className="bg-zinc-800" />
+            <Progress value={((usage.diasRestantes ?? 0) / 30) * 100} aria-label="Dias restantes do Pro" className="bg-white/10 [&>div]:bg-primary" />
           </div>
         ) : (
           <div className="space-y-3">
@@ -41,7 +41,7 @@ export function UsageCard({ usage }: { usage: UsageStatus }) {
                       <span>{ROTULO_CATEGORIA[categoria]}</span>
                       <span>{item.usado} de {item.limite}</span>
                     </div>
-                    <Progress value={percent} aria-label={`${ROTULO_CATEGORIA[categoria]} usados`} className="bg-zinc-800" />
+                    <Progress value={percent} aria-label={`${ROTULO_CATEGORIA[categoria]} usados`} className="bg-white/10 [&>div]:bg-primary" />
                   </li>
                 )
               })}

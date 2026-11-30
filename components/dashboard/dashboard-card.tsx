@@ -1,33 +1,20 @@
 import type { ReactNode } from "react"
-import BorderGlow from "@/components/BorderGlow"
 import { cn } from "@/lib/utils"
 
 export type DashboardCardProps = {
   children: ReactNode
   className?: string
+  /** Mantidos por compatibilidade com o card antigo; o visual agora vem da classe .surface. */
   backgroundColor?: string
   borderRadius?: number
   glowIntensity?: number
 }
 
-export function DashboardCard({
-  children,
-  className,
-  backgroundColor = "#18181b",
-  borderRadius = 20,
-  glowIntensity = 1.05,
-}: DashboardCardProps) {
+/** Superfície padrão do painel: vidro sutil com borda fina e realce ao passar o mouse. */
+export function DashboardCard({ children, className }: DashboardCardProps) {
   return (
-    <BorderGlow
-      className={cn("w-full", className)}
-      backgroundColor={backgroundColor}
-      borderRadius={borderRadius}
-      glowRadius={28}
-      glowIntensity={glowIntensity}
-      colors={["#38bdf8", "#818cf8", "#c084fc"]}
-      fillOpacity={0.24}
-    >
+    <div className={cn("surface w-full rounded-2xl transition-colors duration-200 hover:border-primary/25", className)}>
       {children}
-    </BorderGlow>
+    </div>
   )
 }

@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { FolderOpen, Search } from "lucide-react"
+import { Stagger, StaggerItem } from "@/components/motion/reveal"
 import { DashboardCard } from "@/components/dashboard/dashboard-card"
 import { Badge } from "@/components/ui/badge"
 import { StatusBadge } from "@/components/dashboard/status-badge"
@@ -45,12 +46,14 @@ export function ProjectsTable({ projects }: { projects: ProjectRow[] }) {
     return (
       <DashboardCard>
         <div className="p-12 text-center">
-          <FolderOpen className="mx-auto h-8 w-8 text-zinc-600" aria-hidden="true" />
+          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/25">
+            <FolderOpen className="size-7 text-primary" aria-hidden="true" />
+          </span>
           <p className="mt-3 font-medium text-zinc-300">Nenhum projeto ainda</p>
           <p className="mt-1 text-sm text-zinc-500">Envie seu primeiro memorial descritivo para começar.</p>
           <Link
             href="/dashboard/novo"
-            className="mt-5 inline-flex min-h-10 items-center rounded-full bg-zinc-100 px-5 text-sm font-medium text-zinc-900 transition-colors hover:bg-white"
+            className="mt-5 inline-flex min-h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-all hover:brightness-110 active:scale-[0.98]"
           >
             Enviar primeiro memorial
           </Link>
@@ -69,7 +72,7 @@ export function ProjectsTable({ projects }: { projects: ProjectRow[] }) {
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Pesquisar memoriais pelo nome ou status"
-          className="w-full rounded-xl border border-zinc-800 bg-zinc-900/60 py-2.5 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-600 focus:outline-none focus:ring-2 focus:ring-zinc-700"
+          className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2.5 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 transition-colors focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
       </label>
 
@@ -83,20 +86,21 @@ export function ProjectsTable({ projects }: { projects: ProjectRow[] }) {
             <span>Área</span>
             <span>Criado em</span>
           </div>
+          <Stagger key={filtrados.length} className="space-y-3" step={0.04}>
           {filtrados.map((project) => (
-            <div key={project.id}>
+            <StaggerItem key={project.id}>
               <DashboardCard>
                 <div className="group relative">
                   <Link
                     href={`/dashboard/projeto/${project.id}`}
                     aria-label={`Abrir projeto ${project.name}`}
-                    className="absolute inset-0 z-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-400"
+                    className="absolute inset-0 z-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60"
                   />
                   <div className={`pointer-events-none relative z-10 grid grid-cols-2 gap-x-4 gap-y-3 p-4 sm:grid-cols-4 sm:items-center sm:gap-4 ${projectGrid}`}>
                     <div className="col-span-2 min-w-0 sm:col-span-1">
                       <span className="mb-1 block text-xs text-zinc-500 sm:hidden">Nome</span>
                       <div className="flex min-w-0 items-center gap-2">
-                        <span className="truncate font-medium text-zinc-100 transition-colors group-hover:underline">{project.name}</span>
+                        <span className="truncate font-medium text-zinc-100 transition-colors group-hover:text-primary">{project.name}</span>
                         {project.memorial_type === "azimute" && <Badge variant="outline" className="shrink-0">Azimute</Badge>}
                       </div>
                     </div>
@@ -115,8 +119,9 @@ export function ProjectsTable({ projects }: { projects: ProjectRow[] }) {
                   </div>
                 </div>
               </DashboardCard>
-            </div>
+            </StaggerItem>
           ))}
+          </Stagger>
         </>
       )}
     </div>
