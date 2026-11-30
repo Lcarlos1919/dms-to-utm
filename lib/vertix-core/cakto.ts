@@ -37,3 +37,35 @@ export function valorCakto(v: unknown): number {
   const n = typeof v === "number" ? v : Number(String(v ?? "0").replace(",", "."))
   return Number.isFinite(n) ? n : 0
 }
+
+export type AcaoWebhook = "liberar" | "revogar" | "ignorar"
+
+/**
+ * Decide o que o webhook faz com o evento. Regras:
+ * - só pedidos do produto Vertix Pro (quando CAKTO_PRODUCT_ID está definido) e só o pedido principal;
+ * - libera apenas com status "paid" e se o pedido ainda não foi estornado/contestado
+ *   (evita reativar o Pro quando "refund" chega antes de um "purchase_approved" atrasado);
+ * - estorno e chargeback revogam; cancelamento, atraso ou pausa não: o Pro vale até o fim dos 30 dias pagos.
+ */
+export function decidirAcao(args: {
+  evento: string
+  status: string
+  produtoId?: string | null
+  offerType?: string | null
+  produtoEsperado?: string
+  pedidoJaRevogado?: boolean
+}): AcaoWebhook {
+  const { evento, status, produtoId, offerType, produtoEsperado, pedidoJaRevogado } = args
+  if (produtoEsperado && produtoId !== produtoEsperado) return "ignorar"
+  if (offerType && offerType !== "main") return "ignorar"
+  if ((EVENTOS_QUE_REVOGAM as readonly string[]).includes(evento)) return "revogar"
+  if ((EVENTOS_QUE_LIBERAM as readonly string[]).includes(evento)) {
+    return status === "paid" && !pedidoJaRevogado ? "liberar" : "ignorar"
+  }
+  return "ignorar"
+}
+
+/** Escapa % e _ para usar o e-mail em ilike sem que vire curinga. */
+export function escaparLike(valor: string): string {
+  return valor.replace(/[\\%_]/g, (c) => `\\${c}`)
+}
