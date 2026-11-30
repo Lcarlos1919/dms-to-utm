@@ -21,7 +21,9 @@ async function descobrirUsuario(dados: Dados, pedidoId: string): Promise<string 
   if (anterior?.user_id) return anterior.user_id
   const email = typeof dados.customer?.email === "string" ? dados.customer.email.trim().toLowerCase() : ""
   if (email) {
-    const { data } = await db.from("profiles").select("user_id").ilike("email", email).limit(1).maybeSingle()
+    // ilike trata % e _ como curingas: escapa para o e-mail casar só com ele mesmo.
+    const padrao = email.replace(/[\\%_]/g, (c) => `\\${c}`)
+    const { data } = await db.from("profiles").select("user_id").ilike("email", padrao).limit(1).maybeSingle()
     if (data?.user_id) return data.user_id
   }
   return null
@@ -77,8 +79,14 @@ export async function POST(request: Request) {
     if (error) return new Response("Não foi possível registrar o evento", { status: 500 })
     if (!userId) continue
 
-    if (libera && status === "paid") await ativarPro(userId)
-    if (revoga) await encerrarPro(userId)
+    try {
+      if (libera && status === "paid") await ativarPro(userId)
+      if (revoga) await encerrarPro(userId)
+    } catch {
+      // Sem isso o reenvio da Cakto cairia no "já processado" e o pagamento nunca liberaria o Pro.
+      await db.from("billing_events").delete().eq("provider", "cakto").eq("event", evento).eq("order_id", pedidoId)
+      return new Response("Não foi possível aplicar o plano", { status: 500 })
+    }
   }
 
   return Response.json({ ok: true })
