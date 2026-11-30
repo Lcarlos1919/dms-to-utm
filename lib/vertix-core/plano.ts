@@ -1,9 +1,9 @@
 // Regras do plano (puras, sem banco). O servidor carrega o perfil e o uso; aqui fica a decisão.
-// Grátis: 3 memoriais no total; no máximo 1 por azimute, 2 digitalizados (OCR), 3 comuns.
+// Grátis: 3 memoriais no total, de qualquer tipo.
 // Pro: 30 dias a partir da confirmação do pagamento; ilimitado enquanto estiver válido.
 export const DIAS_PRO = 30
 export const TOTAL_GRATIS = 3
-export const LIMITE_GRATIS_POR_CATEGORIA = { azimute: 1, ocr: 2, comum: 3 } as const
+export const LIMITE_GRATIS_POR_CATEGORIA = { azimute: 3, ocr: 3, comum: 3 } as const
 
 export type CategoriaMemorial = keyof typeof LIMITE_GRATIS_POR_CATEGORIA
 export const CATEGORIAS: CategoriaMemorial[] = ["azimute", "ocr", "comum"]
@@ -70,12 +70,6 @@ export function motivoBloqueio(situacao: SituacaoPlano, categoria: CategoriaMemo
   if (situacao.plano === "pro" || jaContado) return null
   if (situacao.totalLimite !== null && situacao.totalUsado >= situacao.totalLimite) {
     return "Você já usou os memoriais do plano Grátis. Assine o Pro para continuar."
-  }
-  const cat = situacao.porCategoria[categoria]
-  if (cat.limite !== null && cat.usado >= cat.limite) {
-    if (categoria === "azimute") return "O plano Grátis inclui 1 memorial por azimute, e ele já foi usado. Assine o Pro para continuar."
-    if (categoria === "ocr") return "O plano Grátis inclui 2 memoriais digitalizados (OCR), e eles já foram usados. Assine o Pro para continuar."
-    return "O plano Grátis inclui 3 memoriais comuns, e eles já foram usados. Assine o Pro para continuar."
   }
   return null
 }

@@ -8,7 +8,9 @@ import { getUsageStatus } from "@/lib/usage"
 import { UsageCard } from "@/components/dashboard/usage-card"
 import { ProjectsTable, type ProjectRow } from "@/components/dashboard/projects-table"
 import { StatTile } from "@/components/dashboard/stat-tile"
-import { CountUp } from "@/components/motion/count-up"
+import CountUp from "@/components/react-bits/CountUp"
+import AnimatedContent from "@/components/react-bits/AnimatedContent"
+import { Button } from "@/components/ui/button"
 import { SetupNotice } from "@/components/setup-notice"
 
 export const metadata: Metadata = { title: "Projetos — Vertix" }
@@ -60,35 +62,28 @@ export default async function DashboardPage() {
           <p className="mt-1 text-sm text-zinc-400">Seus memoriais convertidos, prontos para baixar.</p>
         </div>
         {usage.canCreateMemorials ? (
-          <Link
-            href={canStartProject ? "/dashboard/novo" : "/dashboard/planos"}
-            title={canStartProject ? undefined : "Você atingiu o limite mensal do plano. Consulte as opções disponíveis."}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_24px_-6px] shadow-primary/60 transition-all hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            {canStartProject ? "Novo projeto" : "Ver planos"}
-          </Link>
+          <Button asChild title={canStartProject ? undefined : "Você atingiu o limite do plano. Consulte as opções disponíveis."}>
+            <Link href={canStartProject ? "/dashboard/novo" : "/dashboard/planos"}>
+              <Plus aria-hidden="true" />
+              {canStartProject ? "Novo projeto" : "Ver planos"}
+            </Link>
+          </Button>
         ) : (
           <span title="A criação de memoriais está bloqueada para esta conta. Contate o suporte para solicitar a liberação.">
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground opacity-50"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+            <Button disabled>
+              <Plus aria-hidden="true" />
               Novo projeto
-            </button>
+            </Button>
           </span>
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile icon={FolderOpen} label="Projetos"><CountUp value={projects.length} /></StatTile>
-        <StatTile icon={CheckCircle2} label="Prontos" tone="ok" hint="Planilha, DXF e KML"><CountUp value={prontos} /></StatTile>
-        <StatTile icon={Loader2} label="Em processamento" tone="info"><CountUp value={emProcesso} /></StatTile>
-        <StatTile icon={Ruler} label="Área total" hint="somando os projetos"><CountUp value={hectares} decimals={2} /> <span className="text-sm font-normal text-zinc-400">ha</span></StatTile>
-      </div>
+      <AnimatedContent><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile icon={FolderOpen} label="Projetos"><CountUp to={projects.length} trigger="load" /></StatTile>
+        <StatTile icon={CheckCircle2} label="Prontos" hint="Planilha, DXF e KML"><CountUp to={prontos} trigger="load" /></StatTile>
+        <StatTile icon={Loader2} label="Em processamento"><CountUp to={emProcesso} trigger="load" /></StatTile>
+        <StatTile icon={Ruler} label="Área total" hint="somando os projetos"><CountUp to={hectares} decimals={2} decimalSeparator="," separator="." trigger="load" /> <span className="text-sm font-normal text-zinc-400">ha</span></StatTile>
+      </div></AnimatedContent>
 
       <UsageCard usage={usage} />
 

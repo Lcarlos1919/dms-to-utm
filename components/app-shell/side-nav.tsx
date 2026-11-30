@@ -16,8 +16,7 @@ import {
   MessageCircle,
   type LucideIcon,
 } from "lucide-react"
-import { motion } from "motion/react"
-import { cn } from "@/lib/utils"
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 
 type NavItem = { href: string; label: string; icon: LucideIcon; exact?: boolean; permission?: string; adminOnly?: boolean }
 
@@ -46,7 +45,7 @@ export function SideNav({ variant, adminPermissions = [], adminRole, createProje
   const visibleItems = navItems[variant].filter((item) => variant !== "admin" || (!item.adminOnly || adminRole === "org:admin") && (!item.permission || adminRole === "org:admin" || adminPermissions.includes(item.permission)))
 
   return (
-    <ul className="flex gap-1 overflow-x-auto md:flex-col">
+    <SidebarMenu>
       {visibleItems.map((item) => {
         const Icon = item.icon
         const active = item.exact ? pathname === item.href : pathname.startsWith(item.href)
@@ -55,44 +54,23 @@ export function SideNav({ variant, adminPermissions = [], adminRole, createProje
           : undefined
 
         return (
-          <li key={item.href}>
+          <SidebarMenuItem key={item.href}>
             {disabledReason ? (
-              <span title={disabledReason} className="block">
-                <button
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  className="flex w-full cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-left text-sm whitespace-nowrap text-zinc-500 opacity-50"
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {item.label}
-                </button>
-              </span>
+              <SidebarMenuButton disabled aria-disabled="true" title={disabledReason} tooltip={disabledReason}>
+                <Icon aria-hidden="true" />
+                <span>{item.label}</span>
+              </SidebarMenuButton>
             ) : (
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                  active ? "text-zinc-50" : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100",
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId={`nav-ativo-${variant}`}
-                    className="absolute inset-0 rounded-lg bg-white/[0.07] ring-1 ring-white/10"
-                    transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                  >
-                    <span className="absolute left-0 top-2 bottom-2 hidden w-0.5 rounded-full bg-primary md:block" />
-                  </motion.span>
-                )}
-                <Icon className={cn("relative h-4 w-4 shrink-0", active && "text-primary")} aria-hidden="true" />
-                <span className="relative">{item.label}</span>
-              </Link>
+              <SidebarMenuButton asChild isActive={active} tooltip={item.label}>
+                <Link href={item.href} aria-current={active ? "page" : undefined}>
+                  <Icon aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
             )}
-          </li>
+          </SidebarMenuItem>
         )
       })}
-    </ul>
+    </SidebarMenu>
   )
 }

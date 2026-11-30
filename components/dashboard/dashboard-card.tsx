@@ -1,20 +1,8 @@
 import type { ReactNode } from "react"
+import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-export type DashboardCardProps = {
-  children: ReactNode
-  className?: string
-  /** Mantidos por compatibilidade com o card antigo; o visual agora vem da classe .surface. */
-  backgroundColor?: string
-  borderRadius?: number
-  glowIntensity?: number
-}
-
-/** Superfície padrão do painel: vidro sutil com borda fina e realce ao passar o mouse. */
-export function DashboardCard({ children, className }: DashboardCardProps) {
-  return (
-    <div className={cn("surface w-full rounded-2xl transition-colors duration-200 hover:border-primary/25", className)}>
-      {children}
-    </div>
-  )
+/** Cartão do painel: o Card do shadcn/ui, sem o espaçamento interno padrão (cada tela define o seu). */
+export function DashboardCard({ children, className }: { children: ReactNode; className?: string; backgroundColor?: string; borderRadius?: number; glowIntensity?: number }) {
+  return <Card className={cn("gap-0 py-0", className)}>{children}</Card>
 }

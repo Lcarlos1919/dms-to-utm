@@ -1,6 +1,6 @@
-import { Reveal } from "@/components/motion/reveal"
+import AnimatedContent from "@/components/react-bits/AnimatedContent"
 
-/** Transição suave entre as páginas do painel. */
+/** Entrada suave entre as páginas do painel (React Bits). */
 export default function DashboardTemplate({ children }: { children: React.ReactNode }) {
-  return <Reveal y={8}>{children}</Reveal>
+  return <AnimatedContent distance={16} duration={0.5}>{children}</AnimatedContent>
 }

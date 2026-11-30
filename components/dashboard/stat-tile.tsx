@@ -1,26 +1,20 @@
 import type { LucideIcon } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardAction } from "@/components/ui/card"
 
-/** Cartão de indicador do topo do painel. */
-export function StatTile({ icon: Icon, label, children, hint, tone = "default" }: { icon: LucideIcon; label: string; children: React.ReactNode; hint?: string; tone?: "default" | "ok" | "info" }) {
+/** Indicador do topo do painel (shadcn Card). */
+export function StatTile({ icon: Icon, label, children, hint }: { icon: LucideIcon; label: string; children: React.ReactNode; hint?: string }) {
   return (
-    <div className="surface rounded-2xl p-4">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium text-zinc-400">{label}</p>
-        <span
-          className={cn(
-            "flex size-8 items-center justify-center rounded-lg",
-            tone === "ok" && "bg-primary/15 text-primary",
-            tone === "info" && "bg-sky-500/15 text-sky-300",
-            tone === "default" && "bg-white/5 text-zinc-300",
-          )}
-          aria-hidden="true"
-        >
-          <Icon className="size-4" />
-        </span>
-      </div>
-      <p className="mt-3 font-display text-2xl font-semibold tracking-tight text-zinc-50">{children}</p>
-      {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
-    </div>
+    <Card className="gap-2 py-4">
+      <CardHeader className="px-4">
+        <CardDescription>{label}</CardDescription>
+        <CardAction>
+          <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="px-4">
+        <CardTitle className="font-display text-3xl font-semibold tabular-nums">{children}</CardTitle>
+        {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+      </CardContent>
+    </Card>
   )
 }

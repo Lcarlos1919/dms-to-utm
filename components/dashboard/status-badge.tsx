@@ -1,4 +1,5 @@
 import { AlertCircle, CheckCircle2, Clock, FileEdit, Loader2, type LucideIcon } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import type { ProjectStatus } from "@/lib/format"
 
@@ -16,9 +17,9 @@ export function StatusBadge({ status, label, pendente }: { status: ProjectStatus
     : (estilos[status] ?? estilos.draft)
   const Icon = estilo.icon
   return (
-    <span className={cn("inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", estilo.classe)}>
+    <Badge variant="outline" className={cn("gap-1.5 rounded-full px-2.5", estilo.classe)}>
       <Icon className={cn("size-3.5", estilo.spin && "animate-spin motion-reduce:animate-none")} aria-hidden="true" />
       {label}
-    </span>
+    </Badge>
   )
 }
