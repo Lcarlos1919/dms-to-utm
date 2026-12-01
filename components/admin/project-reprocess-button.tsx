@@ -4,14 +4,16 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useConfirm } from "@/components/ui/confirm-dialog"
 
 export function AdminProjectReprocessButton({ projectId, projectName }: { projectId: string; projectName: string }) {
   const router = useRouter()
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState("")
+  const { confirm, dialog } = useConfirm()
 
   async function reprocess() {
-    if (!window.confirm(`Reprocessar “${projectName}”? O uso mensal do proprietário poderá ser atualizado.`)) return
+    if (!(await confirm({ title: `Reprocessar “${projectName}”?`, description: "O uso mensal do proprietário poderá ser atualizado.", confirmLabel: "Reprocessar" }))) return
 
     setPending(true)
     setMessage("")
@@ -42,6 +44,7 @@ export function AdminProjectReprocessButton({ projectId, projectName }: { projec
         {pending ? "Reprocessando…" : "Reprocessar"}
       </Button>
       <span className="text-xs text-muted-foreground" role="status" aria-live="polite">{message}</span>
+      {dialog}
     </div>
   )
 }

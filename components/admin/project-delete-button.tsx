@@ -4,14 +4,16 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useConfirm } from "@/components/ui/confirm-dialog"
 
 export function AdminProjectDeleteButton({ projectId, projectName }: { projectId: string; projectName: string }) {
   const router = useRouter()
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState("")
+  const { confirm, dialog } = useConfirm()
 
   async function handleDelete() {
-    if (!window.confirm(`Excluir o projeto “${projectName}” e os arquivos associados? Essa ação não pode ser desfeita.`)) return
+    if (!(await confirm({ title: `Excluir “${projectName}”?`, description: "O projeto e os arquivos associados serão removidos. Essa ação não pode ser desfeita.", confirmLabel: "Excluir", destructive: true }))) return
 
     setPending(true)
     setMessage("")
@@ -44,6 +46,7 @@ export function AdminProjectDeleteButton({ projectId, projectName }: { projectId
         {pending ? "Excluindo…" : "Excluir"}
       </Button>
       <span className="text-xs text-red-400" role="status" aria-live="polite">{message}</span>
+      {dialog}
     </div>
   )
 }
