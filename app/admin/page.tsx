@@ -108,13 +108,13 @@ export default async function AdminPageRoute() {
       <AdminStatGrid stats={stats} />
       {statusRows.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-display text-lg font-semibold text-zinc-100">Projetos por status</h2>
+          <h2 className="font-display text-lg font-semibold text-foreground">Projetos por status</h2>
           <AdminTable headers={["Status", "Projetos"]} rows={statusRows} />
         </section>
       )}
       {weeklyRows.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-display text-lg font-semibold text-zinc-100">Novos usuários por semana</h2>
+          <h2 className="font-display text-lg font-semibold text-foreground">Novos usuários por semana</h2>
           <AdminTable headers={["Semana", "Novos usuários"]} rows={weeklyRows} />
         </section>
       )}

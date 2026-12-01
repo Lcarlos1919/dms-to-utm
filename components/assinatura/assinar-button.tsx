@@ -27,7 +27,7 @@ export function AssinarButton({ label = "Assinar o Pro" }: { label?: string }) {
         type="button"
         onClick={assinar}
         disabled={pending}
-        className="inline-flex items-center rounded-full bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-200 disabled:cursor-wait disabled:opacity-60"
+        className="inline-flex items-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-wait disabled:opacity-60"
       >
         {pending ? "Abrindo pagamento…" : label}
       </button>

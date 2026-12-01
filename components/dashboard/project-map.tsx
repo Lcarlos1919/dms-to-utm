@@ -70,28 +70,28 @@ export function ProjectMap({ vertices, utmZone, hemisphere, datum }: ProjectMapP
 
   if (!crs) {
     return (
-      <div className="flex h-[420px] w-full items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 p-6 text-center" role="alert">
-        <p className="max-w-md text-sm text-zinc-400">Não foi possível identificar um datum e fuso compatíveis para posicionar os vértices no mapa.</p>
+      <div className="flex h-[420px] w-full items-center justify-center rounded-lg border border-border bg-card p-6 text-center" role="alert">
+        <p className="max-w-md text-sm text-muted-foreground">Não foi possível identificar um datum e fuso compatíveis para posicionar os vértices no mapa.</p>
       </div>
     )
   }
 
   if (points.length === 0) {
     return (
-      <div className="flex h-[420px] w-full items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 p-6 text-center" role="status">
-        <p className="max-w-md text-sm text-zinc-400">Ainda não há coordenadas UTM válidas para mostrar no mapa.</p>
+      <div className="flex h-[420px] w-full items-center justify-center rounded-lg border border-border bg-card p-6 text-center" role="status">
+        <p className="max-w-md text-sm text-muted-foreground">Ainda não há coordenadas UTM válidas para mostrar no mapa.</p>
       </div>
     )
   }
 
   return (
-    <div className="w-full overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900" role="region" aria-label="Mapa interativo dos vértices">
+    <div className="w-full overflow-hidden rounded-lg border border-border bg-card" role="region" aria-label="Mapa interativo dos vértices">
       <MapContainer
         center={positions[0]}
         zoom={15}
         zoomControl={false}
         scrollWheelZoom
-        className="h-[420px] w-full bg-zinc-900"
+        className="h-[420px] w-full bg-card"
       >
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
         <ZoomControl position="topright" />
@@ -122,7 +122,7 @@ export function ProjectMap({ vertices, utmZone, hemisphere, datum }: ProjectMapP
         ))}
       </MapContainer>
       {points.length < vertices.length && (
-        <p className="border-t border-zinc-800 px-4 py-2 text-xs text-zinc-400" role="status">
+        <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground" role="status">
           {vertices.length - points.length} vértice(s) sem coordenadas UTM válidas foram omitidos do mapa.
         </p>
       )}

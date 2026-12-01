@@ -10,6 +10,7 @@ import { ProjectsTable, type ProjectRow } from "@/components/dashboard/projects-
 import { StatTile } from "@/components/dashboard/stat-tile"
 import CountUp from "@/components/react-bits/CountUp"
 import AnimatedContent from "@/components/react-bits/AnimatedContent"
+import { PageHeader } from "@/components/app-shell/page-header"
 import { Button } from "@/components/ui/button"
 import { SetupNotice } from "@/components/setup-notice"
 
@@ -21,7 +22,7 @@ export default async function DashboardPage() {
   if (!isSupabaseConfigured()) {
     return (
       <div className="space-y-6">
-        <h1 className="font-display text-2xl font-semibold text-zinc-100">Projetos</h1>
+        <PageHeader title="Projetos" />
         <SetupNotice variables={["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]} />
       </div>
     )
@@ -56,12 +57,11 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-zinc-50">Projetos</h1>
-          <p className="mt-1 text-sm text-zinc-400">Seus memoriais convertidos, prontos para baixar.</p>
-        </div>
-        {usage.canCreateMemorials ? (
+      <PageHeader
+        title="Projetos"
+        description="Seus memoriais convertidos, prontos para baixar."
+        actions={
+          usage.canCreateMemorials ? (
           <Button asChild title={canStartProject ? undefined : "Você atingiu o limite do plano. Consulte as opções disponíveis."}>
             <Link href={canStartProject ? "/dashboard/novo" : "/dashboard/planos"}>
               <Plus aria-hidden="true" />
@@ -75,14 +75,15 @@ export default async function DashboardPage() {
               Novo projeto
             </Button>
           </span>
-        )}
-      </div>
+          )
+        }
+      />
 
       <AnimatedContent><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile icon={FolderOpen} label="Projetos"><CountUp to={projects.length} trigger="load" /></StatTile>
         <StatTile icon={CheckCircle2} label="Prontos" hint="Planilha, DXF e KML"><CountUp to={prontos} trigger="load" /></StatTile>
         <StatTile icon={Loader2} label="Em processamento"><CountUp to={emProcesso} trigger="load" /></StatTile>
-        <StatTile icon={Ruler} label="Área total" hint="somando os projetos"><CountUp to={hectares} decimals={2} decimalSeparator="," separator="." trigger="load" /> <span className="text-sm font-normal text-zinc-400">ha</span></StatTile>
+        <StatTile icon={Ruler} label="Área total" hint="somando os projetos"><CountUp to={hectares} decimals={2} decimalSeparator="," separator="." trigger="load" /> <span className="text-sm font-normal text-muted-foreground">ha</span></StatTile>
       </div></AnimatedContent>
 
       <UsageCard usage={usage} />

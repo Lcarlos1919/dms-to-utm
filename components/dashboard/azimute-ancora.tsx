@@ -19,8 +19,8 @@ import type { AzimuteDados } from "@/lib/azimute/tipos"
 const AncoraMapa = dynamic(() => import("./azimute-ancora-mapa").then((m) => m.AncoraMapa), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[460px] w-full items-center justify-center rounded-lg bg-zinc-900" role="status">
-      <MapIcon className="size-8 text-zinc-500" aria-hidden="true" />
+    <div className="flex h-[460px] w-full items-center justify-center rounded-lg bg-card" role="status">
+      <MapIcon className="size-8 text-muted-foreground" aria-hidden="true" />
       <span className="sr-only">Carregando mapa</span>
     </div>
   ),
@@ -28,8 +28,8 @@ const AncoraMapa = dynamic(() => import("./azimute-ancora-mapa").then((m) => m.A
 
 type Modo = "base" | "manual" | "mapa"
 const FUSOS = [18, 19, 20, 21, 22, 23, 24, 25]
-const campo = "h-9 bg-zinc-900 border-zinc-700 text-zinc-100 text-sm"
-const rotulo = "text-xs text-zinc-400"
+const campo = "h-9 bg-card border-border text-foreground text-sm"
+const rotulo = "text-xs text-muted-foreground"
 const f2 = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const f3 = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })
 
@@ -196,20 +196,20 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
         <DashboardCard>
           <div className="space-y-3 p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-display text-lg font-semibold text-zinc-100">Ponto de partida</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">Ponto de partida</h2>
               <Badge variant="outline">Etapa final</Badge>
             </div>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-muted-foreground">
               A tabela foi conferida, mas o Vertix não conseguiu posicionar o lote sozinho. Escolha onde fica um dos vértices:
               o resto da poligonal é calculado a partir dele.
             </p>
             {dados.pendencia && <p role="status" className="rounded-xl bg-amber-500/10 p-3 text-sm text-amber-200">{dados.pendencia}</p>}
             {pol && (
               <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                <div><dt className={rotulo}>Segmentos</dt><dd className="text-zinc-100">{segs.length}</dd></div>
-                <div><dt className={rotulo}>Perímetro</dt><dd className="text-zinc-100">{f2(pol.perimetroM)} m</dd></div>
-                <div><dt className={rotulo}>Área</dt><dd className="text-zinc-100">{(pol.areaM2 / 10000).toLocaleString("pt-BR", { maximumFractionDigits: 4 })} ha</dd></div>
-                <div><dt className={rotulo}>Fechamento</dt><dd className="text-zinc-100">{f2(pol.fechamentoLinearM)} m</dd></div>
+                <div><dt className={rotulo}>Segmentos</dt><dd className="text-foreground">{segs.length}</dd></div>
+                <div><dt className={rotulo}>Perímetro</dt><dd className="text-foreground">{f2(pol.perimetroM)} m</dd></div>
+                <div><dt className={rotulo}>Área</dt><dd className="text-foreground">{(pol.areaM2 / 10000).toLocaleString("pt-BR", { maximumFractionDigits: 4 })} ha</dd></div>
+                <div><dt className={rotulo}>Fechamento</dt><dd className="text-foreground">{f2(pol.fechamentoLinearM)} m</dd></div>
               </dl>
             )}
             <Link href={`/dashboard/projeto/${projectId}?etapa=revisao`} className="inline-block text-sm text-lime-400 hover:underline">
@@ -239,10 +239,10 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
                 </Button>
                 {dados.base ? (
                   <div className="space-y-2 text-sm">
-                    <p className="text-zinc-300">
+                    <p className="text-muted-foreground">
                       Lote <strong>{dados.base.lote}</strong> · gleba {dados.base.gleba || "—"} · {dados.base.nomeGleba}
                       {dados.base.areaOficialHa !== undefined && <> · {dados.base.areaOficialHa.toLocaleString("pt-BR")} ha na base</>}
-                      <span className="text-zinc-500"> ({dados.base.fonte === "banco" ? "base no Supabase" : "GeoPortal SEDAM"})</span>
+                      <span className="text-muted-foreground"> ({dados.base.fonte === "banco" ? "base no Supabase" : "GeoPortal SEDAM"})</span>
                     </p>
                     {dados.base.avisos.length > 0 && <ul className="list-disc pl-5 text-xs text-amber-200">{dados.base.avisos.map((a, i) => <li key={i}>{a}</li>)}</ul>}
                     {candidatas.length ? (
@@ -254,21 +254,21 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
                           </p>
                         )}
                         {candidatas.map((c, i) => (
-                          <label key={i} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 ${i === candidataIdx ? "border-lime-500 bg-lime-500/10" : "border-zinc-800"}`}>
+                          <label key={i} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 ${i === candidataIdx ? "border-lime-500 bg-lime-500/10" : "border-border"}`}>
                             <input type="radio" name="candidata" className="mt-1" checked={i === candidataIdx} onChange={() => { setCandidataIdx(i); setModo("base") }} />
-                            <span className="text-zinc-300">
+                            <span className="text-muted-foreground">
                               Posição {i + 1}: {c.vertice} no {descreverCanto([c.este, c.norte], dados.base?.anel ?? [])} · {c.sobreDivisa}/{c.total} vértices na divisa · {c.dentro}/{c.total} dentro
-                              <span className="text-zinc-500"> · pontuação {c.pontuacao}</span>
+                              <span className="text-muted-foreground"> · pontuação {c.pontuacao}</span>
                             </span>
                           </label>
                         ))}
                       </fieldset>
                     ) : (
-                      <p className="text-zinc-500">Nenhuma posição em que a poligonal se encaixe no lote. Use “Digitar” ou “Mapa”.</p>
+                      <p className="text-muted-foreground">Nenhuma posição em que a poligonal se encaixe no lote. Use “Digitar” ou “Mapa”.</p>
                     )}
                   </div>
                 ) : (
-                  <p className="text-sm text-zinc-500">Nenhum lote carregado. Confira lote, gleba e nome e busque de novo.</p>
+                  <p className="text-sm text-muted-foreground">Nenhum lote carregado. Confira lote, gleba e nome e busque de novo.</p>
                 )}
               </TabsContent>
 
@@ -290,20 +290,20 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
                   </div>
                 )}
                 {seletorFuso}
-                <p className="text-xs text-zinc-500">Datum SIRGAS 2000. {coord ? "Valores preenchidos a partir do memorial: confira." : ""}</p>
+                <p className="text-xs text-muted-foreground">Datum SIRGAS 2000. {coord ? "Valores preenchidos a partir do memorial: confira." : ""}</p>
               </TabsContent>
 
               <TabsContent value="mapa" className="space-y-4 pt-4">
                 {seletorVertice}
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-muted-foreground">
                   <MapPin className="mr-1 inline size-4 text-red-400" aria-hidden="true" />
                   Clique no mapa onde fica o vértice escolhido. A poligonal acompanha o clique; ajuste até encaixar na imagem de satélite.
                 </p>
-                {clique && <p className="text-xs text-zinc-500">E {f3(clique.este)} · N {f3(clique.norte)} · fuso {fuso}{hemisferio}</p>}
+                {clique && <p className="text-xs text-muted-foreground">E {f3(clique.este)} · N {f3(clique.norte)} · fuso {fuso}{hemisferio}</p>}
               </TabsContent>
             </Tabs>
 
-            <div className="mt-5 space-y-2 border-t border-zinc-800 pt-4">
+            <div className="mt-5 space-y-2 border-t border-border pt-4">
               {mensagem && <p role="alert" className={mensagem.tipo === "erro" ? "text-sm text-red-400" : "text-sm text-emerald-400"}>{mensagem.texto}</p>}
               <div className="flex flex-wrap gap-2">
                 <Button onClick={confirmar} disabled={!proposta || ocupado !== null}>
@@ -316,7 +316,7 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
                   </Button>
                 )}
               </div>
-              {!proposta && <p className="text-xs text-zinc-500">Escolha uma posição da base, digite uma coordenada válida ou clique no mapa.</p>}
+              {!proposta && <p className="text-xs text-muted-foreground">Escolha uma posição da base, digite uma coordenada válida ou clique no mapa.</p>}
             </div>
           </div>
         </DashboardCard>
@@ -324,7 +324,7 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
 
       <DashboardCard>
         <div className="space-y-2 p-5">
-          <h2 className="font-display text-lg font-semibold text-zinc-100">Pré-visualização</h2>
+          <h2 className="font-display text-lg font-semibold text-foreground">Pré-visualização</h2>
           <AncoraMapa
             fuso={fuso}
             hemisferio={hemisferio}
@@ -333,7 +333,7 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
             verticeAncora={proposta?.vertice ?? null}
             onClique={aoClicar}
           />
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted-foreground">
             Verde: poligonal do memorial na posição proposta (vértice de partida em vermelho). Laranja tracejado: lote da base fundiária.
             Clicar no mapa usa o modo “Mapa”.
           </p>

@@ -63,7 +63,7 @@ export function SuporteChat() {
         <button
           type="button"
           onClick={() => setAberto(true)}
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-900 shadow-lg transition-colors hover:bg-zinc-200"
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           Suporte
@@ -73,38 +73,38 @@ export function SuporteChat() {
       {aberto && (
         <section
           aria-label="Chat de suporte"
-          className="fixed bottom-0 right-0 z-40 flex h-[80vh] w-full flex-col border border-zinc-800 bg-zinc-950 shadow-2xl sm:bottom-5 sm:right-5 sm:h-[480px] sm:w-[360px] sm:rounded-2xl"
+          className="fixed bottom-0 right-0 z-40 flex h-[80vh] w-full flex-col border border-border bg-background shadow-2xl sm:bottom-5 sm:right-5 sm:h-[480px] sm:w-[360px] sm:rounded-2xl"
         >
-          <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+          <header className="flex items-center justify-between border-b border-border px-4 py-3">
             <div>
-              <p className="text-sm font-medium text-zinc-100">Suporte Vertix</p>
-              <p className="text-xs text-zinc-500">Respondemos por aqui.</p>
+              <p className="text-sm font-medium text-foreground">Suporte Vertix</p>
+              <p className="text-xs text-muted-foreground">Respondemos por aqui.</p>
             </div>
-            <button type="button" onClick={() => setAberto(false)} aria-label="Fechar suporte" className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100">
+            <button type="button" onClick={() => setAberto(false)} aria-label="Fechar suporte" className="rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground">
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-            {mensagens.length === 0 && <p className="text-sm text-zinc-500">Escreva sua dúvida ou o problema que aconteceu.</p>}
+            {mensagens.length === 0 && <p className="text-sm text-muted-foreground">Escreva sua dúvida ou o problema que aconteceu.</p>}
             {mensagens.map((m) => (
               <div key={m.id} className={m.autor === "usuario" ? "ml-8 text-right" : "mr-8"}>
                 <p
                   className={
                     "inline-block whitespace-pre-wrap rounded-2xl px-3 py-2 text-left text-sm " +
-                    (m.autor === "usuario" ? "bg-zinc-100 text-zinc-900" : "bg-zinc-900 text-zinc-100")
+                    (m.autor === "usuario" ? "bg-primary text-primary-foreground" : "bg-card text-foreground")
                   }
                 >
                   {m.mensagem}
                 </p>
-                <p className="mt-1 text-[10px] text-zinc-600">{m.autor === "suporte" ? "Equipe · " : ""}{hora(m.created_at)}</p>
+                <p className="mt-1 text-[10px] text-muted-foreground">{m.autor === "suporte" ? "Equipe · " : ""}{hora(m.created_at)}</p>
               </div>
             ))}
             <div ref={fimRef} />
           </div>
 
           {erro && <p role="alert" className="px-4 pb-1 text-xs text-red-400">{erro}</p>}
-          <form onSubmit={enviar} className="flex items-end gap-2 border-t border-zinc-800 p-3">
+          <form onSubmit={enviar} className="flex items-end gap-2 border-t border-border p-3">
             <label className="sr-only" htmlFor="suporte-texto">Mensagem para o suporte</label>
             <textarea
               id="suporte-texto"
@@ -113,13 +113,13 @@ export function SuporteChat() {
               maxLength={2000}
               rows={2}
               placeholder="Digite sua mensagem"
-              className="min-h-[44px] flex-1 resize-none rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-700"
+              className="min-h-[44px] flex-1 resize-none rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-border"
             />
             <button
               type="submit"
               disabled={enviando || !texto.trim()}
               aria-label="Enviar mensagem"
-              className="rounded-xl bg-zinc-100 p-2.5 text-zinc-900 transition-colors hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-primary p-2.5 text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
             </button>

@@ -38,9 +38,9 @@ export function SuporteResposta({ userId }: { userId: string }) {
         maxLength={2000}
         rows={2}
         placeholder="Escreva a resposta"
-        className="min-h-[44px] flex-1 resize-none rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-700"
+        className="min-h-[44px] flex-1 resize-none rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-border"
       />
-      <button type="submit" disabled={pending || !texto.trim()} className="rounded-xl bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-900 disabled:opacity-50">
+      <button type="submit" disabled={pending || !texto.trim()} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50">
         {pending ? "Enviando…" : "Responder"}
       </button>
       {erro && <p role="alert" className="text-xs text-red-400">{erro}</p>}

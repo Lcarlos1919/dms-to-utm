@@ -107,15 +107,15 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
 
   return (
     <AdminPage title="Projetos" description="Memoriais enviados à plataforma, erros e ações de suporte.">
-      <form action="/admin/projetos" method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-        <label className="flex flex-col gap-2 text-sm text-zinc-400">
+      <form action="/admin/projetos" method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card/60 p-4">
+        <label className="flex flex-col gap-2 text-sm text-muted-foreground">
           Status
-          <select name="status" defaultValue={status} className="min-w-48 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100">
+          <select name="status" defaultValue={status} className="min-w-48 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
             <option value="all">Todos os status</option>
             {projectStatuses.map((projectStatus) => <option key={projectStatus} value={projectStatus}>{statusLabels[projectStatus]}</option>)}
           </select>
         </label>
-        <label className="flex min-w-56 flex-col gap-2 text-sm text-zinc-400">
+        <label className="flex min-w-56 flex-col gap-2 text-sm text-muted-foreground">
           Usuário (e-mail ou ID)
           <input
             type="search"
@@ -123,16 +123,16 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
             defaultValue={userSearch}
             maxLength={120}
             placeholder="nome@dominio.com"
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600"
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
           />
         </label>
-        <button type="submit" className="rounded-lg bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400">Filtrar</button>
+        <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Filtrar</button>
       </form>
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-800">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[1280px] text-left text-sm">
           <caption className="sr-only">Projetos enviados à plataforma</caption>
-          <thead className="border-b border-zinc-800 text-zinc-500">
+          <thead className="border-b border-border text-muted-foreground">
             <tr>{["Projeto", "Tipo", "Usuário", "Status", "Área", "Erro", "Criado em", ...(showActions ? ["Ações"] : [])].map((header) => <th key={header} className="px-4 py-3 font-medium">{header}</th>)}</tr>
           </thead>
           <tbody>
@@ -142,29 +142,29 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
               const badgeVariant = projectStatus === "error" ? "destructive" : projectStatus === "ready" ? "secondary" : "outline"
 
               return (
-                <tr key={project.id} className="border-b border-zinc-800/70 last:border-0">
-                  <td className="px-4 py-4 text-zinc-200">
+                <tr key={project.id} className="border-b border-border last:border-0">
+                  <td className="px-4 py-4 text-foreground">
                     <div className="flex items-center gap-2">
-                      <Link href={`/admin/projetos/${project.id}`} className="font-medium hover:text-white hover:underline">{project.name}</Link>
+                      <Link href={`/admin/projetos/${project.id}`} className="font-medium hover:text-foreground hover:underline">{project.name}</Link>
                       {project.memorial_type === "azimute" && <Badge variant="outline" className="shrink-0">Azimute</Badge>}
                     </div>
                   </td>
-                  <td className="px-4 py-4 text-zinc-400">{project.memorial_type === "azimute" ? "Azimute" : "Coordenadas"}</td>
+                  <td className="px-4 py-4 text-muted-foreground">{project.memorial_type === "azimute" ? "Azimute" : "Coordenadas"}</td>
                   <td className="px-4 py-4">
-                    <p className="text-zinc-200">{identity?.fullName ?? "Sem nome"}</p>
-                    <p className="text-xs text-zinc-500">{identity?.email ?? "E-mail indisponível"}</p>
+                    <p className="text-foreground">{identity?.fullName ?? "Sem nome"}</p>
+                    <p className="text-xs text-muted-foreground">{identity?.email ?? "E-mail indisponível"}</p>
                   </td>
                   <td className="px-4 py-4"><Badge variant={badgeVariant}>{statusLabels[projectStatus] ?? "Desconhecido"}</Badge></td>
-                  <td className="px-4 py-4 text-zinc-400">{formatArea(project.area_m2)}</td>
+                  <td className="px-4 py-4 text-muted-foreground">{formatArea(project.area_m2)}</td>
                   <td className="max-w-72 px-4 py-4">
                     {project.error_code || project.error_message ? (
                       <div title={project.error_message ?? undefined}>
                         <p className="font-mono text-xs text-red-300">{project.error_code ?? "ERRO"}</p>
-                        <p className="mt-1 line-clamp-2 text-xs text-zinc-400">{project.error_message ?? "Mensagem indisponível."}</p>
+                        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{project.error_message ?? "Mensagem indisponível."}</p>
                       </div>
-                    ) : <span className="text-zinc-600">—</span>}
+                    ) : <span className="text-muted-foreground">—</span>}
                   </td>
-                  <td className="px-4 py-4 text-zinc-500">{formatDate(project.created_at)}</td>
+                  <td className="px-4 py-4 text-muted-foreground">{formatDate(project.created_at)}</td>
                   {showActions && (
                     <td className="px-4 py-4">
                       <div className="flex flex-col items-start gap-2">
@@ -176,7 +176,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
                 </tr>
               )
             })}
-            {rows.length === 0 && <tr><td colSpan={showActions ? 8 : 7} className="px-4 py-10 text-center text-zinc-500">Nenhum projeto encontrado.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={showActions ? 8 : 7} className="px-4 py-10 text-center text-muted-foreground">Nenhum projeto encontrado.</td></tr>}
           </tbody>
         </table>
       </div>

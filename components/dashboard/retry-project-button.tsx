@@ -29,12 +29,12 @@ export function RetryProjectButton({ projectId }: { projectId: string }) {
         type="button"
         onClick={retry}
         disabled={isPending}
-        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-zinc-700 px-4 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
       >
         <RotateCcw className={isPending ? "size-4 animate-spin" : "size-4"} aria-hidden="true" />
         {isPending ? "Reprocessando..." : "Tentar processar novamente"}
       </button>
-      {message && <p role="status" className="text-sm text-zinc-400">{message}</p>}
+      {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
     </div>
   )
 }

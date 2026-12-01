@@ -49,10 +49,10 @@ export function AdminProjectDownloads({
   const formats: ExportFormat[] = ["pdf", "xlsx", "dxf"]
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5" aria-label="Downloads do projeto">
+    <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card/60 p-5" aria-label="Downloads do projeto">
       <div>
-        <h2 className="font-medium text-zinc-100">Arquivos do projeto</h2>
-        <p className="mt-1 text-sm text-zinc-500">Os links de download expiram após 60 segundos.</p>
+        <h2 className="font-medium text-foreground">Arquivos do projeto</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Os links de download expiram após 60 segundos.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {formats.map((format) => {

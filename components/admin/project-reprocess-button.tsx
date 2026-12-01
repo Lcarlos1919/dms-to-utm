@@ -41,7 +41,7 @@ export function AdminProjectReprocessButton({ projectId, projectName }: { projec
         <RefreshCw data-icon="inline-start" aria-hidden="true" />
         {pending ? "Reprocessando…" : "Reprocessar"}
       </Button>
-      <span className="text-xs text-zinc-400" role="status" aria-live="polite">{message}</span>
+      <span className="text-xs text-muted-foreground" role="status" aria-live="polite">{message}</span>
     </div>
   )
 }

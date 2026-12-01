@@ -29,7 +29,7 @@ export function ClerkSyncButton() {
         <RefreshCw data-icon="inline-start" aria-hidden="true" />
         {pending ? "Sincronizando…" : "Sincronizar usuários do Clerk"}
       </Button>
-      <span className="text-sm text-zinc-400" role="status" aria-live="polite">{message}</span>
+      <span className="text-sm text-muted-foreground" role="status" aria-live="polite">{message}</span>
     </div>
   )
 }

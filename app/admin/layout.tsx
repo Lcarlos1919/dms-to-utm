@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <Link
       href="/dashboard"
       prefetch={false}
-      className="flex w-full items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 py-3 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-700 hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
+      className="flex w-full items-center gap-3 rounded-xl border border-border bg-card/60 px-3 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span>Voltar ao app</span>

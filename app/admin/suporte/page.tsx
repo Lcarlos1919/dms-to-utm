@@ -32,21 +32,21 @@ export default async function AdminSuportePage() {
   return (
     <AdminPage title="Suporte" description="Conversas do chat de suporte, por conta.">
       {porConta.size === 0 ? (
-        <p className="text-sm text-zinc-500">Nenhuma mensagem de suporte ainda.</p>
+        <p className="text-sm text-muted-foreground">Nenhuma mensagem de suporte ainda.</p>
       ) : (
         <div className="space-y-4">
           {[...porConta.entries()].map(([userId, mensagens]) => {
             const identidade = usuarios.get(userId)
             return (
-              <section key={userId} aria-label={`Conversa com ${identidade?.fullName ?? userId}`} className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4">
+              <section key={userId} aria-label={`Conversa com ${identidade?.fullName ?? userId}`} className="rounded-2xl border border-border bg-card/60 p-4">
                 <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-medium text-zinc-100">{identidade?.fullName ?? "Sem nome"}{identidade?.email ? <span className="ml-2 text-sm text-zinc-500">{identidade.email}</span> : null}</p>
-                  <p className="text-xs text-zinc-500">{mensagens[0].autor === "usuario" ? "Aguardando resposta" : "Respondido"}</p>
+                  <p className="font-medium text-foreground">{identidade?.fullName ?? "Sem nome"}{identidade?.email ? <span className="ml-2 text-sm text-muted-foreground">{identidade.email}</span> : null}</p>
+                  <p className="text-xs text-muted-foreground">{mensagens[0].autor === "usuario" ? "Aguardando resposta" : "Respondido"}</p>
                 </header>
                 <ol className="space-y-2">
                   {[...mensagens].reverse().map((m, i) => (
                     <li key={i} className={m.autor === "suporte" ? "text-right" : ""}>
-                      <p className={"inline-block max-w-[90%] whitespace-pre-wrap rounded-xl px-3 py-2 text-left text-sm " + (m.autor === "suporte" ? "bg-zinc-100 text-zinc-900" : "bg-zinc-800 text-zinc-100")}>
+                      <p className={"inline-block max-w-[90%] whitespace-pre-wrap rounded-xl px-3 py-2 text-left text-sm " + (m.autor === "suporte" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground")}>
                         {m.mensagem}
                       </p>
                     </li>
