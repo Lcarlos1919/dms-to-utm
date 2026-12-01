@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useConfirm } from "@/components/ui/confirm-dialog"
 
 type PendingAction = "credits" | "usage" | "suspension" | null
 
@@ -26,6 +27,7 @@ export function UserAccountActions({
   const [amount, setAmount] = useState("1")
   const [pending, setPending] = useState<PendingAction>(null)
   const [message, setMessage] = useState("")
+  const { confirm, dialog } = useConfirm()
 
   async function addCredits() {
     const parsedAmount = Number(amount)
@@ -60,12 +62,12 @@ export function UserAccountActions({
 
   async function runUserAction(action: "reset_usage" | "suspend" | "reactivate") {
     const confirmation = action === "reset_usage"
-      ? "Zerar o uso de memoriais deste mês para este usuário?"
+      ? { title: "Zerar o uso do mês?", description: "O uso de memoriais deste mês será zerado para este usuário.", confirmLabel: "Zerar uso", destructive: false }
       : action === "suspend"
-        ? "Suspender esta conta? O usuário perderá as sessões ativas e não poderá entrar até ser reativado."
-        : "Reativar esta conta e permitir um novo acesso?"
+        ? { title: "Suspender esta conta?", description: "O usuário perderá as sessões ativas e não poderá entrar até ser reativado.", confirmLabel: "Suspender", destructive: true }
+        : { title: "Reativar esta conta?", description: "O usuário poderá entrar novamente.", confirmLabel: "Reativar", destructive: false }
 
-    if (!window.confirm(confirmation)) return
+    if (!(await confirm(confirmation))) return
 
     const pendingAction = action === "reset_usage" ? "usage" : "suspension"
     setPending(pendingAction)
@@ -151,6 +153,7 @@ export function UserAccountActions({
         )}
       </div>
       <p className="min-h-5 text-sm text-muted-foreground" role="status" aria-live="polite">{message}</p>
+      {dialog}
     </section>
   )
 }

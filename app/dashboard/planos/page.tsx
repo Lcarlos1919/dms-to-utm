@@ -2,7 +2,6 @@ import { PageHeader } from "@/components/app-shell/page-header"
 import type { Metadata } from "next"
 import { PricingSection } from "@/components/sections/pricing-section"
 import { SetupNotice } from "@/components/setup-notice"
-import { UsageCard } from "@/components/dashboard/usage-card"
 import { requireUser } from "@/lib/auth"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getUsageStatus } from "@/lib/usage"
@@ -23,8 +22,7 @@ export default async function DashboardPlanosPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Planos" description="Confira seu uso e os recursos disponíveis em cada plano." />
-      <UsageCard usage={usage} />
+      <PageHeader title="Planos" description="Compare os recursos de cada plano." />
       <PricingSection compact currentPlan={usage.plan} />
     </div>
   )

@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { requireUser } from "@/lib/auth"
 import { createAdminClient } from "@/lib/supabase/server"
 import { getUsageStatus } from "@/lib/usage"
@@ -74,6 +75,7 @@ export async function createProject(input: CreateProjectInput): Promise<CreatePr
     return { ok: false, error: "Não foi possível registrar o memorial. Tente novamente." }
   }
   await processMemorial(projectId, userId)
+  revalidatePath("/dashboard", "layout")
   return { ok: true, projectId, storagePath }
 }
 
@@ -99,7 +101,9 @@ export async function retryProject(projectId: string) {
   const supabase = createAdminClient()
   const { data } = await supabase.from("projects").select("id").eq("id", projectId).eq("user_id", userId).maybeSingle()
   if (!data) return { ok: false as const, error: "Projeto não encontrado." }
-  return processMemorial(projectId, userId)
+  const resultado = await processMemorial(projectId, userId)
+  revalidatePath("/dashboard", "layout")
+  return resultado
 }
 
 const vertexSchema = z.object({

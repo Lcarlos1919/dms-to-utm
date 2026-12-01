@@ -5,7 +5,6 @@ import { Logo } from "@/components/brand/logo"
 import { SideNav } from "@/components/app-shell/side-nav"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 
 /** Estrutura do painel com o Sidebar do shadcn/ui (recolhe no desktop e vira gaveta no celular). */
@@ -31,9 +30,12 @@ export function AppShell({
     <SidebarProvider>
       <Sidebar collapsible="icon">
         <SidebarHeader>
-          <div className="flex h-10 items-center gap-2 px-1 group-data-[collapsible=icon]:[&_span]:hidden">
-            <Logo href={home} />
-            {variant === "admin" && <Badge className="group-data-[collapsible=icon]:hidden">Admin</Badge>}
+          <div className="flex h-10 items-center gap-2 px-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+            <div className="flex min-w-0 flex-1 items-center gap-2 group-data-[collapsible=icon]:hidden">
+              <Logo href={home} />
+              {variant === "admin" && <Badge>Admin</Badge>}
+            </div>
+            <SidebarTrigger aria-label="Recolher ou expandir o menu" className="shrink-0" />
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -47,8 +49,7 @@ export function AppShell({
       </Sidebar>
       <SidebarInset className="app-backdrop min-w-0">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
-          <SidebarTrigger aria-label="Abrir ou recolher o menu" />
-          <Separator orientation="vertical" className="mr-1 h-5" />
+          <SidebarTrigger aria-label="Abrir o menu" className="md:hidden" />
           <div className="ml-auto flex items-center gap-3">
             {topbarExtra}
             <SignOutButton redirectUrl="/sign-in">

@@ -2,12 +2,11 @@
 
 import Link from "next/link"
 import { useMemo, useState } from "react"
-import { FolderOpen, Search } from "lucide-react"
+import { ChevronRight, FolderOpen, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Input } from "@/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { formatArea, formatDate, statusLabels, type ProjectStatus } from "@/lib/format"
@@ -74,44 +73,32 @@ export function ProjectsTable({ projects }: { projects: ProjectRow[] }) {
         />
       </div>
 
-      <Card className="py-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="pl-4">Nome</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="hidden sm:table-cell">Área</TableHead>
-              <TableHead className="hidden pr-4 md:table-cell">Criado em</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filtrados.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">Nenhum memorial encontrado para “{busca}”.</TableCell>
-              </TableRow>
-            ) : (
-              filtrados.map((project) => {
-                const rotulo = rotuloStatus(project)
-                return (
-                  <TableRow key={project.id} className="relative">
-                    <TableCell className="pl-4">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <Link href={`/dashboard/projeto/${project.id}`} className="truncate font-medium after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring/60 focus-visible:after:ring-inset">
-                          {project.name}
-                        </Link>
-                        {project.memorial_type === "azimute" && <Badge variant="outline" className="shrink-0">Azimute</Badge>}
-                      </div>
-                    </TableCell>
-                    <TableCell><StatusBadge status={project.status} label={rotulo} pendente={rotulo !== (statusLabels[project.status] ?? project.status)} /></TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">{formatArea(project.area_m2)}</TableCell>
-                    <TableCell className="hidden pr-4 text-muted-foreground md:table-cell">{formatDate(project.created_at)}</TableCell>
-                  </TableRow>
-                )
-              })
-            )}
-          </TableBody>
-        </Table>
-      </Card>
+      {filtrados.length === 0 ? (
+        <Card><p className="py-8 text-center text-muted-foreground">Nenhum memorial encontrado para “{busca}”.</p></Card>
+      ) : (
+        <ul className="flex flex-col gap-2.5">
+          {filtrados.map((project) => {
+            const rotulo = rotuloStatus(project)
+            return (
+              <li key={project.id}>
+                <Link
+                  href={`/dashboard/projeto/${project.id}`}
+                  className="group flex items-center gap-4 rounded-xl border border-border bg-card px-4 py-3.5 outline-none transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-px hover:border-primary/40 hover:bg-accent/40 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.995] motion-reduce:transition-colors motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+                >
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className="truncate font-medium">{project.name}</span>
+                    {project.memorial_type === "azimute" && <Badge variant="outline" className="shrink-0">Azimute</Badge>}
+                  </div>
+                  <StatusBadge status={project.status} label={rotulo} pendente={rotulo !== (statusLabels[project.status] ?? project.status)} />
+                  <span className="hidden w-28 text-right text-sm text-muted-foreground sm:block">{formatArea(project.area_m2)}</span>
+                  <span className="hidden w-24 text-right text-sm text-muted-foreground md:block">{formatDate(project.created_at)}</span>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" aria-hidden="true" />
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
   )
 }

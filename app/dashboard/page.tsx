@@ -1,11 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CheckCircle2, FolderOpen, Loader2, Plus, Ruler } from "lucide-react"
+import { CheckCircle2, FolderOpen, Loader2, Plus } from "lucide-react"
 import { requireUser } from "@/lib/auth"
 import { createServerClient } from "@/lib/supabase/server"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getUsageStatus } from "@/lib/usage"
-import { UsageCard } from "@/components/dashboard/usage-card"
 import { ProjectsTable, type ProjectRow } from "@/components/dashboard/projects-table"
 import { StatTile } from "@/components/dashboard/stat-tile"
 import CountUp from "@/components/react-bits/CountUp"
@@ -53,7 +52,6 @@ export default async function DashboardPage() {
   const canStartProject = usage.canCreate
   const prontos = projects.filter((p) => p.status === "ready").length
   const emProcesso = projects.filter((p) => p.status === "processing").length
-  const hectares = projects.reduce((soma, p) => soma + (Number(p.area_m2) || 0), 0) / 10_000
 
   return (
     <div className="space-y-8">
@@ -79,14 +77,11 @@ export default async function DashboardPage() {
         }
       />
 
-      <AnimatedContent><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <AnimatedContent><div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatTile icon={FolderOpen} label="Projetos"><CountUp to={projects.length} trigger="load" /></StatTile>
         <StatTile icon={CheckCircle2} label="Prontos" hint="Planilha, DXF e KML"><CountUp to={prontos} trigger="load" /></StatTile>
         <StatTile icon={Loader2} label="Em processamento"><CountUp to={emProcesso} trigger="load" /></StatTile>
-        <StatTile icon={Ruler} label="Área total" hint="somando os projetos"><CountUp to={hectares} decimals={2} decimalSeparator="," separator="." trigger="load" /> <span className="text-sm font-normal text-muted-foreground">ha</span></StatTile>
       </div></AnimatedContent>
-
-      <UsageCard usage={usage} />
 
       {error ? (
         <p role="alert" className="text-sm text-red-400">

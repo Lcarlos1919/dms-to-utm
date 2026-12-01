@@ -7,6 +7,7 @@ import { DashboardCard } from "@/components/dashboard/dashboard-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useConfirm } from "@/components/ui/confirm-dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { num } from "@/lib/vertix-core/angulos"
 import type { Segmento } from "@/lib/vertix-core/memorial"
@@ -84,6 +85,7 @@ export function AzimuteRevisao({
   pronto?: boolean
 }) {
   const router = useRouter()
+  const { confirm, dialog } = useConfirm()
   const status = initialStatus
   const [planta] = useState<AzimuteDados["planta"]>(initialDados?.planta ?? {})
   const avisos = initialDados?.avisosLeitura ?? []
@@ -136,7 +138,7 @@ export function AzimuteRevisao({
   }
 
   async function ler() {
-    if (lido && !window.confirm("Ler novamente descarta as suas edições e o posicionamento atual. Continuar?")) return
+    if (lido && !(await confirm({ title: "Ler o memorial novamente?", description: "Isso descarta as suas edições e o posicionamento atual.", confirmLabel: "Ler novamente", destructive: true }))) return
     setOcupado("ler")
     setMensagem(null)
     try {
@@ -224,6 +226,8 @@ export function AzimuteRevisao({
 
   if (!lido) {
     return (
+      <>
+      {dialog}
       <DashboardCard>
         <div className="space-y-4 p-6">
           <div className="flex items-center gap-2">
@@ -245,11 +249,13 @@ export function AzimuteRevisao({
           </Button>
         </div>
       </DashboardCard>
+      </>
     )
   }
 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
+      {dialog}
       <div className="space-y-6">
         <DashboardCard>
           <div className="space-y-4 p-5">
