@@ -1,4 +1,21 @@
 /** @type {import('next').NextConfig} */
+// CSP em modo Report-Only: registra violações no console sem bloquear nada. Depois de conferir login (Clerk),
+// upload e painel em produção sem violações, troque a chave para "Content-Security-Policy".
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com https://va.vercel-scripts.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://img.clerk.com https://*.clerk.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk-telemetry.com https://*.supabase.co wss://*.supabase.co https://vitals.vercel-insights.com https://va.vercel-scripts.com",
+  "frame-src https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.clerk.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ")
+
 const nextConfig = {
   // Somente valores públicos: tudo aqui é embutido no bundle do navegador.
   env: {
@@ -37,6 +54,7 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy-Report-Only", value: csp },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },

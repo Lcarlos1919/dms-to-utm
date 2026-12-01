@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
+import { verificarLimiteOcr } from "@/lib/rate-limit"
 import { verificarCota } from "@/lib/plano"
 import { createAdminClient } from "@/lib/supabase/server"
 import { continuarAzimute, processarAzimute } from "@/lib/azimute/processar"
@@ -43,6 +44,8 @@ async function carregar(params: Promise<{ id: string }>): Promise<Contexto> {
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await carregar(params)
   if (!ctx.ok) return ctx.response
+  const limite = await verificarLimiteOcr(ctx.userId, "processar")
+  if (!limite.ok) return erroApi(429, "LIMITE_PROCESSAMENTO", limite.mensagem)
   const r = await processarAzimute(ctx.id, ctx.userId, { reler: true })
   if (!r.ok) return erroApi(r.status, r.codigo, r.mensagem)
   revalidatePath(`/dashboard/projeto/${ctx.id}`)
