@@ -15,10 +15,10 @@ type Plan = {
 const plans: Plan[] = [
   {
     name: "Grátis",
-    description: "Para conhecer a ferramenta",
+    description: "Para conhecer a ferramenta e projetos ocasionais",
     price: "R$ 0",
-    period: "",
-    features: ["3 memoriais no total", "Todos os recursos incluídos", "Exportação XLSX, DXF e KML"],
+    period: "/mês",
+    features: ["3 memoriais no total, de qualquer tipo", "Exportação XLSX e DXF", "Histórico de projetos"],
     cta: "Começar grátis",
     href: "/sign-up",
     highlighted: false,
@@ -26,11 +26,11 @@ const plans: Plan[] = [
   {
     name: "Pro",
     description: "Para quem processa memoriais todos os dias",
-    price: "R$ 69,90",
-    period: "/mês",
-    features: ["Memoriais ilimitados", "Suporte prioritário", "Histórico completo"],
+    price: "Por 30 dias",
+    period: "",
+    features: ["Memoriais ilimitados por 30 dias", "Todos os tipos de memorial", "Suporte pelo chat"],
     cta: "Assinar o Pro",
-    href: null,
+    href: "/dashboard/planos",
     highlighted: true,
   },
 ]

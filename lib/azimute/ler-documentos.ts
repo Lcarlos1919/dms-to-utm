@@ -5,7 +5,7 @@ import { MAX_PDF_SIZE } from "@/lib/pdf-validation"
 import { lerCoordenadaInicial, lerMemorial } from "@/lib/vertix-core/memorial"
 import { lerRodapePlanta } from "@/lib/vertix-core/planta"
 import { corrigirDistancias, textoCorrecao } from "@/lib/vertix-core/correcao"
-import { ErroPdf, lerPaginasComOcr } from "@/lib/ocr/paginas"
+import { ErroPdf, lerPaginasComOcr, motoresDisponiveis, ORDEM_BARATA, ORDEM_PRECISA, type Motor } from "@/lib/ocr/paginas"
 import { geminiConfigurado, transcreverPaginasComGemini } from "@/lib/ocr/gemini"
 import { FUSO_PADRAO, type AzimuteDados } from "@/lib/azimute/tipos"
 
@@ -25,11 +25,11 @@ export class ErroLeitura extends Error {
  * Texto de todas as páginas, na ordem de leitura. Páginas digitalizadas passam pelo OCR.
  * Roda só no servidor.
  */
-async function textoDoPdf(bytes: Uint8Array): Promise<{ texto: string; avisos: string[] }> {
+async function textoDoPdf(bytes: Uint8Array, ordem: Motor[] = ORDEM_BARATA): Promise<{ texto: string; avisos: string[]; motores: Motor[]; porPagina: string[] }> {
   if (bytes.byteLength > MAX_PDF_SIZE) throw new ErroLeitura("PDF_MUITO_GRANDE", "O PDF excede o tamanho máximo permitido.")
   try {
-    const leitura = await lerPaginasComOcr(bytes, { maxPaginas: MAX_PAGINAS })
-    return { texto: leitura.texto, avisos: leitura.avisos }
+    const leitura = await lerPaginasComOcr(bytes, { maxPaginas: MAX_PAGINAS, ordem })
+    return { texto: leitura.texto, avisos: leitura.avisos, motores: leitura.motores ?? [], porPagina: leitura.porPagina ?? [] }
   } catch (e) {
     if (e instanceof ErroPdf) throw new ErroLeitura(e.codigo, e.message)
     throw e
@@ -55,13 +55,17 @@ async function conferirComSegundaLeitura(
   bytes: Uint8Array,
   atual: ReturnType<typeof lerMemorial> | null,
   avisos: string[],
+  porPagina: string[] = [],
 ): Promise<ReturnType<typeof lerMemorial> | null> {
   const precisa = !atual || atual.segmentos.length === 0 || (atual.conferencia !== undefined && !atual.conferencia.valido)
   if (!precisa || !geminiConfigurado()) return atual
   try {
     const { getDocumentProxy } = await import("unpdf")
     const pdf = await getDocumentProxy(bytes.slice())
-    const paginas = Array.from({ length: Math.min(pdf.numPages, MAX_PAGINAS) }, (_, i) => i + 1)
+    const todas = Array.from({ length: Math.min(pdf.numPages, MAX_PAGINAS) }, (_, i) => i + 1)
+    // Só as páginas da tabela do perímetro (menos tokens); sem pista de texto, manda tudo.
+    const daTabela = todas.filter((n) => /AZIMUTE|DIST[ÂA]NCIA|V[ÉE]RTICE|CONFRONTA/i.test(porPagina[n - 1] ?? ""))
+    const paginas = daTabela.length && daTabela.length < todas.length ? daTabela : todas
     const transcritas = await transcreverPaginasComGemini(bytes, paginas)
     const texto = paginas.map((n) => transcritas.get(n) ?? "").join("\n")
     const segunda = lerMemorial(texto)
@@ -85,10 +89,34 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
   const avisos: string[] = []
   const memorialBytes = await baixar(memorialPath)
   let memorialTexto = ""
+  let memorialLido: ReturnType<typeof lerMemorial> | null = null
+  let porPaginaMemorial: string[] = []
+  let tentouGemini = false
   try {
-    const leitura = await textoDoPdf(memorialBytes)
+    // Cascata econômica: texto nativo (grátis) -> OCR só nas páginas sem texto, começando pelo motor mais barato.
+    // Quem decide se a leitura serve é o fechamento do polígono (PER e área do próprio memorial), não o motor.
+    const leitura = await textoDoPdf(memorialBytes, ORDEM_BARATA)
     memorialTexto = leitura.texto
+    porPaginaMemorial = leitura.porPagina
     avisos.push(...leitura.avisos)
+    tentouGemini = leitura.motores.includes("gemini")
+    memorialLido = memorialTexto.trim() ? lerMemorial(memorialTexto) : null
+    const fecha = memorialLido?.conferencia?.valido === true
+    const segundoMotor = motoresDisponiveis(ORDEM_PRECISA)[0]
+    if (!fecha && leitura.motores.length > 0 && segundoMotor && segundoMotor !== leitura.motores[0]) {
+      // Não fechou: escala para o OCR dedicado (mais caro) e fica com a leitura que fechar.
+      const precisa = await textoDoPdf(memorialBytes, ORDEM_PRECISA)
+      const lido2 = precisa.texto.trim() ? lerMemorial(precisa.texto) : null
+      if (lido2 && (lido2.conferencia?.valido || !memorialLido || memorialLido.segmentos.length === 0)) {
+        memorialTexto = precisa.texto
+        memorialLido = lido2
+        avisos.length = 0
+        avisos.push(...precisa.avisos)
+        if (lido2.conferencia?.valido) avisos.push("A primeira leitura não fechou o polígono; a releitura com o OCR dedicado fechou.")
+      } else {
+        avisos.push("A releitura com o OCR dedicado também não fechou o polígono: revise a tabela.")
+      }
+    }
   } catch (e) {
     if (e instanceof ErroLeitura && e.codigo === "PDF_MUITO_GRANDE") throw e
     avisos.push("Não foi possível ler o texto do memorial.")
@@ -113,7 +141,7 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
     }
   }
 
-  const memorial = await conferirComSegundaLeitura(memorialBytes, memorialTexto.trim() ? lerMemorial(memorialTexto) : null, avisos)
+  const memorial = tentouGemini ? memorialLido : await conferirComSegundaLeitura(memorialBytes, memorialLido, avisos, porPaginaMemorial)
   if (memorial) avisos.push(...memorial.avisos)
   let segmentos = (memorial?.segmentos ?? []).map((s) => ({
     de: s.de,
@@ -141,11 +169,25 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
   }
   const fusoDeclarado = Boolean(fusoTexto) || coord?.lon !== undefined
 
+  // Identificação que o memorial não trouxe pode vir da planta (rodapé). Só completa, nunca troca o que o memorial diz.
+  const gleba = memorial?.gleba ?? planta.gleba
+  const lote = memorial?.lote ?? planta.lote
+  if (memorial && !memorial.gleba && planta.gleba) avisos.push(`Gleba ${planta.gleba} lida da planta (o memorial não a trouxe): confira.`)
+  if (memorial && !memorial.gleba && !planta.gleba) avisos.push("Gleba não identificada no memorial nem na planta: preencha a gleba, senão o lote não pode ser localizado com segurança na base fundiária.")
+
+  // Datum: a tabela de azimutes não traz coordenadas, então o Vertix posiciona pela base fundiária (SIRGAS 2000) ou pelo
+  // ponto que o usuário informar. Memoriais dos anos 80 foram feitos em Córrego Alegre/SAD 69; isso não é presumido em silêncio.
+  if (memorial && !coord?.datum) {
+    avisos.push(`O memorial não declara o datum nem o fuso UTM. O resultado sai em SIRGAS 2000, fuso ${fuso}, posicionado pela base fundiária ou pelo ponto que você informar. Memoriais de 1980 a 2005 costumam ser SAD 69 (e os anteriores, Córrego Alegre), mas como a tabela é só de azimutes e distâncias, o datum não altera o desenho; ele só desloca o lote no mapa (dezenas de metros entre SAD 69 e SIRGAS 2000), e o encaixe pela base fundiária (SIRGAS 2000) já corrige isso.`)
+  } else if (coord?.datum === "SAD69" || coord?.datum === "Córrego Alegre") {
+    avisos.push(`O memorial declara datum ${coord.datum}: a coordenada de partida será convertida para SIRGAS 2000 (parâmetros IBGE R.PR 1/2005, precisão de 1 a 5 m).`)
+  }
+
   const dados: AzimuteDados = {
     versao: 1,
     cabecalho: {
-      lote: memorial?.lote,
-      gleba: memorial?.gleba,
+      lote,
+      gleba,
       nomeGleba: memorial?.nomeGleba,
       municipio: memorial?.municipio,
       uf: memorial?.uf,

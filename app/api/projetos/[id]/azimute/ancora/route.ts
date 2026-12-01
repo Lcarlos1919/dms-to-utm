@@ -78,6 +78,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     r = await localizarNaBase(
       { lote: corpo.data.lote, gleba: corpo.data.gleba || undefined, nomeGleba: corpo.data.nomeGleba || undefined },
       ctx.dados.segmentos,
+      { areaHa: ctx.dados.cabecalho.areaHa },
     )
   } catch {
     return erroApi(502, "BASE_INDISPONIVEL", "Não foi possível consultar a base fundiária agora.")

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { dmsToDeg, num } from "@/lib/vertix-core/angulos"
+import { descreverCanto } from "@/lib/vertix-core/fundiario"
 import { montarPoligonal, posicionar } from "@/lib/vertix-core/montagem"
 import { lonLatParaUtm } from "@/lib/vertix-core/utm"
 import type { AzimuteDados } from "@/lib/azimute/tipos"
@@ -247,11 +248,16 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
                     {candidatas.length ? (
                       <fieldset className="space-y-2">
                         <legend className={rotulo}>Posições possíveis (melhor primeiro)</legend>
+                        {candidatas.filter((c) => c.pontuacao === candidatas[0].pontuacao).length > 1 && (
+                          <p className="text-xs text-amber-200">
+                            {candidatas.filter((c) => c.pontuacao === candidatas[0].pontuacao).length} posições empatam na pontuação: o Vertix não consegue escolher sozinho. Olhe a planta e marque a posição em que cada marco fica no canto indicado.
+                          </p>
+                        )}
                         {candidatas.map((c, i) => (
                           <label key={i} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 ${i === candidataIdx ? "border-lime-500 bg-lime-500/10" : "border-zinc-800"}`}>
                             <input type="radio" name="candidata" className="mt-1" checked={i === candidataIdx} onChange={() => { setCandidataIdx(i); setModo("base") }} />
                             <span className="text-zinc-300">
-                              Posição {i + 1}: {c.vertice} num canto do lote · {c.sobreDivisa}/{c.total} vértices na divisa · {c.dentro}/{c.total} dentro
+                              Posição {i + 1}: {c.vertice} no {descreverCanto([c.este, c.norte], dados.base?.anel ?? [])} · {c.sobreDivisa}/{c.total} vértices na divisa · {c.dentro}/{c.total} dentro
                               <span className="text-zinc-500"> · pontuação {c.pontuacao}</span>
                             </span>
                           </label>

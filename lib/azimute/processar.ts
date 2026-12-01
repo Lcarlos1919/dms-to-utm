@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/server"
 import { registrarUso, verificarCota } from "@/lib/plano"
 import { verticeParaLinha } from "@/lib/topocad-db/mapeamento"
 import { lonLatParaUtm } from "@/lib/vertix-core/utm"
+import { lonLatParaSirgas, utmParaSirgas, PRECISAO_DATUM_M, type DatumOrigem } from "@/lib/vertix-core/datum"
 import { conferirIdentificacao, relatorioPoligonal, validarSegmentos } from "@/lib/vertix-core/revisao"
 import { ErroLeitura, lerDocumentosDoProjeto } from "@/lib/azimute/ler-documentos"
 import { localizarNaBase } from "@/lib/azimute/base"
@@ -149,21 +150,22 @@ export async function continuarAzimute(
   // 1) Coordenada de partida escrita no próprio memorial.
   const coord = dados.coordenadaMemorial
   const nomes = new Set(segs.map((s) => s.de))
-  const datumRuim = coord?.datum === "SAD69" || coord?.datum === "Córrego Alegre"
+  const datumOrigem: DatumOrigem | null = coord?.datum === "SAD69" || coord?.datum === "Córrego Alegre" ? coord.datum : null
+  const aviso = datumOrigem ? ` Convertida de ${datumOrigem} para SIRGAS 2000 (parâmetros IBGE R.PR 1/2005, precisão de 1 a ${PRECISAO_DATUM_M} m): confira o encaixe no mapa.` : ""
   const verticeCoord = coord?.vertice && nomes.has(coord.vertice) ? coord.vertice : coord ? segs[0].de : undefined
   let dicaUtmSemFuso: { este: number; norte: number } | null = null
   if (coord && verticeCoord) {
-    if (datumRuim) {
-      pendencias.push(`O memorial traz coordenadas em ${coord.datum}, que o Vertix ainda não converte.`)
-    } else if (coord.lon !== undefined && coord.lat !== undefined) {
-      const fuso = Math.floor((coord.lon + 180) / 6) + 1
-      const u = lonLatParaUtm(coord.lon, coord.lat, fuso)
+    if (coord.lon !== undefined && coord.lat !== undefined) {
+      const g = datumOrigem ? lonLatParaSirgas(coord.lon, coord.lat, datumOrigem) : { lon: coord.lon, lat: coord.lat }
+      const fuso = Math.floor((g.lon + 180) / 6) + 1
+      const u = lonLatParaUtm(g.lon, g.lat, fuso)
       if (fuso >= 18 && fuso <= 25) {
-        ancora = { fonte: "memorial", vertice: verticeCoord, este: u.E, norte: u.N, fuso, hemisferio: coord.lat < 0 ? "S" : "N", automatica: true, detalhe: "Coordenada geográfica do vértice inicial informada no memorial." }
+        ancora = { fonte: "memorial", vertice: verticeCoord, este: u.E, norte: u.N, fuso, hemisferio: g.lat < 0 ? "S" : "N", automatica: true, detalhe: `Coordenada geográfica do vértice inicial informada no memorial.${aviso}` }
       }
     } else if (coord.este !== undefined && coord.norte !== undefined) {
       if (dados.fusoDeclarado) {
-        ancora = { fonte: "memorial", vertice: verticeCoord, este: coord.este, norte: coord.norte, fuso: dados.fuso, hemisferio: dados.hemisferio, automatica: true, detalhe: "Coordenada UTM do vértice inicial informada no memorial." }
+        const u = datumOrigem ? utmParaSirgas(coord.este, coord.norte, dados.fuso, dados.hemisferio, datumOrigem) : { E: coord.este, N: coord.norte }
+        ancora = { fonte: "memorial", vertice: verticeCoord, este: u.E, norte: u.N, fuso: dados.fuso, hemisferio: dados.hemisferio, automatica: true, detalhe: `Coordenada UTM do vértice inicial informada no memorial.${aviso}` }
       } else {
         dicaUtmSemFuso = { este: coord.este, norte: coord.norte }
       }
@@ -177,6 +179,7 @@ export async function continuarAzimute(
         const r = await localizarNaBase(
           { lote: dados.cabecalho.lote, gleba: dados.cabecalho.gleba, nomeGleba: dados.cabecalho.nomeGleba },
           segs,
+          { areaHa: dados.cabecalho.areaHa },
         )
         dados.base = r.base
         dados.candidatas = r.candidatas
@@ -185,7 +188,8 @@ export async function continuarAzimute(
           dados.hemisferio = r.base.hemisferio
           const perto = dicaUtmSemFuso && r.base.anel.some(([e, n]) => Math.hypot(e - dicaUtmSemFuso!.este, n - dicaUtmSemFuso!.norte) <= 5000)
           if (perto && dicaUtmSemFuso && verticeCoord) {
-            ancora = { fonte: "memorial", vertice: verticeCoord, este: dicaUtmSemFuso.este, norte: dicaUtmSemFuso.norte, fuso: r.base.fuso, hemisferio: r.base.hemisferio, automatica: true, detalhe: "Coordenada UTM do memorial; fuso confirmado pela base fundiária." }
+            const u = datumOrigem ? utmParaSirgas(dicaUtmSemFuso.este, dicaUtmSemFuso.norte, r.base.fuso, r.base.hemisferio, datumOrigem) : { E: dicaUtmSemFuso.este, N: dicaUtmSemFuso.norte }
+            ancora = { fonte: "memorial", vertice: verticeCoord, este: u.E, norte: u.N, fuso: r.base.fuso, hemisferio: r.base.hemisferio, automatica: true, detalhe: `Coordenada UTM do memorial; fuso confirmado pela base fundiária.${aviso}` }
           } else if (r.decisao?.automatica && r.decisao.escolhida) {
             const c = r.decisao.escolhida
             ancora = { fonte: "base_fundiaria", vertice: c.verticeMemorial, este: c.ponto[0], norte: c.ponto[1], fuso: r.base.fuso, hemisferio: r.base.hemisferio, automatica: true, detalhe: `${r.base.fonte === "banco" ? "Base no Supabase" : "GeoPortal SEDAM"}: ${r.motivo}` }
