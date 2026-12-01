@@ -5,6 +5,8 @@ import { notFound } from "next/navigation"
 import { AlertTriangle, ArrowLeft } from "lucide-react"
 import { DashboardCard } from "@/components/dashboard/dashboard-card"
 import { ProjectView } from "@/components/dashboard/project-view"
+import { StatusBadge } from "@/components/dashboard/status-badge"
+import { ProcessingRefresh } from "@/components/dashboard/processing-refresh"
 import { RetryProjectButton } from "@/components/dashboard/retry-project-button"
 import { SetupNotice } from "@/components/setup-notice"
 import { requireUser } from "@/lib/auth"
@@ -150,8 +152,9 @@ export default async function ProjetoPage({
         </Link>
         <div>
           <h1 className="font-display text-2xl font-semibold text-zinc-100">{project.name}</h1>
-          <p className="text-sm text-zinc-500">
-            Memorial por azimute · {statusLabels[project.status as ProjectStatus] ?? project.status} · criado em {formatDate(project.created_at)}
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500">
+            <StatusBadge status={project.status as ProjectStatus} label={statusLabels[project.status as ProjectStatus] ?? project.status} />
+            <span>Memorial por azimute · criado em {formatDate(project.created_at)}</span>
           </p>
         </div>
         {project.error_message && (
@@ -178,10 +181,12 @@ export default async function ProjetoPage({
       </Link>
       <div>
         <h1 className="font-display text-2xl font-semibold text-zinc-100">{project.name}</h1>
-        <p className="text-sm text-zinc-500">
-          {statusLabels[project.status as ProjectStatus] ?? project.status} · criado em {formatDate(project.created_at)}
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500">
+          <StatusBadge status={project.status as ProjectStatus} label={statusLabels[project.status as ProjectStatus] ?? project.status} />
+          <span>criado em {formatDate(project.created_at)}</span>
         </p>
       </div>
+      {project.status === "processing" && <ProcessingRefresh />}
       {(project.error_message || verticesError) && (
         <DashboardCard>
           <div role="alert" className="flex items-start gap-3 rounded-2xl bg-amber-500/10 p-4">

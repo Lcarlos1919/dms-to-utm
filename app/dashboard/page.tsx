@@ -1,12 +1,16 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Plus } from "lucide-react"
+import { CheckCircle2, FolderOpen, Loader2, Plus, Ruler } from "lucide-react"
 import { requireUser } from "@/lib/auth"
 import { createServerClient } from "@/lib/supabase/server"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getUsageStatus } from "@/lib/usage"
 import { UsageCard } from "@/components/dashboard/usage-card"
 import { ProjectsTable, type ProjectRow } from "@/components/dashboard/projects-table"
+import { StatTile } from "@/components/dashboard/stat-tile"
+import CountUp from "@/components/react-bits/CountUp"
+import AnimatedContent from "@/components/react-bits/AnimatedContent"
+import { Button } from "@/components/ui/button"
 import { SetupNotice } from "@/components/setup-notice"
 
 export const metadata: Metadata = { title: "Projetos — Vertix" }
@@ -46,37 +50,40 @@ export default async function DashboardPage() {
   }
 
   const canStartProject = usage.canCreate
+  const prontos = projects.filter((p) => p.status === "ready").length
+  const emProcesso = projects.filter((p) => p.status === "processing").length
+  const hectares = projects.reduce((soma, p) => soma + (Number(p.area_m2) || 0), 0) / 10_000
 
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-zinc-100">Projetos</h1>
-          <p className="text-sm text-zinc-500">Histórico dos seus projetos.</p>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-zinc-50">Projetos</h1>
+          <p className="mt-1 text-sm text-zinc-400">Seus memoriais convertidos, prontos para baixar.</p>
         </div>
         {usage.canCreateMemorials ? (
-          <Link
-            href={canStartProject ? "/dashboard/novo" : "/dashboard/planos"}
-            title={canStartProject ? undefined : "Você atingiu o limite mensal do plano. Consulte as opções disponíveis."}
-            className="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-200"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            {canStartProject ? "Novo projeto" : "Ver planos"}
-          </Link>
+          <Button asChild title={canStartProject ? undefined : "Você atingiu o limite do plano. Consulte as opções disponíveis."}>
+            <Link href={canStartProject ? "/dashboard/novo" : "/dashboard/planos"}>
+              <Plus aria-hidden="true" />
+              {canStartProject ? "Novo projeto" : "Ver planos"}
+            </Link>
+          </Button>
         ) : (
           <span title="A criação de memoriais está bloqueada para esta conta. Contate o suporte para solicitar a liberação.">
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-900 opacity-50"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+            <Button disabled>
+              <Plus aria-hidden="true" />
               Novo projeto
-            </button>
+            </Button>
           </span>
         )}
       </div>
+
+      <AnimatedContent><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile icon={FolderOpen} label="Projetos"><CountUp to={projects.length} trigger="load" /></StatTile>
+        <StatTile icon={CheckCircle2} label="Prontos" hint="Planilha, DXF e KML"><CountUp to={prontos} trigger="load" /></StatTile>
+        <StatTile icon={Loader2} label="Em processamento"><CountUp to={emProcesso} trigger="load" /></StatTile>
+        <StatTile icon={Ruler} label="Área total" hint="somando os projetos"><CountUp to={hectares} decimals={2} decimalSeparator="," separator="." trigger="load" /> <span className="text-sm font-normal text-zinc-400">ha</span></StatTile>
+      </div></AnimatedContent>
 
       <UsageCard usage={usage} />
 

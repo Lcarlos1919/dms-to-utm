@@ -1,8 +1,14 @@
 import type React from "react"
 import Link from "next/link"
 import { SignOutButton } from "@clerk/nextjs"
+import { LogOut } from "lucide-react"
 import { SideNav } from "@/components/app-shell/side-nav"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 
+/** Estrutura do painel com o Sidebar do shadcn/ui (recolhe no desktop e vira gaveta no celular). */
 export function AppShell({
   variant,
   topbarExtra,
@@ -20,39 +26,38 @@ export function AppShell({
   createProjectDisabledReason?: string
   children: React.ReactNode
 }) {
+  const home = variant === "admin" ? "/admin" : "/dashboard"
   return (
-    <div className="min-h-screen bg-zinc-950 md:flex">
-      <aside className="md:w-60 md:shrink-0 md:h-screen md:sticky md:top-0 border-b md:border-b-0 md:border-r border-zinc-900 flex flex-col">
-        <div className="h-14 flex items-center gap-2 px-5 border-b border-zinc-900">
-          <Link href={variant === "admin" ? "/admin" : "/dashboard"} className="font-display text-lg font-semibold text-zinc-100">
-            Vertix
-          </Link>
-          {variant === "admin" && (
-            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-900">
-              Admin
-            </span>
-          )}
-        </div>
-        <nav aria-label="Navegação principal" className="p-3 flex-1">
-          <SideNav
-            variant={variant}
-            adminPermissions={adminPermissions}
-            adminRole={adminRole}
-            createProjectDisabledReason={createProjectDisabledReason}
-          />
-        </nav>
-        {sidebarFooter && <div className="p-3 border-t border-zinc-900">{sidebarFooter}</div>}
-      </aside>
-
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-14 flex items-center justify-end gap-3 px-6 border-b border-zinc-900">
-          {topbarExtra}
-          <SignOutButton redirectUrl="/sign-in">
-            <button type="button" className="text-sm text-zinc-500 hover:text-zinc-100">Sair</button>
-          </SignOutButton>
+    <SidebarProvider>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>
+          <div className="flex h-10 items-center gap-2 px-2">
+            <Link href={home} className="font-display text-lg font-semibold tracking-tight group-data-[collapsible=icon]:hidden">Vertix</Link>
+            {variant === "admin" && <Badge className="group-data-[collapsible=icon]:hidden">Admin</Badge>}
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SideNav variant={variant} adminPermissions={adminPermissions} adminRole={adminRole} createProjectDisabledReason={createProjectDisabledReason} />
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+        {sidebarFooter && <SidebarFooter className="group-data-[collapsible=icon]:hidden">{sidebarFooter}</SidebarFooter>}
+      </Sidebar>
+      <SidebarInset className="min-w-0">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
+          <SidebarTrigger aria-label="Abrir ou recolher o menu" />
+          <Separator orientation="vertical" className="mr-1 h-5" />
+          <div className="ml-auto flex items-center gap-3">
+            {topbarExtra}
+            <SignOutButton redirectUrl="/sign-in">
+              <Button variant="ghost" size="sm"><LogOut aria-hidden="true" />Sair</Button>
+            </SignOutButton>
+          </div>
         </header>
-        <main className="flex-1 overflow-x-clip p-6 md:p-8">{children}</main>
-      </div>
-    </div>
+        <main className="mx-auto w-full max-w-6xl flex-1 overflow-x-clip p-4 md:p-8">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
