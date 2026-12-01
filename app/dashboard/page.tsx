@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CheckCircle2, FolderOpen, Loader2, Plus } from "lucide-react"
+import { FolderOpen, Plus } from "lucide-react"
 import { requireUser } from "@/lib/auth"
 import { createServerClient } from "@/lib/supabase/server"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
@@ -50,8 +50,6 @@ export default async function DashboardPage() {
   }
 
   const canStartProject = usage.canCreate
-  const prontos = projects.filter((p) => p.status === "ready").length
-  const emProcesso = projects.filter((p) => p.status === "processing").length
 
   return (
     <div className="space-y-8">
@@ -77,10 +75,8 @@ export default async function DashboardPage() {
         }
       />
 
-      <AnimatedContent><div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <AnimatedContent><div className="grid grid-cols-1 gap-3 sm:max-w-xs">
         <StatTile icon={FolderOpen} label="Projetos"><CountUp to={projects.length} trigger="load" /></StatTile>
-        <StatTile icon={CheckCircle2} label="Prontos" hint="Planilha, DXF e KML"><CountUp to={prontos} trigger="load" /></StatTile>
-        <StatTile icon={Loader2} label="Em processamento"><CountUp to={emProcesso} trigger="load" /></StatTile>
       </div></AnimatedContent>
 
       {error ? (
