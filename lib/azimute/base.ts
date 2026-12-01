@@ -2,7 +2,7 @@ import "server-only"
 
 import { createAdminClient } from "@/lib/supabase/server"
 import { buscarAncoras } from "@/lib/vertix-core/ancora"
-import { aneilParaUtm, localizarLote, type Anel, type Consulta } from "@/lib/vertix-core/fundiario"
+import { aneilParaUtm, conferirLoteComMemorial, localizarLote, type Anel, type Consulta } from "@/lib/vertix-core/fundiario"
 import type { Segmento } from "@/lib/vertix-core/memorial"
 import { decidirAncora, type DecisaoAncora } from "@/lib/vertix-core/montagem"
 import { buscarSigef, ordenarPeloSigef } from "@/lib/vertix-core/sigef"
@@ -49,7 +49,7 @@ export interface ResultadoBase {
  * D2: localiza o lote na base fundiária (Supabase + GeoPortal) e testa onde a poligonal
  * do memorial se encaixa nele. Não grava nada.
  */
-export async function localizarNaBase(consulta: Consulta, segmentos: Segmento[]): Promise<ResultadoBase> {
+export async function localizarNaBase(consulta: Consulta, segmentos: Segmento[], opcoes: { areaHa?: number } = {}): Promise<ResultadoBase> {
   if (!consulta.lote?.trim()) {
     return { base: null, candidatas: [], decisao: null, motivo: "O memorial não informa o número do lote.", avisos: [] }
   }
@@ -79,6 +79,11 @@ export async function localizarNaBase(consulta: Consulta, segmentos: Segmento[])
   if (!lote || !lote.aneis.length) {
     return { base: null, candidatas: [], decisao: null, motivo: escolha.motivo, avisos }
   }
+
+  // Mesmo número de lote existe em várias glebas: só segue se gleba/nome/área do memorial casam com o lote achado.
+  const conf = conferirLoteComMemorial(consulta, lote, opcoes.areaHa)
+  if (conf.bloqueia) return { base: null, candidatas: [], decisao: null, motivo: conf.motivo ?? "O lote encontrado não confere com o memorial.", avisos: [...avisos, ...conf.avisos] }
+  avisos.push(...conf.avisos)
 
   const anel = lote.aneis.reduce((a, b) => (areaAnel(b) > areaAnel(a) ? b : a))
   if (lote.aneis.length > 1) avisos.push(`O lote tem ${lote.aneis.length} partes; usada a maior.`)

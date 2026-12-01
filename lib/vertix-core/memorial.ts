@@ -1,5 +1,6 @@
 import { DMS_SRC, dmsToDeg, norm360, num, rumoToAzimute } from './angulos';
-import { conferirPoligonal, lerTabelaPerimetro, type Conferencia } from './tabela';
+import { conferirPoligonal, lerTabelaPerimetro, sugerirCorrecaoDigito, type Conferencia } from './tabela';
+import { normalizarOcr } from './ocr-normalizar';
 
 export interface Segmento {
   de: string;
@@ -13,6 +14,8 @@ export interface Segmento {
 export interface MemorialLido {
   imovel?: string; lote?: string; gleba?: string; nomeGleba?: string;
   municipio?: string; uf?: string;
+  /** Município citado no carimbo "OBSERVAÇÃO: após a data X o imóvel passou a pertencer ao município de Y" (quando existe). */
+  municipioCarimbo?: string;
   areaHa?: number; perimetroM?: number;
   inicio?: string;
   /** Coordenada geográfica (lat/lon) de cada vértice que o memorial declara. */
@@ -28,28 +31,54 @@ const limpaId = (s: string) => s.replace(/[–—]/g, '-').replace(/\s+/g, '').t
 const ANG_AZ = DMS_SRC;
 const ANG_RUMO = `([NS])\\s*${DMS_SRC}\\s*([EWLO])`;
 
+const UFS: [string, string][] = [
+  ['ACRE', 'AC'], ['ALAGOAS', 'AL'], ['AMAPA', 'AP'], ['AMAZONAS', 'AM'], ['BAHIA', 'BA'], ['CEARA', 'CE'], ['DISTRITO FEDERAL', 'DF'], ['ESPIRITO SANTO', 'ES'],
+  ['GOIAS', 'GO'], ['MARANHAO', 'MA'], ['MATO GROSSO DO SUL', 'MS'], ['MATO GROSSO', 'MT'], ['MINAS GERAIS', 'MG'], ['PARA', 'PA'], ['PARAIBA', 'PB'], ['PARANA', 'PR'],
+  ['PERNAMBUCO', 'PE'], ['PIAUI', 'PI'], ['RIO DE JANEIRO', 'RJ'], ['RIO GRANDE DO NORTE', 'RN'], ['RIO GRANDE DO SUL', 'RS'], ['RONDONIA', 'RO'], ['RORAIMA', 'RR'],
+  ['SANTA CATARINA', 'SC'], ['SAO PAULO', 'SP'], ['SERGIPE', 'SE'], ['TOCANTINS', 'TO'],
+];
+/** "ESTADO DE RONDÔNIA" -> "RO". */
+export function ufDoEstado(nome: string): string | undefined {
+  const n = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+  return UFS.find(([estado]) => n === estado)?.[1];
+}
+
 export function normalizaTexto(t: string): string {
   return t.replace(/ /g, ' ').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, ' ').trim();
 }
 
 export function lerMemorial(textoBruto: string): MemorialLido {
   const avisos: string[] = [];
-  const t = normalizaTexto(textoBruto);
+  const t = normalizaTexto(normalizarOcr(textoBruto));
   const out: MemorialLido = { segmentos: [], avisos };
 
   // Cabeçalho
   // Cabeçalho = até "LIMITES E CONFRONTAÇÕES": depois disso aparecem as glebas dos vizinhos (ex.: "Gleba 11").
   const cab = t.slice(0, /LIMITES\s+E\s+CONFRONTA/i.exec(t)?.index ?? t.length);
   const imv = /Im[óo]vel:\s*(.+?)(?=\s+Propriet|\s+Munic[íi]pio|$)/i.exec(cab);
+  // Rótulos com dois pontos: "LOTE: 147" e "GLEBA: 05". "SETOR: LOTE 01" (sem dois pontos) é o nome do setor, não o lote.
+  const loteRot = /\bLOTE\s*:\s*([0-9]+[A-Za-z]?(?:-[A-Za-z]+)?)/i.exec(cab);
+  if (loteRot) out.lote = loteRot[1].toUpperCase();
+  const glebaRot = /\bGLEBA\s*:\s*(\d{1,3}[A-Za-z]?)\b/i.exec(cab);
+  if (glebaRot) out.gleba = glebaRot[1].toUpperCase();
+  // Nome da gleba logo depois de "IMÓVEL:" (o OCR às vezes lê "Glebe"). Vale até o próximo rótulo.
+  const nomeImovel = /IM[ÓO]V[EFL]{1,2}\s*:?\s*(Gleb[ae]\s+[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ ]{1,60}?)(?=\s+(?:SETOR|GLEBA\s*:|LOTE|[ÁA]REA|OBJETO|PROPRIET|MUNIC[ÍI]PIO|OBSERVA|PER\s*:|INSTRUMENTO)|\s*$)/i.exec(cab);
+  if (nomeImovel) out.nomeGleba = nomeImovel[1].trim().replace(/^Glebe\b/i, 'Gleba');
   if (imv) {
     out.imovel = imv[1].trim();
-    // "LOTE: 07" e "GLEBA: 05" (formato impresso) e "LOTE 07" / "GLEBA 05" (formato corrido)
-    const l = /LOTE:?\s*([0-9]+[A-Za-z]*(?:-[A-Za-z]+)?)/i.exec(imv[1]);
-    if (l) out.lote = l[1].toUpperCase();
-    const g = /GLEBA:?\s*([0-9]+[A-Za-z]?)\b/i.exec(imv[1]);
-    if (g) out.gleba = g[1].toUpperCase();
-    const ng = /GLEBA\s+(?!\d)([A-ZÀ-Ú][A-ZÀ-Ú ]+?)\s*$/i.exec(imv[1]);
-    if (ng) out.nomeGleba = ng[1].trim();
+    // "LOTE 07" / "GLEBA 05" (formato corrido), só quando o rótulo com dois pontos não apareceu
+    if (out.lote === undefined) {
+      const l = /(?<!SETOR\s*:?\s*)LOTE:?\s*([0-9]+[A-Za-z]*(?:-[A-Za-z]+)?)/i.exec(imv[1]);
+      if (l) out.lote = l[1].toUpperCase();
+    }
+    if (out.gleba === undefined) {
+      const g = /GLEBA:?\s*([0-9]+[A-Za-z]?)\b/i.exec(imv[1]);
+      if (g) out.gleba = g[1].toUpperCase();
+    }
+    if (out.nomeGleba === undefined) {
+      const ng = /GLEBA\s+(?!\d)([A-ZÀ-Ú][A-ZÀ-Ú ]+?)\s*$/i.exec(imv[1]);
+      if (ng) out.nomeGleba = ng[1].trim();
+    }
   }
   // Número da gleba no cabeçalho ("GLEBA: 05"), quando o texto do "Imóvel:" não existe.
   if (out.gleba === undefined) {
@@ -64,6 +93,21 @@ export function lerMemorial(textoBruto: string): MemorialLido {
   }
   const mun = /Munic[íi]pio:\s*(.+?)\s+U\.?F:?\s*([A-Z]{2})/i.exec(t);
   if (mun) { out.municipio = mun[1].trim(); out.uf = mun[2]; }
+  else {
+    // Cabeçalho do INCRA/CEER: "ESTADO DE RONDÔNIA   MUNICÍPIO: Costa Marques", sem campo UF.
+    const m2 = /\bMUNIC[ÍI]PIO\s*:\s*([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' ]{1,50}?)(?=\s+(?:OBSERVA|IM[ÓO]V|SETOR|GLEBA|LOTE|[ÁA]REA|OBJETO|PROJETO|ESTADO|INSTRUMENTO|PER\b)|\s*$)/i.exec(cab);
+    if (m2) out.municipio = m2[1].trim();
+    const est = /\bESTADO\s+DE\s+([A-Za-zÀ-ÿ ]{2,25}?)(?=\s+(?:MUNIC|IM[ÓO]V|SETOR|GLEBA)|\s*$)/i.exec(cab);
+    const uf = est ? ufDoEstado(est[1]) : undefined;
+    if (uf) out.uf = uf;
+  }
+  // Carimbo "OBSERVAÇÃO: após a data X o imóvel passou a pertencer ao município de Y" (mudança de município depois do memorial).
+  const carimbo = /PERTENCER\s+(?:AO|A)\s+MUNIC[ÍI]PIO\s+DE\s+((?:(?!IM[ÓO]V|SETOR|GLEBA|LOTE|OBJETO|LIMITES|MEMORIAL|ESTADO|PROJETO|[ÁA]REA|PER\b|DADOS)[A-ZÀ-ÚÇ][A-Za-zÀ-úç']*\s?){1,5})/.exec(cab);
+  if (carimbo) {
+    out.municipioCarimbo = carimbo[1].trim();
+    const data = /DATA\s+DE\s+(\d{1,2}\s?[/-]\s?\d{1,2}\s?[/-]\s?\d{2,4})/i.exec(cab);
+    avisos.push(`Carimbo no memorial: ${data ? `após ${data[1].replace(/\s/g, '')}, ` : ''}o imóvel passou a pertencer ao município de ${out.municipioCarimbo}${out.municipio ? ` (o cabeçalho ainda cita ${out.municipio})` : ''}. Confira qual município vale para o cadastro.`);
+  }
   // Cabeçalho impresso do INCRA/CEER: "ÁREA: 209,3554 ha   PER: 6.953,942 m" (além de "Área (ha):" e "Perímetro (m):")
   const ar = /[ÁA]rea\s*\(ha\):\s*([\d.,]+)/i.exec(t) ?? /(?:^|\s)[ÁA]REA\s*:\s*([\d.,]+)\s*ha\b/.exec(t);
   if (ar) out.areaHa = num(ar[1]);
@@ -109,8 +153,33 @@ export function lerMemorial(textoBruto: string): MemorialLido {
     cur = para;
   }
 
-  // Outros formatos (ordem invertida, tabela De/Para): usados quando o padrão principal falha.
+  // Tabela LADOS / AZIMUTES / COMPRIMENTOS do perímetro (tentada antes dos formatos alternativos, que não conhecem
+  // marcos como D-225 ou NF-373 nem o "º" lido como dígito).
+  const cabConf = { perimetroM: out.perimetroM, areaHa: out.areaHa };
+  const fecha = (x: ReturnType<typeof lerTabelaPerimetro>) => x.ok && conferirPoligonal(x.segmentos, cabConf).valido;
+  let tab: ReturnType<typeof lerTabelaPerimetro> | undefined;
   if (!encadeado(out.segmentos, out.inicio)) {
+    tab = lerTabelaPerimetro(t);
+    if (!fecha(tab)) {
+      // O "º" lido como dígito ("02908'26\"" = 2°08'26"): a leitura alternativa só vale se a poligonal fechar.
+      const alt = lerTabelaPerimetro(t, { glifoComoDigito: true });
+      if (fecha(alt)) {
+        tab = { ...alt, avisos: [...(alt.avisos ?? []), 'O símbolo de grau (º) foi lido como dígito pelo OCR em alguns azimutes; a leitura corrigida fecha a poligonal. Confira os azimutes.'] };
+      }
+    }
+  }
+  const usarTabela = (x: ReturnType<typeof lerTabelaPerimetro>) => {
+    out.segmentos = x.segmentos;
+    out.inicio ??= x.segmentos[0].de;
+    // A tabela já fecha no próprio ponto inicial: o aviso de "não volta ao ponto inicial" não se aplica.
+    cur = x.segmentos[x.segmentos.length - 1].para;
+    avisos.push('Azimutes e distâncias lidos da tabela do perímetro (LADOS / AZIMUTES / COMPRIMENTOS).');
+    if (x.avisos) avisos.push(...x.avisos);
+  };
+  if (tab && fecha(tab)) usarTabela(tab);
+
+  // Outros formatos (ordem invertida, tabela De/Para): usados quando o padrão principal e a tabela não resolveram.
+  if (!encadeado(out.segmentos, out.inicio) && !(tab && fecha(tab))) {
     const alt = melhorAlternativa(corpo, out.inicio);
     if (alt && alt.length > out.segmentos.length) {
       out.segmentos = alt;
@@ -118,6 +187,11 @@ export function lerMemorial(textoBruto: string): MemorialLido {
       if (!out.inicio) out.inicio = alt[0].de;
       avisos.push('Memorial lido por um formato alternativo: confira a tabela.');
     }
+  }
+  // Nenhuma leitura fechou: mantém a da tabela (para o usuário revisar), com a conferência apontando o problema.
+  if (!out.segmentos.length) {
+    if (tab?.ok) usarTabela(tab);
+    else if (tab?.motivo) avisos.push(tab.motivo);
   }
 
   // Coordenadas geográficas por vértice: "vértice M - 07, de coordenadas de Lat: -11º40'49.537'' e Long: -62º42'36.440''"
@@ -130,22 +204,15 @@ export function lerMemorial(textoBruto: string): MemorialLido {
     if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && Number(c[4]) < 60 && Number(c[8]) < 60) (out.coordenadas ??= {})[limpaId(c[1])] ??= { lat, lon };
   }
 
-  // Tabela LADOS / AZIMUTES / COMPRIMENTOS do perímetro (quando não há frases de azimute).
-  if (!out.segmentos.length) {
-    const tab = lerTabelaPerimetro(t);
-    if (tab.ok) {
-      out.segmentos = tab.segmentos;
-      out.inicio ??= tab.segmentos[0].de;
-      // A tabela já fecha no próprio ponto inicial: o aviso de "não volta ao ponto inicial" não se aplica.
-      cur = tab.segmentos[tab.segmentos.length - 1].para;
-      avisos.push('Azimutes e distâncias lidos da tabela do perímetro (LADOS / AZIMUTES / COMPRIMENTOS).');
-    } else if (tab.motivo) {
-      avisos.push(tab.motivo);
-    }
-  }
   if (out.segmentos.length >= 3) {
     out.conferencia = conferirPoligonal(out.segmentos, { perimetroM: out.perimetroM, areaHa: out.areaHa });
-    if (!out.conferencia.valido) avisos.push(`Conferência da tabela falhou: ${out.conferencia.problemas.join('; ')}.`);
+    if (!out.conferencia.valido) {
+      avisos.push(`Conferência da tabela falhou: ${out.conferencia.problemas.join('; ')}.`);
+      const sug = sugerirCorrecaoDigito(out.segmentos, { perimetroM: out.perimetroM });
+      if (sug) {
+        avisos.push(`Sugestão (confira no documento): lado ${sug.lado + 1} (${sug.de}→${sug.para}), ${sug.campo === 'azimute' ? 'azimute' : 'distância'} lido ${sug.lido}, talvez seja ${sug.sugerido}. Com essa troca de um dígito o erro de fechamento cai de ${sug.erroAntesM.toFixed(2)} m para ${sug.erroDepoisM.toFixed(2)} m.`);
+      }
+    }
   }
   if (!out.segmentos.length) avisos.push('Nenhum segmento reconhecido: preencha a tabela manualmente.');
   else {
@@ -296,7 +363,7 @@ function sem(s: string) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUp
  * Também lê fuso (ou meridiano central), hemisfério e datum declarados.
  */
 export function lerCoordenadaInicial(textoBruto: string, inicio?: string): CoordenadaLida | undefined {
-  const t = normalizaTexto(textoBruto);
+  const t = normalizaTexto(normalizarOcr(textoBruto));
   const T = sem(t);
   const out: CoordenadaLida = {};
 
