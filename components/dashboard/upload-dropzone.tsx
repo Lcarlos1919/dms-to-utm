@@ -3,7 +3,7 @@
 import { useRef, useState, type DragEvent, type FormEvent, type RefObject } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { FileText, FileUp, X } from "lucide-react"
+import { AlertCircle, FileText, FileUp, Loader2, X } from "lucide-react"
 import { DashboardCard } from "@/components/dashboard/dashboard-card"
 import { Badge } from "@/components/ui/badge"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
@@ -61,13 +61,16 @@ function PdfUploadField({
           onDrop={onDrop}
           disabled={busy}
           className={cn(
-            "flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-10 text-center transition-colors sm:p-12",
-            dragging ? "border-zinc-400 bg-zinc-900" : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-600",
+            "flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:cursor-not-allowed disabled:opacity-60 sm:p-12",
+            file && "border-primary/50",
+            dragging ? "scale-[1.01] border-primary bg-primary/10" : "border-white/10 bg-white/[0.02] hover:border-primary/40 hover:bg-primary/[0.04]",
           )}
         >
-          <FileUp className="size-8 text-zinc-500" aria-hidden="true" />
+          <span className={cn("flex size-14 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/25 transition-transform", dragging && "-translate-y-1")}><FileUp className="size-7 text-primary" aria-hidden="true" /></span>
           <span className="font-medium text-zinc-200">{title}</span>
-          <span className="text-sm text-zinc-500">ou clique para selecionar · máx. 50 MB</span>
+          <span className="text-sm text-zinc-500">
+            {file ? "Clique para trocar o arquivo" : "ou clique para selecionar · PDF até 50 MB"}
+          </span>
         </button>
       </DashboardCard>
       <Input
@@ -91,7 +94,7 @@ function PdfUploadField({
               <button
                 type="button"
                 onClick={onRemove}
-                className="shrink-0 text-zinc-500 hover:text-zinc-200"
+                className="-m-2 shrink-0 rounded-md p-2 text-zinc-500 hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
                 aria-label={`Remover ${label.toLowerCase()}`}
               >
                 <X className="size-4" aria-hidden="true" />
@@ -150,12 +153,22 @@ export function UploadDropzone({
     setSuccessMessage(null)
     setLimitReached(false)
     if (!selected) return
-    if (selected.type !== "application/pdf" || !selected.name.toLowerCase().endsWith(".pdf")) {
-      setError("Envie um arquivo PDF.")
+    // Alguns navegadores/Windows entregam type vazio para PDFs: a extensão basta no cliente (o servidor valida o conteúdo).
+    const pareceImagem = selected.type.startsWith("image/")
+    if ((selected.type && selected.type !== "application/pdf") || !selected.name.toLowerCase().endsWith(".pdf")) {
+      setError(
+        pareceImagem
+          ? "Isto é uma imagem. Envie o memorial em PDF (se for foto ou escaneado, salve como PDF antes)."
+          : "Envie um arquivo PDF.",
+      )
+      return
+    }
+    if (selected.size === 0) {
+      setError("O arquivo está vazio. Escolha outro PDF.")
       return
     }
     if (selected.size > MAX_SIZE) {
-      setError("O arquivo deve ter no máximo 50 MB.")
+      setError(`O arquivo tem ${(selected.size / 1024 / 1024).toFixed(1)} MB e o máximo é 50 MB.`)
       return
     }
 
@@ -438,13 +451,15 @@ export function UploadDropzone({
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-400">
-          {error}{" "}
+        <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{error}{" "}
           {limitReached && (
             <Link href="/dashboard/planos" className="text-zinc-100 underline underline-offset-4">
               Ver planos
             </Link>
           )}
+          </span>
         </p>
       )}
 
@@ -459,9 +474,10 @@ export function UploadDropzone({
           !canCreateCoordinates ||
           (memorialType === "azimute" && (!canUseAzimute || !plantaFile))
         }
-        className="rounded-full bg-zinc-100 px-6 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-200 disabled:pointer-events-none disabled:opacity-50"
+        className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-all hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:pointer-events-none disabled:opacity-50"
       >
-        {memorialType === "azimute" ? "Enviar e processar" : "Processar memorial"}
+        {busy && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+        {busy ? "Processando..." : memorialType === "azimute" ? "Enviar e processar" : "Processar memorial"}
       </button>
     </form>
   )
