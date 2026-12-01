@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
+import { verificarLimiteOcr } from "@/lib/rate-limit"
 import { verificarCota } from "@/lib/plano"
 import { MAX_PDF_SIZE, sanitizePdfFileName, validatePdfBlob } from "@/lib/pdf-validation"
 import { limparProjetoAposFalhaDeCriacao } from "@/lib/projects/delete-project"
@@ -196,6 +197,12 @@ export async function PUT(request: Request) {
   }
 
   // Processa na hora: leitura, validação e posicionamento automático.
+  const limite = await verificarLimiteOcr(userId, "processar")
+  if (!limite.ok) {
+    // O projeto fica salvo; o usuário reprocessa depois, quando o limite liberar.
+    revalidatePath("/dashboard")
+    return Response.json({ ok: true, projectId: body.data.projectId, etapa: "revisao", mensagem: limite.mensagem }, { status: 201 })
+  }
   const processamento = await processarAzimute(body.data.projectId, userId, { reler: true })
   revalidatePath("/dashboard")
   return Response.json({

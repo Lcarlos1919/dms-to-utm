@@ -26,9 +26,9 @@ const plans: Plan[] = [
   {
     name: "Pro",
     description: "Para quem processa memoriais todos os dias",
-    price: "Por 30 dias",
-    period: "",
-    features: ["Memoriais ilimitados por 30 dias", "Todos os tipos de memorial", "Suporte pelo chat"],
+    price: "R$ 69,99",
+    period: "/mês",
+    features: ["Memoriais ilimitados", "Todos os tipos de memorial", "Suporte pelo chat"],
     cta: "Assinar o Pro",
     href: "/dashboard/planos",
     highlighted: true,

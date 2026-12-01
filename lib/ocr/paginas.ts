@@ -2,6 +2,7 @@ import "server-only"
 
 import { createHash } from "node:crypto"
 
+import { createAdminClient } from "@/lib/supabase/server"
 import type { ItemTexto } from "@/lib/topocad/tipos"
 import { reconstruirLinhas } from "@/lib/topocad/texto"
 import { analisarPaginasComOcr, ErroOcr, ocrConfigurado } from "@/lib/ocr/azure-document-intelligence"
@@ -28,6 +29,8 @@ export interface LeituraPaginas {
   /** Páginas (1-based) que vieram do OCR com texto (Azure ou Gemini). */
   paginasOcr: number[]
   avisos: string[]
+  /** Alguma página digitalizada ficou sem leitura: não vale guardar no cache. */
+  incompleta?: boolean
   /** Motores de OCR que leram alguma página (vazio se o texto era nativo). */
   motores?: Motor[]
   /** Texto de cada página (índice 0 = página 1). */
@@ -69,6 +72,33 @@ function paraCache(chave: string, leitura: LeituraPaginas) {
   while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string)
 }
 
+// Cache persistente (tabela ocr_cache, só servidor): guarda o texto lido pelo OCR por 30 dias, chaveado pelo hash do PDF.
+// Qualquer falha do banco é ignorada: o cache nunca pode derrubar a leitura.
+async function lerCacheBanco(chave: string): Promise<LeituraPaginas | null> {
+  try {
+    const { data } = await createAdminClient()
+      .from("ocr_cache")
+      .select("leitura")
+      .eq("chave", chave)
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle()
+    const l = data?.leitura as LeituraPaginas | undefined
+    return l && Array.isArray(l.itens) && typeof l.texto === "string" ? l : null
+  } catch {
+    return null
+  }
+}
+async function gravarCacheBanco(chave: string, leitura: LeituraPaginas) {
+  try {
+    const db = createAdminClient()
+    await db.from("ocr_cache").upsert({ chave, leitura, created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 30 * 86_400_000).toISOString() })
+    // Retenção oportunista: apaga o cache vencido sempre que grava um novo.
+    await db.from("ocr_cache").delete().lt("expires_at", new Date().toISOString())
+  } catch {
+    // ignora
+  }
+}
+
 function temTexto(pagina: string): boolean {
   return pagina.replace(/\s+/g, "").length >= MIN_CARACTERES_PAGINA
 }
@@ -99,8 +129,15 @@ export async function lerPaginasComOcr(bytes: Uint8Array, opcoes: { maxPaginas: 
   const chave = chaveCache(bytes, ordem)
   const emCache = doCache(chave)
   if (emCache) return emCache
+  const doBanco = await lerCacheBanco(chave)
+  if (doBanco) {
+    paraCache(chave, doBanco)
+    return doBanco
+  }
   const leitura = await lerSemCache(bytes, opcoes.maxPaginas, ordem)
   paraCache(chave, leitura)
+  // Só vale guardar quando o OCR rodou e leu tudo: é o que custa dinheiro.
+  if (leitura.paginasOcr.length > 0 && !leitura.incompleta) await gravarCacheBanco(chave, leitura)
   return leitura
 }
 
@@ -191,6 +228,7 @@ async function lerSemCache(bytes: Uint8Array, maxPaginas: number, ordem: Motor[]
   return {
     texto: textos.join("\n"),
     itens,
+    incompleta: restantes.length > 0,
     paginasOcr: Object.values(lidasPor).flat(),
     avisos,
     motores: Object.keys(lidasPor) as Motor[],
