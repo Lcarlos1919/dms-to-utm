@@ -30,10 +30,10 @@ export function FreeMonthlyLimitForm({ initialValue }: { initialValue: number })
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5">
+    <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4 rounded-2xl border border-border bg-card/60 p-5">
       <div>
-        <h2 className="text-lg font-medium text-zinc-100">Cota do plano grátis</h2>
-        <p className="mt-1 text-sm text-zinc-500">Defina quantos memoriais prontos podem ser contabilizados por mês.</p>
+        <h2 className="text-lg font-medium text-foreground">Cota do plano grátis</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Defina quantos memoriais prontos podem ser contabilizados por mês.</p>
       </div>
       <FieldGroup className="max-w-sm gap-3">
         <Field>
@@ -57,7 +57,7 @@ export function FreeMonthlyLimitForm({ initialValue }: { initialValue: number })
         <Button type="submit" disabled={pending} aria-busy={pending}>
           {pending ? "Salvando…" : "Salvar configuração"}
         </Button>
-        <span className="text-sm text-zinc-400" role="status" aria-live="polite">{message}</span>
+        <span className="text-sm text-muted-foreground" role="status" aria-live="polite">{message}</span>
       </div>
     </form>
   )

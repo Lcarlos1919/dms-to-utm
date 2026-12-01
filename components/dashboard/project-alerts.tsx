@@ -53,8 +53,8 @@ export function ProjectAlerts({
           >
             <Icon className={cn("mt-0.5 size-5 shrink-0", tom === "atencao" ? "text-amber-400" : "text-sky-400")} aria-hidden="true" />
             <div className="text-sm">
-              <p className="font-medium text-zinc-100">{titulo}</p>
-              <p className="mt-1 leading-relaxed text-zinc-400">{texto}</p>
+              <p className="font-medium text-foreground">{titulo}</p>
+              <p className="mt-1 leading-relaxed text-muted-foreground">{texto}</p>
             </div>
           </div>
         )

@@ -39,17 +39,17 @@ export default async function AdminLogsPage({ searchParams }: { searchParams: Se
 
   return (
     <AdminPage title="Logs de auditoria" description="Ações administrativas, com filtros e exportação CSV.">
-      <form action="/admin/logs" method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-        <label className="flex min-w-48 flex-col gap-2 text-sm text-zinc-400">
+      <form action="/admin/logs" method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card/60 p-4">
+        <label className="flex min-w-48 flex-col gap-2 text-sm text-muted-foreground">
           Ator (ID)
-          <input name="actor" defaultValue={actor} maxLength={120} className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100" />
+          <input name="actor" defaultValue={actor} maxLength={120} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
         </label>
-        <label className="flex min-w-48 flex-col gap-2 text-sm text-zinc-400">
+        <label className="flex min-w-48 flex-col gap-2 text-sm text-muted-foreground">
           Ação
-          <input name="action" defaultValue={action} maxLength={120} className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100" />
+          <input name="action" defaultValue={action} maxLength={120} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
         </label>
-        <button type="submit" className="rounded-lg bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-200">Filtrar</button>
-        <Link href={`/api/admin/logs${exportQuery ? `?${exportQuery}` : ""}`} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-900">
+        <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Filtrar</button>
+        <Link href={`/api/admin/logs${exportQuery ? `?${exportQuery}` : ""}`} className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-accent">
           Exportar CSV
         </Link>
       </form>

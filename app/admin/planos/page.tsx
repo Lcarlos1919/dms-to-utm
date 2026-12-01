@@ -67,19 +67,19 @@ export default async function PlansPage() {
                 : "Preço não definido"
 
             return (
-              <article key={key} className="flex flex-col gap-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5">
+              <article key={key} className="flex flex-col gap-5 rounded-2xl border border-border bg-card/60 p-5">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">{normalizedKey === "free" ? "Grátis" : normalizedKey === "pro" ? "Pro" : normalizedKey}</p>
-                  <h2 className="mt-1 font-display text-xl font-semibold text-zinc-100">{name}</h2>
+                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{normalizedKey === "free" ? "Grátis" : normalizedKey === "pro" ? "Pro" : normalizedKey}</p>
+                  <h2 className="mt-1 font-display text-xl font-semibold text-foreground">{name}</h2>
                 </div>
-                <dl className="grid gap-4 border-t border-zinc-800 pt-4 sm:grid-cols-2">
+                <dl className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
                   <div>
-                    <dt className="text-sm text-zinc-500">Preço</dt>
-                    <dd className="mt-1 font-medium text-zinc-100">{priceLabel}</dd>
+                    <dt className="text-sm text-muted-foreground">Preço</dt>
+                    <dd className="mt-1 font-medium text-foreground">{priceLabel}</dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-zinc-500">Limite mensal</dt>
-                    <dd className="mt-1 font-medium text-zinc-100">{limitLabel}</dd>
+                    <dt className="text-sm text-muted-foreground">Limite mensal</dt>
+                    <dd className="mt-1 font-medium text-foreground">{limitLabel}</dd>
                   </div>
                 </dl>
               </article>
@@ -87,7 +87,7 @@ export default async function PlansPage() {
           })}
         </div>
       ) : (
-        <p className="rounded-xl border border-zinc-800 p-6 text-sm text-zinc-500">Nenhum plano foi configurado em app_settings.</p>
+        <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">Nenhum plano foi configurado em app_settings.</p>
       )}
     </AdminPage>
   )

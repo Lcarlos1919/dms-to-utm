@@ -133,8 +133,8 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
     <AdminPage title="Usuários" description="Contas do Clerk, plano, uso mensal e permissões individuais.">
       {canSync && <ClerkSyncButton />}
 
-      <form action="/admin/usuarios" method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-        <label className="flex min-w-56 flex-col gap-2 text-sm text-zinc-400">
+      <form action="/admin/usuarios" method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card/60 p-4">
+        <label className="flex min-w-56 flex-col gap-2 text-sm text-muted-foreground">
           Buscar por e-mail
           <input
             type="search"
@@ -142,24 +142,24 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
             defaultValue={emailSearch}
             maxLength={120}
             placeholder="nome@dominio.com"
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600"
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
           />
         </label>
-        <label className="flex flex-col gap-2 text-sm text-zinc-400">
+        <label className="flex flex-col gap-2 text-sm text-muted-foreground">
           Plano
-          <select name="plan" defaultValue={selectedPlan} className="min-w-36 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100">
+          <select name="plan" defaultValue={selectedPlan} className="min-w-36 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
             <option value="all">Todos os planos</option>
             <option value="free">Grátis</option>
             <option value="pro">Pro</option>
           </select>
         </label>
-        <button type="submit" className="rounded-lg bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-200">Filtrar</button>
+        <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Filtrar</button>
       </form>
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-800">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[1100px] text-left text-sm">
           <caption className="sr-only">Usuários do Clerk e seus dados do Vertix</caption>
-          <thead className="border-b border-zinc-800 text-zinc-500">
+          <thead className="border-b border-border text-muted-foreground">
             <tr>{["Nome", "E-mail", "Plano", "Perfil", "Uso no mês", "Permissões", "Cadastro"].map((header) => <th key={header} className="px-4 py-3 font-medium">{header}</th>)}</tr>
           </thead>
           <tbody>
@@ -169,17 +169,17 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
               const fullName = profile?.full_name || user.fullName || [user.firstName, user.lastName].filter(Boolean).join(" ")
 
               return (
-                <tr key={user.id} className="border-b border-zinc-800/70 last:border-0">
-                  <td className="px-4 py-4 text-zinc-200">
-                    <Link href={`/admin/usuarios/${user.id}`} className="hover:text-white hover:underline">{fullName || "Sem nome"}</Link>
+                <tr key={user.id} className="border-b border-border last:border-0">
+                  <td className="px-4 py-4 text-foreground">
+                    <Link href={`/admin/usuarios/${user.id}`} className="hover:text-foreground hover:underline">{fullName || "Sem nome"}</Link>
                   </td>
-                  <td className="px-4 py-4 text-zinc-400">{email ?? "—"}</td>
-                  <td className="px-4 py-4 text-zinc-400">{profile?.plan === "pro" ? "Pro" : "Grátis"}</td>
-                  <td className="px-4 py-4 text-zinc-400">
+                  <td className="px-4 py-4 text-muted-foreground">{email ?? "—"}</td>
+                  <td className="px-4 py-4 text-muted-foreground">{profile?.plan === "pro" ? "Pro" : "Grátis"}</td>
+                  <td className="px-4 py-4 text-muted-foreground">
                     <span>{profile?.role === "admin" ? "Admin" : "Usuário"}</span>
                     {user.banned && <Badge variant="destructive" className="ml-2">Suspenso</Badge>}
                   </td>
-                  <td className="px-4 py-4 text-zinc-400">{usageByUser.get(user.id) ?? 0}</td>
+                  <td className="px-4 py-4 text-muted-foreground">{usageByUser.get(user.id) ?? 0}</td>
                   <td className="px-4 py-4">
                     <UserPermissionControls
                       user={{
@@ -194,27 +194,27 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                       canManagePlan={canManagePlan}
                     />
                   </td>
-                  <td className="px-4 py-4 text-zinc-500">{formatDate(new Date(user.createdAt).toISOString())}</td>
+                  <td className="px-4 py-4 text-muted-foreground">{formatDate(new Date(user.createdAt).toISOString())}</td>
                 </tr>
               )
             })}
-            {users.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-zinc-500">Nenhum usuário encontrado.</td></tr>}
+            {users.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">Nenhum usuário encontrado.</td></tr>}
           </tbody>
         </table>
       </div>
 
       <nav aria-label="Paginação de usuários" className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p className="text-zinc-500">Página {page} de {totalPages} · {totalCount} usuário(s)</p>
+        <p className="text-muted-foreground">Página {page} de {totalPages} · {totalCount} usuário(s)</p>
         <div className="flex items-center gap-2">
           {page > 1 ? (
-            <Link href={pageUrl(page - 1)} className="rounded-lg border border-zinc-800 px-3 py-2 text-zinc-300 hover:bg-zinc-900">Anterior</Link>
+            <Link href={pageUrl(page - 1)} className="rounded-lg border border-border px-3 py-2 text-muted-foreground hover:bg-accent">Anterior</Link>
           ) : (
-            <span aria-disabled="true" className="rounded-lg border border-zinc-900 px-3 py-2 text-zinc-600">Anterior</span>
+            <span aria-disabled="true" className="rounded-lg border border-border px-3 py-2 text-muted-foreground">Anterior</span>
           )}
           {page < totalPages ? (
-            <Link href={pageUrl(page + 1)} className="rounded-lg border border-zinc-800 px-3 py-2 text-zinc-300 hover:bg-zinc-900">Próxima</Link>
+            <Link href={pageUrl(page + 1)} className="rounded-lg border border-border px-3 py-2 text-muted-foreground hover:bg-accent">Próxima</Link>
           ) : (
-            <span aria-disabled="true" className="rounded-lg border border-zinc-900 px-3 py-2 text-zinc-600">Próxima</span>
+            <span aria-disabled="true" className="rounded-lg border border-border px-3 py-2 text-muted-foreground">Próxima</span>
           )}
         </div>
       </nav>

@@ -64,17 +64,17 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
   return (
     <AdminPage title={profile.email ?? id} description={`${profile.full_name ?? "Usuário"} · ${profile.role} · plano ${profile.plan === "pro" ? "Pro" : "Grátis"}`}>
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumo da conta">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm text-zinc-500">
-          Perfil<strong className="mt-1 block text-zinc-100">{profile.role === "admin" ? "Admin" : "Usuário"}</strong>
+        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+          Perfil<strong className="mt-1 block text-foreground">{profile.role === "admin" ? "Admin" : "Usuário"}</strong>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm text-zinc-500">
-          Plano<strong className="mt-1 block text-zinc-100">{profile.plan === "pro" ? "Pro" : "Grátis"}</strong>
+        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+          Plano<strong className="mt-1 block text-foreground">{profile.plan === "pro" ? "Pro" : "Grátis"}</strong>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm text-zinc-500">
+        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
           Status<strong className="mt-1 block">{clerkUser.banned ? <Badge variant="destructive">Suspenso</Badge> : <Badge variant="secondary">Ativo</Badge>}</strong>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm text-zinc-500">
-          Cadastro<strong className="mt-1 block text-zinc-100">{new Date(profile.created_at).toLocaleDateString("pt-BR")}</strong>
+        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+          Cadastro<strong className="mt-1 block text-foreground">{new Date(profile.created_at).toLocaleDateString("pt-BR")}</strong>
         </div>
       </section>
 

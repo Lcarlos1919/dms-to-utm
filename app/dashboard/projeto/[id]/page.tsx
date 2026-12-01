@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Link from "next/link"
+import { PageHeader } from "@/components/app-shell/page-header"
 import { notFound } from "next/navigation"
 import { AlertTriangle, ArrowLeft } from "lucide-react"
 import { DashboardCard } from "@/components/dashboard/dashboard-card"
@@ -66,8 +67,8 @@ export default async function ProjetoPage({
         <div role="alert" className="flex items-start gap-3 rounded-2xl bg-red-500/10 p-4">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden="true" />
           <div>
-            <p className="font-medium text-zinc-100">Não foi possível carregar o projeto</p>
-            <p className="mt-1 font-mono text-sm text-zinc-400">{projectError.message}</p>
+            <p className="font-medium text-foreground">Não foi possível carregar o projeto</p>
+            <p className="mt-1 font-mono text-sm text-muted-foreground">{projectError.message}</p>
           </div>
         </div>
       </DashboardCard>
@@ -146,19 +147,21 @@ export default async function ProjetoPage({
 
     return (
       <div className="space-y-6">
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-200">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <ArrowLeft className="size-4" aria-hidden="true" />
           Projetos
         </Link>
-        <div>
-          <h1 className="font-display text-2xl font-semibold text-zinc-100">{project.name}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500">
-            <StatusBadge status={project.status as ProjectStatus} label={statusLabels[project.status as ProjectStatus] ?? project.status} />
-            <span>Memorial por azimute · criado em {formatDate(project.created_at)}</span>
-          </p>
-        </div>
+        <PageHeader
+          title={project.name}
+          description={
+            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <StatusBadge status={project.status as ProjectStatus} label={statusLabels[project.status as ProjectStatus] ?? project.status} />
+              <span>Memorial por azimute · criado em {formatDate(project.created_at)}</span>
+            </span>
+          }
+        />
         {project.error_message && (
-          <p role="alert" className="rounded-2xl bg-amber-500/10 p-4 text-sm text-amber-200">{project.error_message}</p>
+          <p role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">{project.error_message}</p>
         )}
         {conteudo}
       </div>
@@ -175,27 +178,29 @@ export default async function ProjetoPage({
 
   return (
     <div className="space-y-6">
-      <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-200">
+      <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Projetos
       </Link>
-      <div>
-        <h1 className="font-display text-2xl font-semibold text-zinc-100">{project.name}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500">
-          <StatusBadge status={project.status as ProjectStatus} label={statusLabels[project.status as ProjectStatus] ?? project.status} />
-          <span>criado em {formatDate(project.created_at)}</span>
-        </p>
-      </div>
+      <PageHeader
+          title={project.name}
+          description={
+            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <StatusBadge status={project.status as ProjectStatus} label={statusLabels[project.status as ProjectStatus] ?? project.status} />
+              <span>criado em {formatDate(project.created_at)}</span>
+            </span>
+          }
+        />
       {project.status === "processing" && <ProcessingRefresh />}
       {(project.error_message || verticesError) && (
         <DashboardCard>
           <div role="alert" className="flex items-start gap-3 rounded-2xl bg-amber-500/10 p-4">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
             <div>
-              <p className="font-medium text-zinc-100">
+              <p className="font-medium text-foreground">
                 {verticesError ? "Não foi possível carregar os vértices" : "Não foi possível processar este memorial"}
               </p>
-              <p className="mt-1 text-sm text-zinc-400">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {verticesError ? `Erro do banco: ${verticesError.message}` : project.error_message}
               </p>
               {!verticesError && (project.status === "error" || project.status === "draft") && (

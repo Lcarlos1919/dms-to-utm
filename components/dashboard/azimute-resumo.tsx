@@ -20,16 +20,16 @@ export function AzimuteResumo({ projectId, dados }: { projectId: string; dados: 
         <div className="flex items-start gap-3">
           <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-400" aria-hidden="true" />
           <div className="space-y-1 text-sm">
-            <p className="font-medium text-zinc-100">
+            <p className="font-medium text-foreground">
               Memorial pronto <Badge variant="outline" className="ml-1">{a?.automatica ? "Automático" : "Posicionado por você"}</Badge>
             </p>
             {a && (
-              <p className="text-zinc-400">
+              <p className="text-muted-foreground">
                 Vértice {a.vertice} posicionado {ORIGEM[a.fonte] ?? a.fonte} · fuso {dados.fuso}{dados.hemisferio} · {dados.segmentos.length} segmentos.
                 {a.detalhe ? ` ${a.detalhe}` : ""}
               </p>
             )}
-            <p className="text-xs text-zinc-500">O erro de fechamento do memorial foi distribuído proporcionalmente às distâncias (método de Bowditch).</p>
+            <p className="text-xs text-muted-foreground">O erro de fechamento do memorial foi distribuído proporcionalmente às distâncias (método de Bowditch).</p>
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3 text-sm">

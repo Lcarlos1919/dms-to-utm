@@ -92,14 +92,14 @@ export function UserAccountActions({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5" aria-label="Ações da conta">
+    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card/60 p-5" aria-label="Ações da conta">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-medium text-zinc-100">Conta e uso</h2>
-          <p className="mt-1 text-sm text-zinc-500">
-            Créditos bônus: <span className="text-zinc-200">{bonusCredits}</span>
+          <h2 className="font-medium text-foreground">Conta e uso</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Créditos bônus: <span className="text-foreground">{bonusCredits}</span>
             <span className="mx-2" aria-hidden="true">·</span>
-            Estado: <span className="text-zinc-200">{suspended ? "Suspensa" : "Ativa"}</span>
+            Estado: <span className="text-foreground">{suspended ? "Suspensa" : "Ativa"}</span>
           </p>
         </div>
         {canManageUsers && (
@@ -118,7 +118,7 @@ export function UserAccountActions({
       <div className="flex flex-wrap items-end gap-3">
         {canManageUsers && (
           <div className="flex items-end gap-2">
-            <label className="flex flex-col gap-1 text-xs text-zinc-400">
+            <label className="flex flex-col gap-1 text-xs text-muted-foreground">
               Créditos a adicionar
               <Input
                 type="number"
@@ -150,7 +150,7 @@ export function UserAccountActions({
           </Button>
         )}
       </div>
-      <p className="min-h-5 text-sm text-zinc-400" role="status" aria-live="polite">{message}</p>
+      <p className="min-h-5 text-sm text-muted-foreground" role="status" aria-live="polite">{message}</p>
     </section>
   )
 }

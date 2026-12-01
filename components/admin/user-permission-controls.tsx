@@ -75,7 +75,7 @@ export function UserPermissionControls({
     <div className="flex flex-wrap items-center gap-3 text-xs">
       {canManageUsers ? (
         <>
-          <label className="flex items-center gap-2 text-zinc-300">
+          <label className="flex items-center gap-2 text-muted-foreground">
             <input
               type="checkbox"
               checked={value.create}
@@ -84,7 +84,7 @@ export function UserPermissionControls({
             />
             criar
           </label>
-          <label className="flex items-center gap-2 text-zinc-300">
+          <label className="flex items-center gap-2 text-muted-foreground">
             <input
               type="checkbox"
               checked={value.remove}
@@ -95,23 +95,23 @@ export function UserPermissionControls({
           </label>
         </>
       ) : (
-        <span className="text-zinc-400">Criação: {value.create ? "permitida" : "bloqueada"} · Exclusão: {value.remove ? "permitida" : "bloqueada"}</span>
+        <span className="text-muted-foreground">Criação: {value.create ? "permitida" : "bloqueada"} · Exclusão: {value.remove ? "permitida" : "bloqueada"}</span>
       )}
       {canManagePlan ? (
         <select
           value={value.plan}
           disabled={pending}
           onChange={(event) => void updatePlan(event.target.value)}
-          className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-zinc-100 disabled:opacity-50"
+          className="rounded border border-border bg-card px-2 py-1 text-foreground disabled:opacity-50"
           aria-label={`Plano de ${user.email ?? user.user_id}`}
         >
           <option value="free">Grátis</option>
           <option value="pro">Pro</option>
         </select>
       ) : (
-        <span className="text-zinc-400">Plano: {value.plan === "pro" ? "Pro" : "Grátis"}</span>
+        <span className="text-muted-foreground">Plano: {value.plan === "pro" ? "Pro" : "Grátis"}</span>
       )}
-      <span className="text-zinc-500" aria-live="polite">{status}</span>
+      <span className="text-muted-foreground" aria-live="polite">{status}</span>
     </div>
   )
 }

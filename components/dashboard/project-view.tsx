@@ -21,8 +21,8 @@ const ProjectMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[420px] w-full items-center justify-center rounded-lg bg-zinc-900" role="status">
-        <MapIcon className="size-8 text-zinc-500" aria-hidden="true" />
+      <div className="flex h-[420px] w-full items-center justify-center rounded-lg bg-card" role="status">
+        <MapIcon className="size-8 text-muted-foreground" aria-hidden="true" />
         <span className="sr-only">Carregando mapa dos vértices</span>
       </div>
     ),
@@ -176,7 +176,7 @@ export function ProjectView({
   return (
     <Tabs defaultValue="dados" className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <TabsList className="bg-zinc-900">
+        <TabsList className="bg-card">
           <TabsTrigger value="dados">Dados</TabsTrigger>
           <TabsTrigger value="mapa">Mapa</TabsTrigger>
         </TabsList>
@@ -205,25 +205,25 @@ export function ProjectView({
         <DashboardCard>
           <div className="w-full overflow-x-auto">
             {vertices.length === 0 ? (
-              <p className="p-10 text-center text-sm text-zinc-500">
+              <p className="p-10 text-center text-sm text-muted-foreground">
                 Os vértices aparecerão aqui assim que o memorial for processado.
               </p>
             ) : (
               <Table>
                 <TableHeader>
-                  <TableRow className="border-zinc-800 hover:bg-transparent">
-                    <TableHead className="text-zinc-500">Vértice</TableHead>
-                    <TableHead className="text-zinc-500">E (m)</TableHead>
-                    <TableHead className="text-zinc-500">N (m)</TableHead>
-                    <TableHead className="text-zinc-500">Azimute</TableHead>
-                    <TableHead className="text-zinc-500">Distância</TableHead>
+                  <TableRow className="border-border hover:bg-transparent">
+                    <TableHead className="text-muted-foreground">Vértice</TableHead>
+                    <TableHead className="text-muted-foreground">E (m)</TableHead>
+                    <TableHead className="text-muted-foreground">N (m)</TableHead>
+                    <TableHead className="text-muted-foreground">Azimute</TableHead>
+                    <TableHead className="text-muted-foreground">Distância</TableHead>
                     <TableHead className="sr-only">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {vertices.map((vertex, index) => (
-                    <TableRow key={`${vertex.codigo}-${index}`} className={vertex.editado ? "border-zinc-800/60 bg-amber-500/5" : "border-zinc-800/60"}>
-                      <TableCell className="font-mono text-zinc-200">{vertex.codigo}</TableCell>
+                    <TableRow key={`${vertex.codigo}-${index}`} className={vertex.editado ? "border-border bg-amber-500/5" : "border-border"}>
+                      <TableCell className="font-mono text-foreground">{vertex.codigo}</TableCell>
                       {(["este", "norte"] as const).map((field) => (
                         <TableCell key={field}>
                           <input
@@ -232,17 +232,17 @@ export function ProjectView({
                             defaultValue={vertex[field]}
                             onBlur={(event) => updateVertex(index, field, event.target.value)}
                             aria-label={`${field === "este" ? "E" : "N"} do vértice ${vertex.codigo}`}
-                            className="w-32 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 font-mono text-sm text-zinc-100 focus-visible:border-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-600"
+                            className="w-32 rounded-md border border-border bg-card px-2 py-1.5 font-mono text-sm text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           />
                         </TableCell>
                       ))}
-                      <TableCell className="font-mono text-zinc-400">{vertex.azimuteDms || "—"}</TableCell>
-                      <TableCell className="text-zinc-400">{formatLength(vertex.distancia)}</TableCell>
+                      <TableCell className="font-mono text-muted-foreground">{vertex.azimuteDms || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground">{formatLength(vertex.distancia)}</TableCell>
                       <TableCell>
                         <button
                           type="button"
                           onClick={() => removeVertex(index)}
-                          className="rounded-md p-2 text-zinc-500 hover:bg-zinc-800 hover:text-red-400"
+                          className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-red-400"
                           aria-label={`Remover vértice ${vertex.codigo}`}
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -253,17 +253,17 @@ export function ProjectView({
                 </TableBody>
               </Table>
             )}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800/60 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4">
               <button
                 type="button"
                 onClick={addVertex}
-                className="inline-flex min-h-10 items-center gap-2 rounded-md border border-zinc-800 px-3 text-sm text-zinc-300 hover:bg-zinc-900"
+                className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm text-muted-foreground hover:bg-accent"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" /> Adicionar vértice
               </button>
               <div className="flex items-center gap-3">
                 {dirty && !isPending && <span className="text-sm text-amber-400">Alterações não salvas</span>}
-                {message && !dirty && <span role="status" className="text-sm text-zinc-400">{message}</span>}
+                {message && !dirty && <span role="status" className="text-sm text-muted-foreground">{message}</span>}
                 <button
                   type="button"
                   onClick={save}
@@ -280,29 +280,29 @@ export function ProjectView({
         <DashboardCard className="h-fit">
           <aside className="flex flex-col gap-4 p-5">
             <div>
-              <h2 className="text-sm font-medium text-zinc-300">Parâmetros selecionados</h2>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+              <h2 className="text-sm font-medium text-muted-foreground">Parâmetros selecionados</h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 Extraídos do memorial; quando ausentes, o fuso é inferido pelas coordenadas.
               </p>
             </div>
             <dl className="flex flex-col gap-4 text-sm">
               <div>
-                <dt className="text-zinc-500">Fuso UTM</dt>
-                <dd className="mt-1 font-medium text-zinc-200">{initialZone ?? "—"}</dd>
+                <dt className="text-muted-foreground">Fuso UTM</dt>
+                <dd className="mt-1 font-medium text-foreground">{initialZone ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Hemisfério</dt>
-                <dd className="mt-1 font-medium text-zinc-200">{crs?.hemisphere ?? "—"}</dd>
+                <dt className="text-muted-foreground">Hemisfério</dt>
+                <dd className="mt-1 font-medium text-foreground">{crs?.hemisphere ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Datum</dt>
-                <dd className="mt-1 font-medium text-zinc-200">
+                <dt className="text-muted-foreground">Datum</dt>
+                <dd className="mt-1 font-medium text-foreground">
                   {datum}
                 </dd>
               </div>
               <div>
-                <dt className="text-zinc-500">EPSG</dt>
-                <dd className="mt-1 font-medium text-zinc-200">{crs?.epsg ?? "—"}</dd>
+                <dt className="text-muted-foreground">EPSG</dt>
+                <dd className="mt-1 font-medium text-foreground">{crs?.epsg ?? "—"}</dd>
               </div>
             </dl>
           </aside>
@@ -314,8 +314,8 @@ export function ProjectView({
           {metricsCards.map((card) => (
             <DashboardCard key={card.label} className="h-full">
               <div className="p-5">
-                <p className="text-sm text-zinc-500">{card.label}</p>
-                <p className="mt-1 font-display text-lg font-semibold text-zinc-100">{card.value}</p>
+                <p className="text-sm text-muted-foreground">{card.label}</p>
+                <p className="mt-1 font-display text-lg font-semibold text-foreground">{card.value}</p>
               </div>
             </DashboardCard>
           ))}
@@ -331,8 +331,8 @@ export function ProjectView({
               />
             ) : (
               <div className="text-center">
-                <MapIcon className="mx-auto size-8 text-zinc-600" aria-hidden="true" />
-                <p className="mt-3 text-sm text-zinc-500">O mapa aparecerá quando o memorial tiver vértices convertidos.</p>
+                <MapIcon className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
+                <p className="mt-3 text-sm text-muted-foreground">O mapa aparecerá quando o memorial tiver vértices convertidos.</p>
               </div>
             )}
           </div>

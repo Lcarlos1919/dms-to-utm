@@ -66,8 +66,8 @@ export function AncoraMapa({ fuso, hemisferio, lote, poligonal, verticeAncora, o
   const enquadrar = polLL.length ? polLL.map((p) => p.ll) : loteLL
 
   return (
-    <div className="w-full overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900" role="region" aria-label="Mapa para escolher o ponto de partida">
-      <MapContainer center={BRASIL} zoom={6} zoomControl={false} scrollWheelZoom className={`h-[460px] w-full bg-zinc-900 ${onClique ? "cursor-crosshair" : ""}`}>
+    <div className="w-full overflow-hidden rounded-lg border border-border bg-card" role="region" aria-label="Mapa para escolher o ponto de partida">
+      <MapContainer center={BRASIL} zoom={6} zoomControl={false} scrollWheelZoom className={`h-[460px] w-full bg-card ${onClique ? "cursor-crosshair" : ""}`}>
         <LayersControl position="topright">
           <LayersControl.BaseLayer checked name="Satélite">
             <TileLayer url={SATELITE} attribution="Imagens &copy; Esri" maxZoom={19} />

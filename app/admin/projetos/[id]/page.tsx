@@ -43,22 +43,22 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
 
   return (
     <AdminPage title={project.name} description="Detalhes, processamento e arquivos do memorial.">
-      <Link href="/admin/projetos" className="w-fit text-sm text-zinc-400 hover:text-zinc-100">Voltar aos projetos</Link>
+      <Link href="/admin/projetos" className="w-fit text-sm text-muted-foreground hover:text-foreground">Voltar aos projetos</Link>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo do projeto">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm text-zinc-500">
+        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
           Status<strong className="mt-2 block"><Badge variant={status === "error" ? "destructive" : status === "ready" ? "secondary" : "outline"}>{statusLabels[status] ?? "Desconhecido"}</Badge></strong>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm text-zinc-500">
-          Usuário<strong className="mt-1 block text-zinc-100">{user?.fullName ?? "Sem nome"}</strong>
-          <span className="mt-1 block text-xs text-zinc-500">{user?.email ?? project.user_id}</span>
+        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+          Usuário<strong className="mt-1 block text-foreground">{user?.fullName ?? "Sem nome"}</strong>
+          <span className="mt-1 block text-xs text-muted-foreground">{user?.email ?? project.user_id}</span>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm text-zinc-500">
-          Área<strong className="mt-1 block text-zinc-100">{formatArea(project.area_m2)}</strong>
+        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+          Área<strong className="mt-1 block text-foreground">{formatArea(project.area_m2)}</strong>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm text-zinc-500">
-          Criado em<strong className="mt-1 block text-zinc-100">{formatDate(project.created_at)}</strong>
-          <span className="mt-1 block text-xs text-zinc-500">Atualizado em {formatDate(project.updated_at)}</span>
+        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+          Criado em<strong className="mt-1 block text-foreground">{formatDate(project.created_at)}</strong>
+          <span className="mt-1 block text-xs text-muted-foreground">Atualizado em {formatDate(project.updated_at)}</span>
         </div>
       </section>
 
@@ -71,9 +71,9 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
       ) : null}
 
       {project.diagnostico || project.error_code ? (
-        <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4" aria-label="Diagnóstico técnico">
-          <h2 className="font-medium text-zinc-200">Diagnóstico técnico</h2>
-          <p className="mt-1 text-xs text-zinc-500">
+        <section className="rounded-xl border border-border bg-card/60 p-4" aria-label="Diagnóstico técnico">
+          <h2 className="font-medium text-foreground">Diagnóstico técnico</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
             Eventos do processamento, na ordem em que aconteceram. Copie o JSON para investigar a falha.
           </p>
           {project.diagnostico ? null : (
@@ -82,8 +82,8 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
             </p>
           )}
           <details className="mt-3" open>
-            <summary className="cursor-pointer text-sm text-zinc-300">JSON completo</summary>
-            <pre className="mt-2 max-h-[560px] overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-zinc-300">
+            <summary className="cursor-pointer text-sm text-muted-foreground">JSON completo</summary>
+            <pre className="mt-2 max-h-[560px] overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
               {JSON.stringify(
                 {
                   projectId: project.id,
@@ -100,18 +100,18 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
         </section>
       ) : null}
 
-      <dl className="grid gap-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 sm:grid-cols-2">
+      <dl className="grid gap-4 rounded-xl border border-border bg-card/60 p-4 sm:grid-cols-2">
         <div>
-          <dt className="text-xs text-zinc-500">Arquivo PDF original</dt>
-          <dd className="mt-1 break-all text-sm text-zinc-200">{project.original_filename ?? "Não informado"}</dd>
+          <dt className="text-xs text-muted-foreground">Arquivo PDF original</dt>
+          <dd className="mt-1 break-all text-sm text-foreground">{project.original_filename ?? "Não informado"}</dd>
         </div>
         <div>
-          <dt className="text-xs text-zinc-500">Sistema de coordenadas</dt>
-          <dd className="mt-1 text-sm text-zinc-200">{project.datum ?? "—"} · UTM {project.utm_zone ?? "—"}</dd>
+          <dt className="text-xs text-muted-foreground">Sistema de coordenadas</dt>
+          <dd className="mt-1 text-sm text-foreground">{project.datum ?? "—"} · UTM {project.utm_zone ?? "—"}</dd>
         </div>
         <div>
-          <dt className="text-xs text-zinc-500">Perímetro</dt>
-          <dd className="mt-1 text-sm text-zinc-200">{project.perimeter_m == null ? "—" : `${Number(project.perimeter_m).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} m`}</dd>
+          <dt className="text-xs text-muted-foreground">Perímetro</dt>
+          <dd className="mt-1 text-sm text-foreground">{project.perimeter_m == null ? "—" : `${Number(project.perimeter_m).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} m`}</dd>
         </div>
       </dl>
 

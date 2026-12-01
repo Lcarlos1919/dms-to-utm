@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/app-shell/page-header"
 import type { Metadata } from "next"
 import { PricingSection } from "@/components/sections/pricing-section"
 import { SetupNotice } from "@/components/setup-notice"
@@ -22,10 +23,7 @@ export default async function DashboardPlanosPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Planos</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Confira seu uso e os recursos disponíveis em cada plano.</p>
-      </div>
+      <PageHeader title="Planos" description="Confira seu uso e os recursos disponíveis em cada plano." />
       <UsageCard usage={usage} />
       <PricingSection compact currentPlan={usage.plan} />
     </div>

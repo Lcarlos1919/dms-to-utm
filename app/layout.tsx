@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#0b0f0d",
   colorScheme: "dark",
 }
 
@@ -78,7 +78,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className={`${manrope.variable} font-sans antialiased bg-zinc-950 text-zinc-100`}>
+      <body className={`${manrope.variable} font-sans antialiased bg-background text-foreground`}>
         <ClerkProvider publishableKey={clerkPublishableKey} localization={clerkLocalization} afterSignOutUrl="/sign-in">
           <AppContent>{children}</AppContent>
         </ClerkProvider>

@@ -25,8 +25,8 @@ interface Linha {
 }
 
 const FUSOS = [18, 19, 20, 21, 22, 23, 24, 25]
-const campo = "h-8 bg-zinc-900 border-zinc-700 text-zinc-100 text-sm"
-const rotulo = "text-xs text-zinc-400"
+const campo = "h-8 bg-card border-border text-foreground text-sm"
+const rotulo = "text-xs text-muted-foreground"
 let contador = 0
 const novoId = () => `l${Date.now()}-${contador++}`
 
@@ -65,7 +65,7 @@ function IconeCheck({ status }: { status: Check["status"] }) {
   if (status === "ok") return <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
   if (status === "atencao") return <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
   if (status === "erro") return <XCircle className="h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
-  return <MinusCircle className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
+  return <MinusCircle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 }
 
 export function AzimuteRevisao({
@@ -227,10 +227,10 @@ export function AzimuteRevisao({
       <DashboardCard>
         <div className="space-y-4 p-6">
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-lg font-semibold text-zinc-100">Ler memorial e planta</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">Ler memorial e planta</h2>
             <Badge variant="outline">Azimute</Badge>
           </div>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-muted-foreground">
             O Vertix vai ler o memorial e a planta, conferir a tabela de azimutes e distâncias e posicionar o lote sozinho
             (pela coordenada do memorial ou pela base fundiária). Se algo não puder ser resolvido automaticamente, você revisa ou escolhe o ponto de partida.
           </p>
@@ -255,7 +255,7 @@ export function AzimuteRevisao({
           <div className="space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-lg font-semibold text-zinc-100">Identificação</h2>
+                <h2 className="font-display text-lg font-semibold text-foreground">Identificação</h2>
                 <Badge variant="outline">Azimute</Badge>
               </div>
               <Badge variant={status === "revisado" ? "default" : "outline"}>{statusRotulo[status]}</Badge>
@@ -291,7 +291,7 @@ export function AzimuteRevisao({
         <DashboardCard>
           <div className="space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-semibold text-zinc-100">Tabela de segmentos</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">Tabela de segmentos</h2>
               <Button variant="outline" size="sm" onClick={ler} disabled={ocupado !== null}>
                 {ocupado === "ler" ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
                 Ler novamente
@@ -306,7 +306,7 @@ export function AzimuteRevisao({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-zinc-500">
+                  <tr className="text-left text-xs text-muted-foreground">
                     <th className="w-8 pb-2">#</th><th className="pb-2 pr-2">De</th><th className="pb-2 pr-2">Para</th>
                     <th className="min-w-[150px] pb-2 pr-2">Azimute ou rumo</th><th className="pb-2 pr-2">Distância (m)</th><th className="pb-2 pr-2">Confrontante</th><th className="pb-2" />
                   </tr>
@@ -317,7 +317,7 @@ export function AzimuteRevisao({
                     const anguloInvalido = l.anguloTexto.trim() !== "" && l.azimute === null
                     return (
                       <tr key={l.id} className="align-top">
-                        <td className="py-1 pr-1 text-zinc-500">{i + 1}</td>
+                        <td className="py-1 pr-1 text-muted-foreground">{i + 1}</td>
                         <td className="py-1 pr-2"><Input className={campo} value={l.de} onChange={(e) => atualizar(l.id, { de: e.target.value.toUpperCase() })} aria-label={`Segmento ${i + 1}: de`} maxLength={24} /></td>
                         <td className="py-1 pr-2"><Input className={campo} value={l.para} onChange={(e) => atualizar(l.id, { para: e.target.value.toUpperCase() })} aria-label={`Segmento ${i + 1}: para`} maxLength={24} /></td>
                         <td className="py-1 pr-2">
@@ -345,7 +345,7 @@ export function AzimuteRevisao({
                     )
                   })}
                   {linhas.length === 0 && (
-                    <tr><td colSpan={7} className="py-6 text-center text-zinc-500">Nenhum segmento. Use “Adicionar segmento”.</td></tr>
+                    <tr><td colSpan={7} className="py-6 text-center text-muted-foreground">Nenhum segmento. Use “Adicionar segmento”.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -356,7 +356,7 @@ export function AzimuteRevisao({
 
         <DashboardCard>
           <div className="space-y-3 p-5">
-            <label className="flex items-start gap-2 text-sm text-zinc-300">
+            <label className="flex items-start gap-2 text-sm text-muted-foreground">
               <input type="checkbox" className="mt-1" checked={conferi} onChange={(e) => setConferi(e.target.checked)} />
               <span>Conferi a tabela com a planta.</span>
             </label>
@@ -379,7 +379,7 @@ export function AzimuteRevisao({
               )}
             </div>
             {!podeConfirmar && (
-              <p className="text-xs text-zinc-500">Para confirmar: sem problemas na tabela, relatório sem erro e a caixa “Conferi” marcada.</p>
+              <p className="text-xs text-muted-foreground">Para confirmar: sem problemas na tabela, relatório sem erro e a caixa “Conferi” marcada.</p>
             )}
           </div>
         </DashboardCard>
@@ -389,24 +389,24 @@ export function AzimuteRevisao({
         <DashboardCard>
           <div className="space-y-3 p-5">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold text-zinc-100">Relatório de validação</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">Relatório de validação</h2>
               <Badge variant={relatorio.situacao === "erro" ? "destructive" : "outline"}>
                 {relatorio.situacao === "ok" ? "Tudo certo" : relatorio.situacao === "atencao" ? "Atenção" : "Corrigir"}
               </Badge>
             </div>
             {relatorio.calculavel && (
               <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                <div><dt className={rotulo}>Perímetro</dt><dd className="text-zinc-100">{relatorio.perimetroM.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m</dd></div>
-                <div><dt className={rotulo}>Fechamento</dt><dd className="text-zinc-100">{relatorio.fechamentoM.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m</dd></div>
-                <div><dt className={rotulo}>Precisão</dt><dd className="break-words text-zinc-100">{textoPrecisao(relatorio.precisao)}</dd></div>
-                <div><dt className={rotulo}>Área</dt><dd className="text-zinc-100">{relatorio.areaHa.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} ha</dd></div>
+                <div><dt className={rotulo}>Perímetro</dt><dd className="text-foreground">{relatorio.perimetroM.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m</dd></div>
+                <div><dt className={rotulo}>Fechamento</dt><dd className="text-foreground">{relatorio.fechamentoM.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m</dd></div>
+                <div><dt className={rotulo}>Precisão</dt><dd className="break-words text-foreground">{textoPrecisao(relatorio.precisao)}</dd></div>
+                <div><dt className={rotulo}>Área</dt><dd className="text-foreground">{relatorio.areaHa.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} ha</dd></div>
               </dl>
             )}
             <ul className="space-y-2">
               {[...relatorio.checks, ...identificacao].map((c) => (
                 <li key={c.id} className="flex items-start gap-2 text-sm">
                   <IconeCheck status={c.status} />
-                  <span><span className="font-medium text-zinc-200">{c.rotulo}.</span> <span className="text-zinc-400">{c.detalhe}</span></span>
+                  <span><span className="font-medium text-foreground">{c.rotulo}.</span> <span className="text-muted-foreground">{c.detalhe}</span></span>
                 </li>
               ))}
             </ul>
@@ -421,13 +421,13 @@ export function AzimuteRevisao({
                 <TabsTrigger value="memorial">Memorial</TabsTrigger>
               </TabsList>
               <TabsContent value="planta">
-                {plantaUrl ? <iframe title="Planta do lote" src={plantaUrl} className="mt-3 h-[640px] w-full rounded-lg bg-white" /> : <p className="mt-3 text-sm text-zinc-500">Planta indisponível.</p>}
+                {plantaUrl ? <iframe title="Planta do lote" src={plantaUrl} className="mt-3 h-[640px] w-full rounded-lg bg-white" /> : <p className="mt-3 text-sm text-muted-foreground">Planta indisponível.</p>}
               </TabsContent>
               <TabsContent value="memorial">
-                {memorialUrl ? <iframe title="Memorial descritivo" src={memorialUrl} className="mt-3 h-[640px] w-full rounded-lg bg-white" /> : <p className="mt-3 text-sm text-zinc-500">Memorial indisponível.</p>}
+                {memorialUrl ? <iframe title="Memorial descritivo" src={memorialUrl} className="mt-3 h-[640px] w-full rounded-lg bg-white" /> : <p className="mt-3 text-sm text-muted-foreground">Memorial indisponível.</p>}
               </TabsContent>
             </Tabs>
-            <p className="mt-2 text-xs text-zinc-500">A tabela de lados da planta é um desenho: confira os azimutes e as distâncias visualmente.</p>
+            <p className="mt-2 text-xs text-muted-foreground">A tabela de lados da planta é um desenho: confira os azimutes e as distâncias visualmente.</p>
           </div>
         </DashboardCard>
       </div>

@@ -1,7 +1,7 @@
 import type React from "react"
-import Link from "next/link"
 import { SignOutButton } from "@clerk/nextjs"
 import { LogOut } from "lucide-react"
+import { Logo } from "@/components/brand/logo"
 import { SideNav } from "@/components/app-shell/side-nav"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -31,8 +31,8 @@ export function AppShell({
     <SidebarProvider>
       <Sidebar collapsible="icon">
         <SidebarHeader>
-          <div className="flex h-10 items-center gap-2 px-2">
-            <Link href={home} className="font-display text-lg font-semibold tracking-tight group-data-[collapsible=icon]:hidden">Vertix</Link>
+          <div className="flex h-10 items-center gap-2 px-1 group-data-[collapsible=icon]:[&_span]:hidden">
+            <Logo href={home} />
             {variant === "admin" && <Badge className="group-data-[collapsible=icon]:hidden">Admin</Badge>}
           </div>
         </SidebarHeader>
@@ -45,7 +45,7 @@ export function AppShell({
         </SidebarContent>
         {sidebarFooter && <SidebarFooter className="group-data-[collapsible=icon]:hidden">{sidebarFooter}</SidebarFooter>}
       </Sidebar>
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="app-backdrop min-w-0">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
           <SidebarTrigger aria-label="Abrir ou recolher o menu" />
           <Separator orientation="vertical" className="mr-1 h-5" />

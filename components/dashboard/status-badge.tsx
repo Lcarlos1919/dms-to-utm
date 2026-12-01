@@ -7,7 +7,7 @@ const estilos: Record<ProjectStatus, { icon: LucideIcon; classe: string; spin?: 
   ready: { icon: CheckCircle2, classe: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" },
   processing: { icon: Loader2, classe: "border-sky-500/30 bg-sky-500/10 text-sky-300", spin: true },
   error: { icon: AlertCircle, classe: "border-red-500/30 bg-red-500/10 text-red-300" },
-  draft: { icon: FileEdit, classe: "border-zinc-700 bg-zinc-800/60 text-zinc-300" },
+  draft: { icon: FileEdit, classe: "border-border bg-muted text-muted-foreground" },
 }
 
 /** Selo de status com ícone e cor: o estado não depende só da cor (acessível a daltônicos). */
