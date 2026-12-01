@@ -29,8 +29,7 @@ const plans: Plan[] = [
     price: "R$ 69,90",
     period: "/mês",
     features: ["Memoriais ilimitados", "Suporte prioritário", "Histórico completo"],
-    // Botão desabilitado até validar a cobrança na Cakto.
-    cta: "Assinatura em breve",
+    cta: "Assinar o Pro",
     href: null,
     highlighted: true,
   },
@@ -59,8 +58,9 @@ export function PricingSection({
       price: plan.highlighted && isCurrentPlan ? "Ativo" : plan.price,
       period: plan.period,
       features: plan.features,
-      cta: showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
-      href: plan.href && !showCurrent ? (compact ? "/dashboard" : plan.href) : null,
+      checkout: plan.highlighted,
+      cta: plan.highlighted ? (isCurrentPlan ? "Renovar o Pro" : "Assinar o Pro") : showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
+      href: !plan.highlighted && plan.href && !showCurrent ? (compact ? "/dashboard" : plan.href) : null,
       featured: plan.highlighted,
       badge: plan.highlighted && !isCurrentPlan ? "Recomendado" : undefined,
     }

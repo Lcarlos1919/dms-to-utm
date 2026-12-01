@@ -8,7 +8,7 @@
 import { ArrowUpRight, Check, Sparkles } from "lucide-react"
 import { motion, useReducedMotion } from "framer-motion"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 export type GlowPlan = {
@@ -24,6 +24,8 @@ export type GlowPlan = {
   cta: string
   /** Link do botão. Sem link, o botão fica desabilitado. */
   href?: string | null
+  /** Abre o checkout da Cakto pelo app (POST /api/assinatura/checkout) em vez de um link. */
+  checkout?: boolean
   featured?: boolean
   badge?: string
   finePrint?: string
@@ -49,6 +51,38 @@ function CtaInner({ label, featured }: { label: string; featured?: boolean }) {
       >
         <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={2.25} />
       </span>
+    </>
+  )
+}
+
+function CheckoutButton({ label, className, featured }: { label: string; className: string; featured?: boolean }) {
+  const [pending, setPending] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+
+  async function assinar() {
+    setPending(true)
+    setErro(null)
+    try {
+      const resposta = await fetch("/api/assinatura/checkout", { method: "POST" })
+      const corpo = (await resposta.json().catch(() => ({}))) as { url?: string; erro?: { mensagem?: string } }
+      if (!resposta.ok || !corpo.url) throw new Error(corpo.erro?.mensagem ?? "Não foi possível iniciar o pagamento.")
+      window.location.href = corpo.url
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível iniciar o pagamento.")
+      setPending(false)
+    }
+  }
+
+  return (
+    <>
+      <button type="button" onClick={assinar} disabled={pending} className={cn(className, "cursor-pointer disabled:cursor-wait disabled:opacity-60")}>
+        <CtaInner label={pending ? "Abrindo pagamento…" : label} featured={featured} />
+      </button>
+      {erro && (
+        <p role="alert" className="text-center text-xs text-red-400">
+          {erro}
+        </p>
+      )}
     </>
   )
 }
@@ -112,7 +146,9 @@ function PlanCard({ plan, index }: { plan: GlowPlan; index: number }) {
         </div>
 
         <div className="relative z-10 flex flex-col items-center gap-3">
-          {plan.href ? (
+          {plan.checkout ? (
+            <CheckoutButton label={plan.cta} className={ctaClass} featured={featured} />
+          ) : plan.href ? (
             <motion.div className="w-full" whileHover={reduce ? undefined : hover} whileTap={reduce ? undefined : { scale: 0.98 }} transition={{ duration: 0.45, ease }} style={{ borderRadius: 999 }}>
               <Link href={plan.href} className={ctaClass}>
                 <CtaInner label={plan.cta} featured={featured} />
