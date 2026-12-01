@@ -1,5 +1,7 @@
 import "server-only"
 
+import { createHash } from "node:crypto"
+
 import type { ItemTexto } from "@/lib/topocad/tipos"
 import { reconstruirLinhas } from "@/lib/topocad/texto"
 import { analisarPaginasComOcr, ErroOcr, ocrConfigurado } from "@/lib/ocr/azure-document-intelligence"
@@ -26,6 +28,45 @@ export interface LeituraPaginas {
   /** Páginas (1-based) que vieram do OCR com texto (Azure ou Gemini). */
   paginasOcr: number[]
   avisos: string[]
+  /** Motores de OCR que leram alguma página (vazio se o texto era nativo). */
+  motores?: Motor[]
+  /** Texto de cada página (índice 0 = página 1). */
+  porPagina?: string[]
+}
+
+export type Motor = "gemini" | "azure" | "vision"
+/** Barata: Gemini Flash primeiro (centavos por documento), validado depois pelo fechamento do polígono. Precisa: OCR dedicado primeiro. */
+export const ORDEM_BARATA: Motor[] = ["gemini", "azure", "vision"]
+export const ORDEM_PRECISA: Motor[] = ["azure", "vision", "gemini"]
+
+const NOME_MOTOR: Record<Motor, string> = { gemini: "Gemini", azure: "OCR (Azure)", vision: "Cloud Vision" }
+const configurado: Record<Motor, () => boolean> = { gemini: geminiConfigurado, azure: ocrConfigurado, vision: visionConfigurado }
+
+export function motoresDisponiveis(ordem: Motor[]): Motor[] {
+  return ordem.filter((m) => configurado[m]())
+}
+
+// Cache só em memória (sem gravar o texto do memorial em disco ou banco, por privacidade): evita pagar OCR de novo
+// quando o mesmo PDF é relido (reprocessar, planta repetida, nova tentativa) na mesma instância do servidor.
+const CACHE_TTL_MS = 30 * 60_000
+const CACHE_MAX = 12
+const cache = new Map<string, { em: number; leitura: LeituraPaginas }>()
+
+function chaveCache(bytes: Uint8Array, ordem: Motor[]): string {
+  return `${createHash("sha256").update(bytes).digest("hex")}:${ordem.join(",")}`
+}
+function doCache(chave: string): LeituraPaginas | null {
+  const c = cache.get(chave)
+  if (!c) return null
+  if (Date.now() - c.em > CACHE_TTL_MS) {
+    cache.delete(chave)
+    return null
+  }
+  return c.leitura
+}
+function paraCache(chave: string, leitura: LeituraPaginas) {
+  cache.set(chave, { em: Date.now(), leitura })
+  while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string)
 }
 
 function temTexto(pagina: string): boolean {
@@ -49,11 +90,21 @@ function itensDeTexto(texto: string): ItemTexto[] {
 }
 
 /**
- * Lê o PDF usando o texto nativo; só manda para o OCR as páginas sem texto.
- * Ordem: Azure Document Intelligence; o que ele não ler vai para o Gemini (segunda via).
+ * Lê o PDF usando o texto nativo; só manda para o OCR as páginas sem texto (e só as que ainda faltam a cada motor).
+ * A ordem dos motores é a da cascata (barata ou precisa); o que um motor não ler passa ao próximo.
  * Nunca derruba a leitura por causa do OCR: na falha, mantém o que o PDF já tinha e avisa.
  */
-export async function lerPaginasComOcr(bytes: Uint8Array, opcoes: { maxPaginas: number }): Promise<LeituraPaginas> {
+export async function lerPaginasComOcr(bytes: Uint8Array, opcoes: { maxPaginas: number; ordem?: Motor[] }): Promise<LeituraPaginas> {
+  const ordem = opcoes.ordem ?? ORDEM_PRECISA
+  const chave = chaveCache(bytes, ordem)
+  const emCache = doCache(chave)
+  if (emCache) return emCache
+  const leitura = await lerSemCache(bytes, opcoes.maxPaginas, ordem)
+  paraCache(chave, leitura)
+  return leitura
+}
+
+async function lerSemCache(bytes: Uint8Array, maxPaginas: number, ordem: Motor[]): Promise<LeituraPaginas> {
   const { getDocumentProxy, extractText, extractTextItems } = await import("unpdf")
   let pdf: Awaited<ReturnType<typeof getDocumentProxy>>
   try {
@@ -63,7 +114,7 @@ export async function lerPaginasComOcr(bytes: Uint8Array, opcoes: { maxPaginas: 
   } catch {
     throw new ErroPdf("PDF_INVALIDO", "Não foi possível abrir o PDF.")
   }
-  if (pdf.numPages > opcoes.maxPaginas) throw new ErroPdf("PDF_MUITO_GRANDE", `O PDF tem mais de ${opcoes.maxPaginas} páginas.`)
+  if (pdf.numPages > maxPaginas) throw new ErroPdf("PDF_MUITO_GRANDE", `O PDF tem mais de ${maxPaginas} páginas.`)
 
   const porPagina = (await extractText(pdf, { mergePages: false })).text as string[]
   const extraido = await extractTextItems(pdf)
@@ -73,12 +124,14 @@ export async function lerPaginasComOcr(bytes: Uint8Array, opcoes: { maxPaginas: 
 
   const semTexto = textos.map((t, i) => (temTexto(t) ? 0 : i + 1)).filter((n) => n > 0)
 
+  // Texto nativo cobre tudo: custo zero de OCR.
   if (semTexto.length === 0) {
     const { text } = await extractText(pdf, { mergePages: true })
-    return { texto: text as string, itens, paginasOcr: [], avisos: [] }
+    return { texto: text as string, itens, paginasOcr: [], avisos: [], porPagina: textos }
   }
 
-  if (!ocrConfigurado() && !visionConfigurado() && !geminiConfigurado()) {
+  const motores = motoresDisponiveis(ordem)
+  if (motores.length === 0) {
     return {
       texto: textos.join("\n"),
       itens,
@@ -88,87 +141,59 @@ export async function lerPaginasComOcr(bytes: Uint8Array, opcoes: { maxPaginas: 
   }
 
   const avisos: string[] = []
-  const lidas: number[] = []
-  let motivoAzure: string | null = null
+  const lidasPor: Partial<Record<Motor, number[]>> = {}
+  const motivos: string[] = []
+  let restantes = semTexto
 
-  if (ocrConfigurado()) {
+  for (const motor of motores) {
+    if (restantes.length === 0) break
+    const lidas: number[] = []
     try {
-      const resultado = await analisarPaginasComOcr(bytes, semTexto)
-      for (const numero of semTexto) {
-        const itensOcr = resultado.get(numero) ?? []
-        if (itensOcr.length) {
-          itens[numero - 1] = itensOcr
-          textos[numero - 1] = reconstruirLinhas(itensOcr, 4).join("\n")
-          lidas.push(numero)
+      if (motor === "gemini") {
+        const transcritas = await transcreverPaginasComGemini(bytes, restantes)
+        for (const n of restantes) {
+          const t = transcritas.get(n)
+          if (t) {
+            itens[n - 1] = itensDeTexto(t)
+            textos[n - 1] = t
+            lidas.push(n)
+          }
+        }
+      } else {
+        const r = motor === "azure" ? await analisarPaginasComOcr(bytes, restantes) : await analisarPaginasComVision(bytes, restantes)
+        for (const n of restantes) {
+          const it = r.get(n) ?? []
+          if (it.length) {
+            itens[n - 1] = it
+            textos[n - 1] = reconstruirLinhas(it, 4).join("\n")
+            lidas.push(n)
+          }
         }
       }
     } catch (erro) {
-      motivoAzure = erro instanceof ErroOcr ? erro.message : "Falha inesperada no OCR."
+      motivos.push(erro instanceof ErroOcr || erro instanceof ErroGemini || erro instanceof ErroVision ? erro.message : `Falha inesperada em ${NOME_MOTOR[motor]}.`)
     }
-  }
-
-  const lidasVision: number[] = []
-  let motivoVision: string | null = null
-  let restantes = semTexto.filter((n) => !lidas.includes(n))
-  if (restantes.length && visionConfigurado()) {
-    try {
-      const resultado = await analisarPaginasComVision(bytes, restantes)
-      for (const numero of restantes) {
-        const itensVision = resultado.get(numero) ?? []
-        if (itensVision.length) {
-          itens[numero - 1] = itensVision
-          textos[numero - 1] = reconstruirLinhas(itensVision, 4).join("\n")
-          lidasVision.push(numero)
-        }
-      }
-    } catch (erro) {
-      motivoVision = erro instanceof ErroVision ? erro.message : "Falha inesperada na Cloud Vision."
+    if (lidas.length) {
+      lidasPor[motor] = lidas
+      avisos.push(`Texto ${listar(lidas)} foi reconhecido por ${NOME_MOTOR[motor]} (digitalizada). Confira os números com o documento original.`)
     }
-    restantes = restantes.filter((n) => !lidasVision.includes(n))
+    restantes = restantes.filter((n) => !lidas.includes(n))
   }
 
-  let lidasGemini: number[] = []
-  let motivoGemini: string | null = null
-  if (restantes.length && geminiConfigurado()) {
-    try {
-      const transcritas = await transcreverPaginasComGemini(bytes, restantes)
-      for (const numero of restantes) {
-        const texto = transcritas.get(numero)
-        if (texto) {
-          itens[numero - 1] = itensDeTexto(texto)
-          textos[numero - 1] = texto
-          lidasGemini.push(numero)
-        }
-      }
-    } catch (erro) {
-      motivoGemini = erro instanceof ErroGemini ? erro.message : "Falha inesperada na segunda via."
-    }
-  }
-
-  if (lidas.length) {
-    avisos.push(`Texto ${listar(lidas)} foi reconhecido por OCR (digitalizada). Confira os números com o documento original.`)
-  }
-  if (lidasVision.length) {
-    avisos.push(`Texto ${listar(lidasVision)} foi reconhecido pela Cloud Vision (digitalizada). Confira os números com o documento original.`)
-  }
-  if (lidasGemini.length) {
-    avisos.push(`Texto ${listar(lidasGemini)} foi reconhecido pela segunda via (Gemini), porque o OCR principal não leu. Confira os números com o documento original.`)
-  }
-
-  const naoLidas = semTexto.filter((n) => !lidas.includes(n) && !lidasVision.includes(n) && !lidasGemini.includes(n))
-  if (naoLidas.length) {
-    const motivos = [motivoAzure, motivoVision, motivoGemini].filter(Boolean).join(" ")
+  if (restantes.length) {
     avisos.push(
-      motivos
-        ? `Não foi possível ler ${listar(naoLidas)}. ${motivos} Confira no documento original.`
-        : `Não foi possível reconhecer o texto ${listar(naoLidas)}. Confira no documento original.`,
+      motivos.length
+        ? `Não foi possível ler ${listar(restantes)}. ${motivos.join(" ")} Confira no documento original.`
+        : `Não foi possível reconhecer o texto ${listar(restantes)}. Confira no documento original.`,
     )
   }
 
   return {
     texto: textos.join("\n"),
     itens,
-    paginasOcr: [...lidas, ...lidasVision, ...lidasGemini],
+    paginasOcr: Object.values(lidasPor).flat(),
     avisos,
+    motores: Object.keys(lidasPor) as Motor[],
+    porPagina: textos,
   }
 }
