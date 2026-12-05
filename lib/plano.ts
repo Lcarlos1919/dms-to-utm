@@ -19,7 +19,7 @@ export type { CategoriaMemorial, SituacaoPlano } from "@/lib/vertix-core/plano"
 async function lerPerfil(userId: string): Promise<PerfilPlano> {
   const { data, error } = await createAdminClient()
     .from("profiles")
-    .select("plan,plan_expires_at,bonus_credits")
+    .select("plan,plan_expires_at,plan_started_at,bonus_credits")
     .eq("user_id", userId)
     .maybeSingle()
   if (error) throw new Error("Não foi possível consultar o plano da conta.")

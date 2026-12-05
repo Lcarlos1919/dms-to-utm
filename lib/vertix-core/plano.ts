@@ -20,6 +20,7 @@ export const ROTULO_CATEGORIA: Record<CategoriaMemorial, string> = {
 export interface PerfilPlano {
   plan?: string | null
   plan_expires_at?: string | null
+  plan_started_at?: string | null
   bonus_credits?: number | null
 }
 
@@ -27,8 +28,12 @@ export interface SituacaoPlano {
   plano: "pro" | "gratis"
   proAte: string | null
   diasRestantes: number | null
-  /** Pro sem data de fim (concedido pelo admin). */
+  /** Vitalício concedido de forma explícita pelo admin (fim em 2100 ou depois). */
   vitalicio: boolean
+  /** Pro antigo sem data de fim registrada: continua ativo, mas não é mostrado como vitalício. */
+  semDataFim: boolean
+  /** Nome do plano para mostrar: Mensal, Trimestral, Semestral, Anual, Vitalício ou Pro (quando não dá para saber). */
+  nomePlano: string
   totalUsado: number
   /** Grátis: total de memoriais (3 + bônus). Pro: null (ilimitado). */
   totalLimite: number | null
@@ -48,6 +53,20 @@ export function proAtivo(perfil: PerfilPlano, agora: Date): boolean {
   return Number.isFinite(expira) && expira > agora.getTime()
 }
 
+/** Nome do plano pela duração contratada (início → fim). Sem os dois extremos, só "Pro". */
+export function nomeDoPlano(perfil: PerfilPlano, vitalicio: boolean): string {
+  if (vitalicio) return "Vitalício"
+  const ini = Date.parse(perfil.plan_started_at ?? "")
+  const fim = Date.parse(perfil.plan_expires_at ?? "")
+  if (!Number.isFinite(ini) || !Number.isFinite(fim) || fim <= ini) return "Pro"
+  const dias = (fim - ini) / MS_DIA
+  if (dias <= 45) return "Mensal"
+  if (dias <= 120) return "Trimestral"
+  if (dias <= 240) return "Semestral"
+  if (dias <= 400) return "Anual"
+  return "Pro"
+}
+
 /** Situação da conta a partir do perfil e das categorias dos memoriais já contados (uma entrada por memorial). */
 export function calcularSituacao(perfil: PerfilPlano, usos: CategoriaMemorial[], agora: Date): SituacaoPlano {
   const pro = proAtivo(perfil, agora)
@@ -58,13 +77,16 @@ export function calcularSituacao(perfil: PerfilPlano, usos: CategoriaMemorial[],
   }
   const totalUsado = usos.length
   const totalLimite = pro ? null : TOTAL_GRATIS + Math.max(0, Math.floor(Number(perfil.bonus_credits ?? 0)))
-  const vitalicio = pro && (!perfil.plan_expires_at || new Date(perfil.plan_expires_at).getUTCFullYear() >= ANO_VITALICIO)
-  const diasRestantes = pro && !vitalicio ? Math.max(0, Math.ceil((Date.parse(perfil.plan_expires_at ?? "") - agora.getTime()) / MS_DIA)) : null
+  const semDataFim = pro && !perfil.plan_expires_at
+  const vitalicio = pro && !semDataFim && new Date(perfil.plan_expires_at as string).getUTCFullYear() >= ANO_VITALICIO
+  const diasRestantes = pro && !vitalicio && !semDataFim ? Math.max(0, Math.ceil((Date.parse(perfil.plan_expires_at ?? "") - agora.getTime()) / MS_DIA)) : null
   return {
     plano: pro ? "pro" : "gratis",
-    proAte: pro && !vitalicio ? (perfil.plan_expires_at ?? null) : null,
+    proAte: pro && !vitalicio && !semDataFim ? (perfil.plan_expires_at ?? null) : null,
     diasRestantes,
     vitalicio,
+    semDataFim,
+    nomePlano: pro ? nomeDoPlano(perfil, vitalicio) : "Grátis",
     totalUsado,
     totalLimite,
     porCategoria,

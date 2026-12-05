@@ -60,12 +60,28 @@ export function converterPaginasAzure(paginas: PaginaAzure[]): Map<number, ItemT
   for (const pagina of paginas) {
     const escala = pagina.unit === "inch" ? 72 : 1
     const altura = (pagina.height ?? 0) * escala
+    const palavras = (pagina.words ?? []).filter((p) => p.content?.trim() && p.polygon && p.polygon.length >= 2)
+    // Páginas digitalizadas costumam estar levemente inclinadas: sem corrigir, as linhas da tabela "descem" ao longo da
+    // largura e o agrupamento por linha mistura ou parte linhas (o que fazia perder segmentos do memorial).
+    const angulos = palavras
+      .filter((p) => (p.polygon?.length ?? 0) >= 4 && Math.hypot(p.polygon![2] - p.polygon![0], p.polygon![3] - p.polygon![1]) > 0)
+      .map((p) => Math.atan2(p.polygon![3] - p.polygon![1], p.polygon![2] - p.polygon![0]))
+      .sort((a, b) => a - b)
+    const inclinacao = angulos.length >= 8 ? angulos[Math.floor(angulos.length / 2)] : 0
+    const cos = Math.cos(inclinacao)
+    const sen = Math.sin(inclinacao)
     const itens: ItemTexto[] = []
-    for (const palavra of pagina.words ?? []) {
-      const texto = palavra.content?.trim()
-      const ponto = palavra.polygon
-      if (!texto || !ponto || ponto.length < 2) continue
-      itens.push({ texto, x: ponto[0] * escala, y: altura - ponto[1] * escala })
+    for (const palavra of palavras) {
+      const poligono = palavra.polygon as number[]
+      const x0 = poligono[0] * escala
+      const y0 = poligono[1] * escala
+      // Linha de base da palavra (média dos cantos inferiores): o topo varia com a altura da palavra e com o símbolo de grau,
+      // a base não.
+      const cy = poligono.length >= 8 ? ((poligono[5] + poligono[7]) / 2) * escala : y0
+      // Gira (x0, cy) pelo ângulo inverso da inclinação da página.
+      const xr = x0 * cos + cy * sen
+      const yr = -x0 * sen + cy * cos
+      itens.push({ texto: (palavra.content as string).trim(), x: xr, y: altura - yr })
     }
     mapa.set(pagina.pageNumber, itens)
   }

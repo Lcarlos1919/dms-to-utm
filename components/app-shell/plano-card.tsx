@@ -11,18 +11,20 @@ const dataCurta = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { d
 export function PlanoCard({ usage }: { usage: UsageStatus }) {
   if (usage.plano === "pro") {
     const dias = usage.diasRestantes ?? 0
-    const perto = !usage.vitalicio && dias <= 5
+    const perto = !usage.vitalicio && !usage.semDataFim && dias <= 5
     return (
       <Card className="gap-3 py-4">
         <CardHeader className="px-4">
-          <CardTitle className="text-sm">Plano Pro</CardTitle>
+          <CardTitle className="text-sm">Plano {usage.nomePlano}</CardTitle>
           <CardDescription className="text-xs">
             {usage.vitalicio
-              ? "Acesso vitalício"
-              : dias === 0
+              ? "Acesso vitalício (concedido)"
+              : usage.semDataFim
+                ? "Sem data de fim"
+                : dias === 0
                 ? "Vence hoje"
                 : `${dias} ${dias === 1 ? "dia restante" : "dias restantes"}`}
-            {!usage.vitalicio && usage.proAte ? ` · até ${dataCurta(usage.proAte)}` : ""}
+            {!usage.vitalicio && !usage.semDataFim && usage.proAte ? ` · até ${dataCurta(usage.proAte)}` : ""}
           </CardDescription>
           <CardAction><Badge>Ativo</Badge></CardAction>
         </CardHeader>
