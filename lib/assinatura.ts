@@ -2,12 +2,23 @@ import "server-only"
 
 import { randomBytes } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/server"
+import { OFERTAS_PRO, type PeriodoPlano } from "@/lib/vertix-core/cakto"
+
+export type { PeriodoPlano }
+
+const ENV_URL: Record<PeriodoPlano, string> = {
+  mensal: "CAKTO_CHECKOUT_URL",
+  trimestral: "CAKTO_CHECKOUT_URL_TRIMESTRAL",
+  semestral: "CAKTO_CHECKOUT_URL_SEMESTRAL",
+  anual: "CAKTO_CHECKOUT_URL_ANUAL",
+}
+
 
 /** Link do produto na Cakto (CAKTO_CHECKOUT_URL). O token vai em ?callback= e volta no webhook para achar a conta. */
-export type PeriodoPlano = "mensal" | "semestral"
 
 export async function criarLinkCheckout(userId: string, periodo: PeriodoPlano = "mensal"): Promise<string | null> {
-  const base = (periodo === "semestral" ? process.env.CAKTO_CHECKOUT_URL_SEMESTRAL : process.env.CAKTO_CHECKOUT_URL)?.trim()
+  // Trimestral e anual funcionam sem env: o checkout da Cakto é pay.cakto.com.br/<oferta>. Mensal e semestral seguem pelas env já existentes.
+  const base = process.env[ENV_URL[periodo]]?.trim() || (periodo === "trimestral" || periodo === "anual" ? `https://pay.cakto.com.br/${OFERTAS_PRO[periodo].oferta}` : undefined)
   if (!base) return null
   const db = createAdminClient()
   for (let tentativa = 0; tentativa < 3; tentativa += 1) {

@@ -70,16 +70,36 @@ export function escaparLike(valor: string): string {
   return valor.replace(/[\\%_]/g, (c) => `\\${c}`)
 }
 
-/** Oferta semestral do Vertix Pro na Cakto (R$ 349,90 por 6 meses). */
-export const OFERTA_SEMESTRAL_PADRAO = "ftkss9q"
-/** Valor mínimo (R$) que só a oferta semestral alcança; usado quando a Cakto não manda o id da oferta. */
-const VALOR_MINIMO_SEMESTRAL = 200
+export type PeriodoPlano = "mensal" | "trimestral" | "semestral" | "anual"
 
-/** Dias de Pro que o pedido libera: 180 na oferta semestral, 30 nas demais. */
-export function diasDoPedido(args: { ofertaId?: string | null; valor?: number; ofertaSemestral?: string }): number {
-  const semestral = args.ofertaSemestral || OFERTA_SEMESTRAL_PADRAO
-  if (args.ofertaId) return args.ofertaId === semestral ? 180 : 30
-  return (args.valor ?? 0) >= VALOR_MINIMO_SEMESTRAL ? 180 : 30
+/** Ofertas do Vertix Pro na Cakto: valor (R$), dias de Pro que liberam e oferta padrão. Mensal R$ 69,99; descontos progressivos. */
+export const OFERTAS_PRO: Record<PeriodoPlano, { oferta: string; dias: number; valor: number }> = {
+  mensal: { oferta: "ehy6iz8", dias: 30, valor: 69.99 },
+  trimestral: { oferta: "tn8tnkp", dias: 90, valor: 189.9 },
+  semestral: { oferta: "ftkss9q", dias: 180, valor: 349.9 },
+  anual: { oferta: "327c678", dias: 365, valor: 599.9 },
+}
+export const OFERTA_SEMESTRAL_PADRAO = OFERTAS_PRO.semestral.oferta
+
+/** Dias de Pro que o pedido libera, pela oferta (ids podem ser trocados por env) ou, sem o id, pelo valor pago. */
+export function diasDoPedido(args: { ofertaId?: string | null; valor?: number; ofertaSemestral?: string; ofertaTrimestral?: string; ofertaAnual?: string }): number {
+  const ids = {
+    trimestral: args.ofertaTrimestral || OFERTAS_PRO.trimestral.oferta,
+    semestral: args.ofertaSemestral || OFERTAS_PRO.semestral.oferta,
+    anual: args.ofertaAnual || OFERTAS_PRO.anual.oferta,
+  }
+  if (args.ofertaId) {
+    if (args.ofertaId === ids.anual) return OFERTAS_PRO.anual.dias
+    if (args.ofertaId === ids.semestral) return OFERTAS_PRO.semestral.dias
+    if (args.ofertaId === ids.trimestral) return OFERTAS_PRO.trimestral.dias
+    return OFERTAS_PRO.mensal.dias
+  }
+  // Sem id da oferta: pelo valor (cada plano maior só é alcançado pela oferta dele; cupom pode baixar o valor, então os cortes são folgados).
+  const v = args.valor ?? 0
+  if (v >= 450) return OFERTAS_PRO.anual.dias
+  if (v >= 270) return OFERTAS_PRO.semestral.dias
+  if (v >= 150) return OFERTAS_PRO.trimestral.dias
+  return OFERTAS_PRO.mensal.dias
 }
 
 /** Impressão do e-mail (sha256 do e-mail em minúsculas) para casar compra feita antes do cadastro, sem guardar o e-mail. */
