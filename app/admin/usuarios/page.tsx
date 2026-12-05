@@ -18,6 +18,7 @@ type UserProfile = {
   email: string | null
   full_name: string | null
   plan: string
+  plan_expires_at?: string | null
   role: string
   bonus_credits: number
   can_create_memorials: boolean
@@ -47,7 +48,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
       if (batch.length === 0) continue
       const { data, error } = await supabase
         .from("profiles")
-        .select("user_id,email,full_name,plan,role,bonus_credits,can_create_memorials,can_delete_memorials")
+        .select("user_id,email,full_name,plan,plan_expires_at,role,bonus_credits,can_create_memorials,can_delete_memorials")
         .in("user_id", batch)
       if (error) throw new Error("Falha ao carregar os dados dos usuários.")
       for (const profile of data ?? []) profiles.set(profile.user_id, profile as UserProfile)
@@ -186,6 +187,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                         user_id: user.id,
                         email,
                         plan: profile?.plan ?? "free",
+                        plan_expires_at: profile?.plan_expires_at ?? null,
                         role: profile?.role ?? "user",
                         can_create_memorials: profile?.can_create_memorials ?? true,
                         can_delete_memorials: profile?.can_delete_memorials ?? true,

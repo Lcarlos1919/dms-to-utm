@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/server"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
 import { linhaParaVertice } from "@/lib/topocad-db/mapeamento"
+import { ProjectDeletionPermissionError, excluirProjetoCompleto } from "@/lib/projects/delete-project"
 
 export const runtime = "nodejs"
 
@@ -27,4 +28,20 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   if (error) return erroApi(500, "ERRO_BANCO", "Não foi possível carregar os vértices.")
   return Response.json({ projeto, vertices: (rows ?? []).map(linhaParaVertice) })
+}
+
+/** Exclui o projeto do próprio usuário (e os arquivos), se a conta tiver a exclusão habilitada. */
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const userId = await identidadeApi()
+  if (!userId) return erroApi(401, "NAO_AUTORIZADO", "Entre na sua conta.")
+
+  const { id } = await params
+  try {
+    const resultado = await excluirProjetoCompleto(id, userId)
+    if (!resultado.ok) return erroApi(404, "NAO_ENCONTRADO", resultado.error)
+    return Response.json({ ok: true })
+  } catch (e) {
+    if (e instanceof ProjectDeletionPermissionError) return erroApi(403, "EXCLUSAO_BLOQUEADA", e.message)
+    return erroApi(500, "ERRO_EXCLUSAO", "Não foi possível excluir o projeto.")
+  }
 }

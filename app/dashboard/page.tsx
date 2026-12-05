@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth"
 import { createServerClient } from "@/lib/supabase/server"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getUsageStatus } from "@/lib/usage"
+import { getMemorialPermissions } from "@/lib/profiles"
 import { ProjectsTable, type ProjectRow } from "@/components/dashboard/projects-table"
 import { StatTile } from "@/components/dashboard/stat-tile"
 import CountUp from "@/components/react-bits/CountUp"
@@ -28,12 +29,13 @@ export default async function DashboardPage() {
   }
 
   const supabase = createServerClient()
-  const [projectResult, usage] = await Promise.all([
+  const [projectResult, usage, permissions] = await Promise.all([
     supabase
       .from("projects")
       .select("id, name, status, area_m2, created_at, memorial_type, azimute_status")
       .order("created_at", { ascending: false }),
     getUsageStatus(userId),
+    getMemorialPermissions(userId),
   ])
 
   let projects: ProjectRow[] = []
@@ -84,7 +86,7 @@ export default async function DashboardPage() {
           Não foi possível carregar os projetos: {error.message}
         </p>
       ) : (
-        <ProjectsTable projects={projects} />
+        <ProjectsTable projects={projects} canDelete={permissions.canDeleteMemorials} />
       )}
     </div>
   )

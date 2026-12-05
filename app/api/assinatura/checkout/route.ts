@@ -3,11 +3,12 @@ import { criarLinkCheckout } from "@/lib/assinatura"
 
 export const runtime = "nodejs"
 
-export async function POST() {
+export async function POST(request: Request) {
   const userId = await identidadeApi()
   if (!userId) return erroApi(401, "NAO_AUTORIZADO", "Entre na sua conta.")
   try {
-    const url = await criarLinkCheckout(userId)
+    const corpo = (await request.json().catch(() => null)) as { periodo?: unknown } | null
+    const url = await criarLinkCheckout(userId, corpo?.periodo === "semestral" ? "semestral" : "mensal")
     if (!url) return erroApi(503, "PAGAMENTO_INDISPONIVEL", "O pagamento não está disponível agora. Fale com o suporte.")
     return Response.json({ url })
   } catch {

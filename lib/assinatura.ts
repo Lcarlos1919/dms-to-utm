@@ -4,8 +4,10 @@ import { randomBytes } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/server"
 
 /** Link do produto na Cakto (CAKTO_CHECKOUT_URL). O token vai em ?callback= e volta no webhook para achar a conta. */
-export async function criarLinkCheckout(userId: string): Promise<string | null> {
-  const base = process.env.CAKTO_CHECKOUT_URL?.trim()
+export type PeriodoPlano = "mensal" | "semestral"
+
+export async function criarLinkCheckout(userId: string, periodo: PeriodoPlano = "mensal"): Promise<string | null> {
+  const base = (periodo === "semestral" ? process.env.CAKTO_CHECKOUT_URL_SEMESTRAL : process.env.CAKTO_CHECKOUT_URL)?.trim()
   if (!base) return null
   const db = createAdminClient()
   for (let tentativa = 0; tentativa < 3; tentativa += 1) {

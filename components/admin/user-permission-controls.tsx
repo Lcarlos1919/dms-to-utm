@@ -7,9 +7,18 @@ type User = {
   user_id: string
   email: string | null
   plan: string
+  plan_expires_at?: string | null
   role: string
   can_create_memorials: boolean
   can_delete_memorials: boolean
+}
+
+function textoValidade(iso?: string | null) {
+  if (!iso) return "vitalício"
+  const d = new Date(iso)
+  if (d.getUTCFullYear() >= 2100) return "vitalício"
+  const dias = Math.ceil((d.getTime() - Date.now()) / 86_400_000)
+  return dias > 0 ? `até ${d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })} (${dias} d)` : "expirado"
 }
 
 export function UserPermissionControls({
@@ -27,8 +36,11 @@ export function UserPermissionControls({
     create: user.can_create_memorials,
     remove: user.can_delete_memorials,
   })
+  const [duracao, setDuracao] = useState("30")
+  const [diasPersonalizados, setDiasPersonalizados] = useState("")
   const [pending, setPending] = useState(false)
   const [status, setStatus] = useState("")
+  const [pendingSelect, setPendingSelect] = useState(user.plan === "pro" ? "pro" : "free")
 
   async function save(changes: Record<string, unknown>) {
     if (pending) return
@@ -65,10 +77,26 @@ export function UserPermissionControls({
   }
 
   async function updatePlan(next: string) {
+    if (next === "pro") return // o Pro só é aplicado com a duração escolhida, no botão "Aplicar"
     const previous = value.plan
     setValue((current) => ({ ...current, plan: next }))
     const saved = await save({ plan: next })
     if (!saved) setValue((current) => ({ ...current, plan: previous }))
+  }
+
+  async function concederPro() {
+    let planDays: number | "vitalicio"
+    if (duracao === "vitalicio") planDays = "vitalicio"
+    else if (duracao === "custom") {
+      const n = Number(diasPersonalizados)
+      if (!Number.isInteger(n) || n < 1 || n > 3650) {
+        setStatus("Informe de 1 a 3650 dias.")
+        return
+      }
+      planDays = n
+    } else planDays = Number(duracao)
+    const saved = await save({ plan: "pro", planDays })
+    if (saved) setValue((current) => ({ ...current, plan: "pro" }))
   }
 
   return (
@@ -98,16 +126,61 @@ export function UserPermissionControls({
         <span className="text-muted-foreground">Criação: {value.create ? "permitida" : "bloqueada"} · Exclusão: {value.remove ? "permitida" : "bloqueada"}</span>
       )}
       {canManagePlan ? (
-        <select
-          value={value.plan}
-          disabled={pending}
-          onChange={(event) => void updatePlan(event.target.value)}
-          className="rounded border border-border bg-card px-2 py-1 text-foreground disabled:opacity-50"
-          aria-label={`Plano de ${user.email ?? user.user_id}`}
-        >
-          <option value="free">Grátis</option>
-          <option value="pro">Pro</option>
-        </select>
+        <>
+          <select
+            value={pendingSelect}
+            disabled={pending}
+            onChange={(event) => {
+              setPendingSelect(event.target.value)
+              void updatePlan(event.target.value)
+            }}
+            className="rounded border border-border bg-card px-2 py-1 text-foreground disabled:opacity-50"
+            aria-label={`Plano de ${user.email ?? user.user_id}`}
+          >
+            <option value="free">Grátis</option>
+            <option value="pro">Pro</option>
+          </select>
+          {pendingSelect === "pro" && (
+            <>
+              <select
+                value={duracao}
+                disabled={pending}
+                onChange={(event) => setDuracao(event.target.value)}
+                className="rounded border border-border bg-card px-2 py-1 text-foreground disabled:opacity-50"
+                aria-label="Duração do Pro"
+              >
+                <option value="30">30 dias</option>
+                <option value="180">6 meses</option>
+                <option value="365">1 ano</option>
+                <option value="vitalicio">Vitalício</option>
+                <option value="custom">Outro (dias)…</option>
+              </select>
+              {duracao === "custom" && (
+                <input
+                  type="number"
+                  min={1}
+                  max={3650}
+                  inputMode="numeric"
+                  value={diasPersonalizados}
+                  disabled={pending}
+                  onChange={(event) => setDiasPersonalizados(event.target.value)}
+                  placeholder="dias"
+                  aria-label="Número de dias do Pro"
+                  className="w-20 rounded border border-border bg-card px-2 py-1 text-foreground disabled:opacity-50"
+                />
+              )}
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => void concederPro()}
+                className="rounded bg-primary px-2.5 py-1 font-medium text-primary-foreground disabled:opacity-50"
+              >
+                {value.plan === "pro" ? "Aplicar nova duração" : "Conceder Pro"}
+              </button>
+            </>
+          )}
+          {value.plan === "pro" && <span className="text-muted-foreground">{textoValidade(user.plan_expires_at)}</span>}
+        </>
       ) : (
         <span className="text-muted-foreground">Plano: {value.plan === "pro" ? "Pro" : "Grátis"}</span>
       )}

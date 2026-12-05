@@ -7,6 +7,7 @@ import { writeAdminAuditLog } from "@/lib/audit"
 import { ensureProfile } from "@/lib/profiles"
 import { currentMonth } from "@/lib/usage"
 import { createAdminClient } from "@/lib/supabase/server"
+import { FIM_VITALICIO } from "@/lib/vertix-core/plano"
 
 export async function GET() {
   const authorization = await requireStaffApiPermission(ADMIN_PERMISSIONS.usersRead)
@@ -24,6 +25,8 @@ export async function GET() {
 const patchSchema = z.object({
   userId: z.string().min(1),
   plan: z.enum(["free", "pro"]).optional(),
+  /** Duração do Pro concedido: número de dias (1 a 3650) ou "vitalicio". Sem valor, 30 dias. */
+  planDays: z.union([z.number().int().min(1).max(3650), z.literal("vitalicio")]).optional(),
   role: z.enum(["user", "admin"]).optional(),
   canCreateMemorials: z.boolean().optional(),
   canDeleteMemorials: z.boolean().optional(),
@@ -53,9 +56,19 @@ export async function PATCH(request: Request) {
     return jsonError("Você não pode alterar seu próprio perfil para usuário", 403)
   }
 
-  const { userId, canCreateMemorials, canDeleteMemorials, ...changes } = parsed.data
+  const { userId, canCreateMemorials, canDeleteMemorials, planDays, ...changes } = parsed.data
+  const agora = new Date()
+  const planChanges = changes.plan === "pro"
+    ? {
+        plan_expires_at: planDays === "vitalicio" ? FIM_VITALICIO : new Date(agora.getTime() + (planDays ?? 30) * 86_400_000).toISOString(),
+        plan_started_at: agora.toISOString(),
+      }
+    : changes.plan === "free"
+      ? { plan_expires_at: agora.toISOString() }
+      : {}
   const profileChanges = {
     ...changes,
+    ...planChanges,
     ...(canCreateMemorials === undefined ? {} : { can_create_memorials: canCreateMemorials }),
     ...(canDeleteMemorials === undefined ? {} : { can_delete_memorials: canDeleteMemorials }),
   }
@@ -69,7 +82,7 @@ export async function PATCH(request: Request) {
   const { data, error } = await createAdminClient()
     .from("profiles")
     .upsert({ user_id: userId, ...profileChanges }, { onConflict: "user_id" })
-    .select("user_id,email,plan,role,bonus_credits,can_create_memorials,can_delete_memorials")
+    .select("user_id,email,plan,plan_expires_at,role,bonus_credits,can_create_memorials,can_delete_memorials")
     .maybeSingle()
 
   if (error) return jsonError("Não foi possível atualizar usuário", 500)

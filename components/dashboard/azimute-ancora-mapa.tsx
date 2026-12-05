@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useMemo } from "react"
-import { CircleMarker, LayersControl, MapContainer, Polygon, TileLayer, Tooltip, ZoomControl, useMap, useMapEvents } from "react-leaflet"
+import { CircleMarker, MapContainer, Polygon, TileLayer, Tooltip, ZoomControl, useMap, useMapEvents } from "react-leaflet"
 import { latLngBounds, type LatLngTuple } from "leaflet"
+import { CamadasBase } from "@/components/dashboard/camadas-base"
 import { utmParaLonLat } from "@/lib/vertix-core/utm"
 
 type Utm = [number, number]
@@ -16,8 +17,6 @@ export interface AncoraMapaProps {
   onClique?: (lat: number, lon: number) => void
 }
 
-const OSM = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-const SATELITE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
 const BRASIL: LatLngTuple = [-10.9, -62.9] // Rondônia, onde está a base fundiária
 
 function paraLatLng([e, n]: Utm, fuso: number, hem: "S" | "N"): LatLngTuple | null {
@@ -68,14 +67,7 @@ export function AncoraMapa({ fuso, hemisferio, lote, poligonal, verticeAncora, o
   return (
     <div className="w-full overflow-hidden rounded-lg border border-border bg-card" role="region" aria-label="Mapa para escolher o ponto de partida">
       <MapContainer center={BRASIL} zoom={6} zoomControl={false} scrollWheelZoom className={`h-[460px] w-full bg-card ${onClique ? "cursor-crosshair" : ""}`}>
-        <LayersControl position="topright">
-          <LayersControl.BaseLayer checked name="Satélite">
-            <TileLayer url={SATELITE} attribution="Imagens &copy; Esri" maxZoom={19} />
-          </LayersControl.BaseLayer>
-          <LayersControl.BaseLayer name="Mapa">
-            <TileLayer url={OSM} attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
-          </LayersControl.BaseLayer>
-        </LayersControl>
+        <CamadasBase />
         <ZoomControl position="bottomright" />
         <Enquadrar pontos={enquadrar} />
         <Clique onClique={onClique} />

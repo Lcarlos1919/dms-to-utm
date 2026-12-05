@@ -30,7 +30,7 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
   const canReadProjects = access.permissions.includes(ADMIN_PERMISSIONS.projectsRead)
   const canReadAudit = access.permissions.includes(ADMIN_PERMISSIONS.auditRead)
   const [profileResult, usageResult, projectsResult, logsResult] = await Promise.all([
-    supabase.from("profiles").select("user_id,email,full_name,plan,role,bonus_credits,can_create_memorials,can_delete_memorials,created_at").eq("user_id", id).maybeSingle(),
+    supabase.from("profiles").select("user_id,email,full_name,plan,plan_expires_at,role,bonus_credits,can_create_memorials,can_delete_memorials,created_at").eq("user_id", id).maybeSingle(),
     canReadUsage
       ? supabase.from("usage").select("month,memorials_used").eq("user_id", id).order("month", { ascending: false }).limit(12)
       : Promise.resolve({ data: [], error: null }),
@@ -51,6 +51,7 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
     email: clerkUser.primaryEmailAddress?.emailAddress ?? clerkUser.emailAddresses[0]?.emailAddress ?? null,
     full_name: clerkUser.fullName || [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") || null,
     plan: "free",
+    plan_expires_at: null as string | null,
     role: "user",
     bonus_credits: 0,
     can_create_memorials: true,
@@ -83,6 +84,7 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
           user_id: profile.user_id,
           email: profile.email,
           plan: profile.plan,
+          plan_expires_at: profile.plan_expires_at ?? null,
           role: profile.role,
           can_create_memorials: profile.can_create_memorials ?? true,
           can_delete_memorials: profile.can_delete_memorials ?? true,

@@ -10,6 +10,7 @@ type Plan = {
   cta: string
   href: string | null
   highlighted: boolean
+  semestral?: boolean
 }
 
 const plans: Plan[] = [
@@ -33,6 +34,17 @@ const plans: Plan[] = [
     href: "/dashboard/planos",
     highlighted: true,
   },
+  {
+    name: "Pro Semestral",
+    description: "6 meses de Pro com desconto, para uso contínuo",
+    price: "R$ 349,90",
+    period: "/6 meses",
+    features: ["Tudo do Pro mensal", "Equivale a R$ 58,32 por mês", "Economia de R$ 70,04 no semestre"],
+    cta: "Assinar o semestral",
+    href: "/dashboard/planos",
+    highlighted: false,
+    semestral: true,
+  },
 ]
 
 /** Planos Grátis e Pro no estilo Glow Pricing (componente Framer recriado em React). */
@@ -48,27 +60,30 @@ export function PricingSection({
   const Heading = headingLevel
 
   const glowPlans: GlowPlan[] = plans.map((plan) => {
-    const isCurrentPlan = currentPlan === (plan.highlighted ? "pro" : "free")
+    const tipo = plan.semestral ? "pro" : plan.highlighted ? "pro" : "free"
+    const isCurrentPlan = currentPlan === tipo
     const showCurrent = compact && isCurrentPlan
+    const ehPro = tipo === "pro"
     return {
-      id: plan.highlighted ? "pro" : "free",
+      id: plan.semestral ? "pro-semestral" : tipo,
       name: plan.name,
-      audience: isCurrentPlan ? "Plano atual" : plan.highlighted ? "Para uso diário" : "Para começar",
+      audience: plan.semestral ? "Melhor custo-benefício" : isCurrentPlan && ehPro ? "Plano atual" : plan.highlighted ? "Para uso diário" : "Para começar",
       description: plan.description,
       price: plan.highlighted && isCurrentPlan ? "Ativo" : plan.price,
       period: plan.period,
       features: plan.features,
-      checkout: plan.highlighted,
-      cta: plan.highlighted ? (isCurrentPlan ? "Renovar o Pro" : "Assinar o Pro") : showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
-      href: !plan.highlighted && plan.href && !showCurrent ? (compact ? "/dashboard" : plan.href) : null,
+      checkout: ehPro,
+      periodo: plan.semestral ? "semestral" : "mensal",
+      cta: ehPro ? (isCurrentPlan ? "Renovar" + (plan.semestral ? " (semestral)" : " o Pro") : plan.cta) : showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
+      href: !ehPro && plan.href && !showCurrent ? (compact ? "/dashboard" : plan.href) : null,
       featured: plan.highlighted,
-      badge: plan.highlighted && !isCurrentPlan ? "Recomendado" : undefined,
+      badge: plan.semestral ? "Economize 17%" : plan.highlighted && !isCurrentPlan ? "Recomendado" : undefined,
     }
   })
 
   return (
     <section id="precos" className={cn(compact ? "w-full" : "scroll-mt-20 px-6 py-24")}>
-      <div className={cn("mx-auto", compact ? "max-w-5xl" : "max-w-4xl")}>
+      <div className={cn("mx-auto", "max-w-6xl")}>
         {!compact && (
           <header className="mb-12 flex flex-col items-center text-center">
             <GlowEyebrow>Preços</GlowEyebrow>

@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server"
 import { ativarPro, encerrarPro } from "@/lib/plano"
-import { decidirAcao, escaparLike, verificarAssinaturaCakto } from "@/lib/vertix-core/cakto"
+import { decidirAcao, diasDoPedido, escaparLike, valorCakto, verificarAssinaturaCakto } from "@/lib/vertix-core/cakto"
 
 export const runtime = "nodejs"
 
@@ -12,6 +12,8 @@ type Dados = Record<string, unknown> & {
   subscription_period?: unknown
   customer?: { email?: unknown }
   product?: { id?: unknown }
+  offer?: { id?: unknown } | null
+  amount?: unknown
   subscription?: { id?: unknown } | null
 }
 
@@ -108,7 +110,14 @@ export async function POST(request: Request) {
     if (!userId || acao === "ignorar") continue
 
     try {
-      if (acao === "liberar") await ativarPro(userId)
+      if (acao === "liberar") {
+        const dias = diasDoPedido({
+          ofertaId: dados.offer?.id ? String(dados.offer.id) : null,
+          valor: valorCakto(dados.amount),
+          ofertaSemestral: process.env.CAKTO_OFFER_ID_SEMESTRAL?.trim(),
+        })
+        await ativarPro(userId, new Date(), dias)
+      }
       else await encerrarPro(userId)
     } catch {
       // Desfaz o registro para que o reenvio do evento (a Cakto não retenta respostas 5xx sozinha) seja aplicado.
