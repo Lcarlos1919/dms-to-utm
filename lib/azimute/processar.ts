@@ -179,7 +179,7 @@ export async function continuarAzimute(
         const r = await localizarNaBase(
           { lote: dados.cabecalho.lote, gleba: dados.cabecalho.gleba, nomeGleba: dados.cabecalho.nomeGleba },
           segs,
-          { areaHa: dados.cabecalho.areaHa },
+          { areaHa: dados.cabecalho.areaHa, uf: dados.cabecalho.uf },
         )
         dados.base = r.base
         dados.candidatas = r.candidatas

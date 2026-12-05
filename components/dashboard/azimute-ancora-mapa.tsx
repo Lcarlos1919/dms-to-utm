@@ -17,7 +17,8 @@ export interface AncoraMapaProps {
   onClique?: (lat: number, lon: number) => void
 }
 
-const BRASIL: LatLngTuple = [-10.9, -62.9] // Rondônia, onde está a base fundiária
+/** Centro inicial pelo fuso: RO 20, MT 20 a 22, PA 21 a 23 (padrão: Rondônia). */
+const CENTRO_POR_FUSO: Record<number, LatLngTuple> = { 20: [-10.9, -62.9], 21: [-13.0, -56.0], 22: [-5.5, -51.5], 23: [-5.0, -46.0] }
 
 function paraLatLng([e, n]: Utm, fuso: number, hem: "S" | "N"): LatLngTuple | null {
   try {
@@ -66,7 +67,7 @@ export function AncoraMapa({ fuso, hemisferio, lote, poligonal, verticeAncora, o
 
   return (
     <div className="w-full overflow-hidden rounded-lg border border-border bg-card" role="region" aria-label="Mapa para escolher o ponto de partida">
-      <MapContainer center={BRASIL} zoom={6} zoomControl={false} scrollWheelZoom className={`h-[460px] w-full bg-card ${onClique ? "cursor-crosshair" : ""}`}>
+      <MapContainer center={CENTRO_POR_FUSO[fuso] ?? CENTRO_POR_FUSO[20]} zoom={6} zoomControl={false} scrollWheelZoom className={`h-[460px] w-full bg-card ${onClique ? "cursor-crosshair" : ""}`}>
         <CamadasBase />
         <ZoomControl position="bottomright" />
         <Enquadrar pontos={enquadrar} />
