@@ -114,8 +114,19 @@ export async function localizarNaBase(consulta: Consulta, segmentos: Segmento[],
     return { base, candidatas: [], decisao: null, motivo: "Lote encontrado, mas não há segmentos suficientes para encaixar.", avisos }
   }
 
-  const candidatas = buscarAncoras(calcularPoligonal(segmentos), anelUtm, { max: 20 })
-  const decisao = decidirAncora(candidatas)
+  // Escada de tolerância: primeiro 2 m (lote e memorial coincidem). Se não decidir, 5 m: a base fundiária e o memorial
+  // costumam diferir alguns metros (datum, digitalização). Em 5 m, posições a até 6 m uma da outra contam como a mesma.
+  const pol = calcularPoligonal(segmentos)
+  let candidatas = buscarAncoras(pol, anelUtm, { max: 20 })
+  let decisao = decidirAncora(candidatas)
+  if (!decisao.automatica) {
+    const larga = buscarAncoras(pol, anelUtm, { tol: 5, max: 40 })
+    const decisaoLarga = decidirAncora(larga, 6)
+    if (decisaoLarga.automatica) {
+      candidatas = larga
+      decisao = { ...decisaoLarga, motivo: `${decisaoLarga.motivo} Tolerância de 5 m (a base e o memorial diferem alguns metros): confira no mapa.` }
+    }
+  }
   const salvas: CandidataSalva[] = decisao.distintas.slice(0, 5).map((c) => ({
     vertice: c.verticeMemorial,
     este: c.ponto[0],
