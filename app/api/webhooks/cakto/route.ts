@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server"
 import { ativarPro, encerrarPro } from "@/lib/plano"
-import { decidirAcao, diasDoPedido, escaparLike, valorCakto, verificarAssinaturaCakto } from "@/lib/vertix-core/cakto"
+import { decidirAcao, diasDoPedido, escaparLike, hashEmailCompra, valorCakto, verificarAssinaturaCakto } from "@/lib/vertix-core/cakto"
 
 export const runtime = "nodejs"
 
@@ -95,6 +95,13 @@ export async function POST(request: Request) {
     }
     const acao = decidirAcao({ evento, status, produtoEsperado, produtoId: dados.product?.id ? String(dados.product.id) : null, offerType: typeof dados.offer_type === "string" ? dados.offer_type : null, pedidoJaRevogado })
 
+    const emailComprador = typeof dados.customer?.email === "string" ? dados.customer.email.trim() : ""
+    const diasPedido = diasDoPedido({
+      ofertaId: dados.offer?.id ? String(dados.offer.id) : null,
+      valor: valorCakto(dados.amount),
+      ofertaSemestral: process.env.CAKTO_OFFER_ID_SEMESTRAL?.trim(),
+    })
+
     // Só o necessário fica guardado (sem dados pessoais do comprador).
     const { data: registro, error } = await db.from("billing_events").insert({
       provider: "cakto",
@@ -102,7 +109,7 @@ export async function POST(request: Request) {
       order_id: `${pedidoId}${periodo}`,
       user_id: userId,
       status: userId ? status : "sem_vinculo",
-      payload: { id: pedidoId, refId: dados.refId ?? null, status, amount: dados.amount ?? null, paymentMethod: dados.paymentMethod ?? null, subscriptionId: assinaturaId || null, acao },
+      payload: { id: pedidoId, refId: dados.refId ?? null, status, amount: dados.amount ?? null, paymentMethod: dados.paymentMethod ?? null, subscriptionId: assinaturaId || null, acao, dias: diasPedido, emailHash: emailComprador ? hashEmailCompra(emailComprador) : null },
     }).select("id").single()
     // Mesmo evento e mesmo pedido já processados: a Cakto reenviou. Não aplica de novo.
     if (error?.code === "23505") continue
@@ -111,12 +118,7 @@ export async function POST(request: Request) {
 
     try {
       if (acao === "liberar") {
-        const dias = diasDoPedido({
-          ofertaId: dados.offer?.id ? String(dados.offer.id) : null,
-          valor: valorCakto(dados.amount),
-          ofertaSemestral: process.env.CAKTO_OFFER_ID_SEMESTRAL?.trim(),
-        })
-        await ativarPro(userId, new Date(), dias)
+        await ativarPro(userId, new Date(), diasPedido)
       }
       else await encerrarPro(userId)
     } catch {

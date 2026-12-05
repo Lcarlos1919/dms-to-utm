@@ -1,6 +1,6 @@
 // Validação e regras dos webhooks da Cakto (puras). Contrato: docs.cakto.com.br/conceitos/webhooks
 // Assinatura: header X-Cakto-Signature = "v1=<hmac-sha256 hex>" de "{timestamp}.{corpo cru}", com o secret do webhook.
-import { createHmac, timingSafeEqual } from "node:crypto"
+import { createHash, createHmac, timingSafeEqual } from "node:crypto"
 
 export const TOLERANCIA_ASSINATURA_S = 5 * 60
 
@@ -80,4 +80,9 @@ export function diasDoPedido(args: { ofertaId?: string | null; valor?: number; o
   const semestral = args.ofertaSemestral || OFERTA_SEMESTRAL_PADRAO
   if (args.ofertaId) return args.ofertaId === semestral ? 180 : 30
   return (args.valor ?? 0) >= VALOR_MINIMO_SEMESTRAL ? 180 : 30
+}
+
+/** Impressão do e-mail (sha256 do e-mail em minúsculas) para casar compra feita antes do cadastro, sem guardar o e-mail. */
+export function hashEmailCompra(email: string): string {
+  return createHash("sha256").update(email.trim().toLowerCase()).digest("hex")
 }

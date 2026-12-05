@@ -2,6 +2,7 @@ import "server-only"
 
 import { clerkClient } from "@clerk/nextjs/server"
 import { createAdminClient } from "@/lib/supabase/server"
+import { resgatarCompraPendente } from "@/lib/plano"
 
 export async function ensureProfile(userId: string) {
   const supabase = createAdminClient()
@@ -31,6 +32,13 @@ export async function ensureProfile(userId: string) {
   )
 
   if (upsertError) throw new Error("Não foi possível criar o perfil da conta.")
+
+  // Quem comprou pelo checkout direto antes de se cadastrar recebe o Pro no primeiro acesso.
+  try {
+    await resgatarCompraPendente(user.id, email)
+  } catch {
+    // Não bloqueia o cadastro; o suporte pode liberar pelo admin.
+  }
 }
 
 export async function getMemorialPermissions(userId: string) {

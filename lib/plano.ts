@@ -12,6 +12,7 @@ import {
   type SituacaoPlano,
 } from "@/lib/vertix-core/plano"
 import { incrementUsage } from "@/lib/usage"
+import { hashEmailCompra } from "@/lib/vertix-core/cakto"
 
 export type { CategoriaMemorial, SituacaoPlano } from "@/lib/vertix-core/plano"
 
@@ -93,4 +94,45 @@ export async function encerrarPro(userId: string, agora = new Date()): Promise<v
     .update({ plan: "free", plan_expires_at: agora.toISOString(), updated_at: agora.toISOString() })
     .eq("user_id", userId)
   if (error) throw new Error("Não foi possível encerrar o Pro.")
+}
+
+/**
+ * Compra feita no checkout antes do cadastro: o webhook ficou sem conta ("sem_vinculo").
+ * No primeiro acesso, casa pelo e-mail (sha256 guardado no evento) e libera o Pro pelo tempo que ainda resta.
+ */
+export async function resgatarCompraPendente(userId: string, email: string | null, agora = new Date()): Promise<boolean> {
+  if (!email) return false
+  const db = createAdminClient()
+  const { data: eventos, error } = await db
+    .from("billing_events")
+    .select("id,order_id,event,payload,created_at")
+    .eq("provider", "cakto")
+    .is("user_id", null)
+    .eq("payload->>emailHash", hashEmailCompra(email))
+    .eq("payload->>acao", "liberar")
+    .order("created_at", { ascending: true })
+  if (error || !eventos?.length) return false
+
+  // Estorno/chargeback do mesmo pedido anula a compra.
+  const ids = eventos.map((e) => String(e.payload?.id ?? "")).filter(Boolean)
+  const { data: revogados } = ids.length
+    ? await db.from("billing_events").select("payload").eq("provider", "cakto").in("event", ["refund", "chargeback"]).in("payload->>id", ids)
+    : { data: [] as { payload: { id?: string } }[] }
+  const revogadosIds = new Set((revogados ?? []).map((r) => String(r.payload?.id ?? "")))
+
+  let fimMax = 0
+  for (const ev of eventos) {
+    if (revogadosIds.has(String(ev.payload?.id ?? ""))) continue
+    const dias = Number(ev.payload?.dias) > 0 ? Number(ev.payload.dias) : DIAS_PRO
+    fimMax = Math.max(fimMax, Date.parse(ev.created_at) + dias * 24 * 60 * 60 * 1000)
+  }
+  await db.from("billing_events").update({ user_id: userId, status: "vinculado" }).in("id", eventos.map((e) => e.id))
+  if (fimMax <= agora.getTime()) return false
+
+  const { error: updateError } = await db
+    .from("profiles")
+    .update({ plan: "pro", plan_expires_at: new Date(fimMax).toISOString(), plan_started_at: agora.toISOString(), updated_at: agora.toISOString() })
+    .eq("user_id", userId)
+  if (updateError) throw new Error("Não foi possível liberar o Pro da compra.")
+  return true
 }
