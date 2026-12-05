@@ -2,6 +2,7 @@ import "server-only"
 
 import { createAdminClient } from "@/lib/supabase/server"
 import { buscarAncoras } from "@/lib/vertix-core/ancora"
+import { baseCobreUf, motivoSemBase } from "@/lib/vertix-core/regioes"
 import { aneilParaUtm, conferirLoteComMemorial, localizarLote, type Anel, type Consulta } from "@/lib/vertix-core/fundiario"
 import type { Segmento } from "@/lib/vertix-core/memorial"
 import { decidirAncora, type DecisaoAncora } from "@/lib/vertix-core/montagem"
@@ -49,9 +50,12 @@ export interface ResultadoBase {
  * D2: localiza o lote na base fundiária (Supabase + GeoPortal) e testa onde a poligonal
  * do memorial se encaixa nele. Não grava nada.
  */
-export async function localizarNaBase(consulta: Consulta, segmentos: Segmento[], opcoes: { areaHa?: number } = {}): Promise<ResultadoBase> {
+export async function localizarNaBase(consulta: Consulta, segmentos: Segmento[], opcoes: { areaHa?: number; uf?: string } = {}): Promise<ResultadoBase> {
   if (!consulta.lote?.trim()) {
     return { base: null, candidatas: [], decisao: null, motivo: "O memorial não informa o número do lote.", avisos: [] }
+  }
+  if (opcoes.uf && !baseCobreUf(opcoes.uf)) {
+    return { base: null, candidatas: [], decisao: null, motivo: motivoSemBase(opcoes.uf), avisos: [] }
   }
   const config = await lerConfig()
   const db = createAdminClient()

@@ -41,7 +41,7 @@ export default async function NovoProjetoPage() {
       </div>
     )
   }
-  if (!usage.canCreate) redirect("/dashboard/planos")
+  if (!usage.canCreate) redirect("/dashboard/planos?limite=1")
 
   return (
     <div className="space-y-6">

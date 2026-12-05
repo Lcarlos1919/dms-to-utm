@@ -7,6 +7,7 @@ import { lerRodapePlanta } from "@/lib/vertix-core/planta"
 import { corrigirDistancias, textoCorrecao } from "@/lib/vertix-core/correcao"
 import { ErroPdf, lerPaginasComOcr, motoresDisponiveis, ORDEM_BARATA, ORDEM_PRECISA, type Motor } from "@/lib/ocr/paginas"
 import { geminiConfigurado, transcreverPaginasComGemini } from "@/lib/ocr/gemini"
+import { avisosDeFuso, fusoSugerido } from "@/lib/vertix-core/regioes"
 import { FUSO_PADRAO, type AzimuteDados } from "@/lib/azimute/tipos"
 
 const MAX_PAGINAS = 30
@@ -162,12 +163,13 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
   // Coordenada de partida e fuso declarados no próprio memorial (quando existem).
   const coord = memorialTexto.trim() ? lerCoordenadaInicial(memorialTexto, memorial?.inicio) : undefined
   const fusoTexto = coord?.fuso && coord.fuso >= 18 && coord.fuso <= 25 ? coord.fuso : undefined
-  let fuso = fusoTexto ?? FUSO_PADRAO
+  let fuso = fusoTexto ?? fusoSugerido(memorial?.uf, FUSO_PADRAO)
   if (!fusoTexto && coord?.lon !== undefined) {
     const f = Math.floor((coord.lon + 180) / 6) + 1
     if (f >= 18 && f <= 25) fuso = f
   }
   const fusoDeclarado = Boolean(fusoTexto) || coord?.lon !== undefined
+  avisos.push(...avisosDeFuso(memorial?.uf, fuso, fusoDeclarado))
 
   // Identificação que o memorial não trouxe pode vir da planta (rodapé). Só completa, nunca troca o que o memorial diz.
   const gleba = memorial?.gleba ?? planta.gleba
