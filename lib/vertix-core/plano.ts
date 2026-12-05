@@ -41,7 +41,9 @@ export interface SituacaoPlano {
 const MS_DIA = 24 * 60 * 60 * 1000
 
 export function proAtivo(perfil: PerfilPlano, agora: Date): boolean {
-  if (perfil.plan !== "pro" || !perfil.plan_expires_at) return false
+  if (perfil.plan !== "pro") return false
+  // Pro sem data de fim (concedido pelo admin antes das durações): vale como vitalício.
+  if (!perfil.plan_expires_at) return true
   const expira = Date.parse(perfil.plan_expires_at)
   return Number.isFinite(expira) && expira > agora.getTime()
 }
@@ -56,11 +58,11 @@ export function calcularSituacao(perfil: PerfilPlano, usos: CategoriaMemorial[],
   }
   const totalUsado = usos.length
   const totalLimite = pro ? null : TOTAL_GRATIS + Math.max(0, Math.floor(Number(perfil.bonus_credits ?? 0)))
-  const vitalicio = pro && new Date(perfil.plan_expires_at as string).getUTCFullYear() >= ANO_VITALICIO
-  const diasRestantes = pro && !vitalicio ? Math.max(0, Math.ceil((Date.parse(perfil.plan_expires_at as string) - agora.getTime()) / MS_DIA)) : null
+  const vitalicio = pro && (!perfil.plan_expires_at || new Date(perfil.plan_expires_at).getUTCFullYear() >= ANO_VITALICIO)
+  const diasRestantes = pro && !vitalicio ? Math.max(0, Math.ceil((Date.parse(perfil.plan_expires_at ?? "") - agora.getTime()) / MS_DIA)) : null
   return {
     plano: pro ? "pro" : "gratis",
-    proAte: pro ? (perfil.plan_expires_at ?? null) : null,
+    proAte: pro && !vitalicio ? (perfil.plan_expires_at ?? null) : null,
     diasRestantes,
     vitalicio,
     totalUsado,

@@ -14,7 +14,7 @@ type User = {
 }
 
 function textoValidade(iso?: string | null) {
-  if (!iso) return "sem data de fim"
+  if (!iso) return "vitalício"
   const d = new Date(iso)
   if (d.getUTCFullYear() >= 2100) return "vitalício"
   const dias = Math.ceil((d.getTime() - Date.now()) / 86_400_000)
