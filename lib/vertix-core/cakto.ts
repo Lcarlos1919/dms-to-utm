@@ -72,12 +72,15 @@ export function escaparLike(valor: string): string {
 
 export type PeriodoPlano = "mensal" | "trimestral" | "semestral" | "anual"
 
-/** Ofertas do Vertix Pro na Cakto: valor (R$), dias de Pro que liberam e oferta padrão. Mensal R$ 69,99; descontos progressivos. */
-export const OFERTAS_PRO: Record<PeriodoPlano, { oferta: string; dias: number; valor: number }> = {
-  mensal: { oferta: "ehy6iz8", dias: 30, valor: 69.99 },
-  trimestral: { oferta: "tn8tnkp", dias: 90, valor: 189.9 },
-  semestral: { oferta: "ftkss9q", dias: 180, valor: 349.9 },
-  anual: { oferta: "327c678", dias: 365, valor: 599.9 },
+/**
+ * Ofertas do Vertix Pro na Cakto. `valor` é o preço mostrado ao cliente e sempre termina em ,99; na Cakto a oferta fica
+ * R$ 0,99 abaixo (`precoCakto`), porque a taxa da plataforma de R$ 0,99 completa o valor mostrado.
+ */
+export const OFERTAS_PRO: Record<PeriodoPlano, { oferta: string; dias: number; valor: number; precoCakto: number }> = {
+  mensal: { oferta: "ehy6iz8", dias: 30, valor: 69.99, precoCakto: 69 },
+  trimestral: { oferta: "tn8tnkp", dias: 90, valor: 189.99, precoCakto: 189 },
+  semestral: { oferta: "ftkss9q", dias: 180, valor: 349.99, precoCakto: 349 },
+  anual: { oferta: "327c678", dias: 365, valor: 599.99, precoCakto: 599 },
 }
 export const OFERTA_SEMESTRAL_PADRAO = OFERTAS_PRO.semestral.oferta
 
