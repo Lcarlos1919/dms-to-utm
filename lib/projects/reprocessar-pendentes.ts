@@ -7,7 +7,7 @@ import { processMemorial } from "@/lib/engine"
  * Data da última melhoria na leitura dos memoriais. Projetos não prontos e não revisados pelo usuário, que não foram
  * tocados depois dela, são relidos sozinhos (cron diário ou botão do admin). Ao melhorar o leitor de novo, atualize esta data.
  */
-export const LEITOR_ATUALIZADO_EM = "2026-12-05T01:30:00.000Z"
+export const LEITOR_ATUALIZADO_EM = "2026-12-05T02:00:00.000Z"
 
 export interface ResultadoLote {
   candidatos: number

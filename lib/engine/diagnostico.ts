@@ -79,3 +79,27 @@ export async function gravarDiagnostico(projectId: string, userId: string, diagn
     console.error("[diagnostico] exceção ao gravar", JSON.stringify({ projectId, erro: String(erro) }))
   }
 }
+
+const MAX_HISTORICO = 300
+
+/**
+ * Acrescenta eventos ao diagnóstico do projeto (histórico das últimas leituras, mais novo no fim).
+ * Nunca derruba o processamento.
+ */
+export async function anexarEventos(projectId: string, userId: string, novos: EventoDiagnostico[]) {
+  try {
+    const db = createAdminClient()
+    const { data } = await db.from("projects").select("diagnostico").eq("id", projectId).eq("user_id", userId).maybeSingle()
+    const atual = (data?.diagnostico ?? null) as Partial<Diagnostico> | null
+    const eventos = [...(Array.isArray(atual?.eventos) ? atual.eventos : []), ...novos].slice(-MAX_HISTORICO)
+    const diagnostico: Diagnostico = { versao: 1, projectId, geradoEm: new Date().toISOString(), eventos }
+    const { error } = await db.from("projects").update({ diagnostico }).eq("id", projectId).eq("user_id", userId)
+    if (error) console.error("[diagnostico] falha ao anexar", JSON.stringify({ projectId, erro: error.message }))
+  } catch (erro) {
+    console.error("[diagnostico] exceção ao anexar", JSON.stringify({ projectId, erro: String(erro) }))
+  }
+}
+
+export function eventoSimples(etapa: string, nivel: NivelEvento, mensagem: string, dados?: Record<string, unknown>): EventoDiagnostico {
+  return { hora: new Date().toISOString(), etapa, nivel, mensagem, ...(dados ? { dados } : {}) }
+}

@@ -79,8 +79,16 @@ export function relatorioPoligonal(segs: Segmento[], memorial: Declarados, plant
       : { id, rotulo, status: pct(calc, ref) <= tolOk ? 'ok' : pct(calc, ref) <= tolAt ? 'atencao' : 'erro', detalhe: `Calculado ${f2(calc)} ${unid}; ${fonte}: ${f2(ref)} ${unid} (diferença ${pct(calc, ref).toFixed(2)}%).` };
   checks.push(comp('area_memorial', 'Área × memorial', pol.areaHa, memorial.areaHa, 'ha', 0.5, 2, 'memorial'));
   checks.push(comp('perimetro_memorial', 'Perímetro × memorial', pol.perimetro, memorial.perimetroM, 'm', 0.05, 0.5, 'memorial'));
-  checks.push(comp('area_planta', 'Área × planta', pol.areaHa, planta.areaHa, 'ha', 0.5, 2, 'planta'));
-  checks.push(comp('perimetro_planta', 'Perímetro × planta', pol.perimetro, planta.perimetroM, 'm', 0.05, 0.5, 'planta'));
+  // O texto da planta é OCR de desenho (escala, legenda...): quando a poligonal bate com o memorial e só a planta destoa,
+  // o erro é quase sempre da leitura da planta. Vira atenção (confira), não erro que trava o projeto.
+  const memorialConfere = (ck: Check) => ck.status === 'ok';
+  const rebaixar = (ck: Check, ref: Check): Check =>
+    ck.status === 'erro' && memorialConfere(ref)
+      ? { ...ck, status: 'atencao', detalhe: `${ck.detalhe} A poligonal confere com o memorial; o valor da planta provavelmente foi lido errado pelo OCR.` }
+      : ck;
+  const cMemArea = checks[checks.length - 2], cMemPer = checks[checks.length - 1];
+  checks.push(rebaixar(comp('area_planta', 'Área × planta', pol.areaHa, planta.areaHa, 'ha', 0.5, 2, 'planta'), cMemArea));
+  checks.push(rebaixar(comp('perimetro_planta', 'Perímetro × planta', pol.perimetro, planta.perimetroM, 'm', 0.05, 0.5, 'planta'), cMemPer));
   const ordem = { erro: 2, atencao: 1, ok: 0, sem_dado: 0 } as const;
   const pior = checks.reduce((m, c) => Math.max(m, ordem[c.status]), 0);
   return { calculavel: true, perimetroM: pol.perimetro, fechamentoM: pol.fechamentoLinear, precisao: prec, areaHa: pol.areaHa, checks, situacao: pior === 2 ? 'erro' : pior === 1 ? 'atencao' : 'ok' };
