@@ -2,6 +2,10 @@
 // Grátis: 3 memoriais no total, de qualquer tipo.
 // Pro: 30 dias a partir da confirmação do pagamento; ilimitado enquanto estiver válido.
 export const DIAS_PRO = 30
+export const DIAS_PRO_SEMESTRAL = 180
+/** Pro vitalício: data de fim tão distante que nunca vence (≥ este ano conta como vitalício). */
+export const ANO_VITALICIO = 2100
+export const FIM_VITALICIO = "2999-12-31T23:59:59.000Z"
 export const TOTAL_GRATIS = 3
 export const LIMITE_GRATIS_POR_CATEGORIA = { azimute: 3, ocr: 3, comum: 3 } as const
 
@@ -23,6 +27,8 @@ export interface SituacaoPlano {
   plano: "pro" | "gratis"
   proAte: string | null
   diasRestantes: number | null
+  /** Pro sem data de fim (concedido pelo admin). */
+  vitalicio: boolean
   totalUsado: number
   /** Grátis: total de memoriais (3 + bônus). Pro: null (ilimitado). */
   totalLimite: number | null
@@ -50,11 +56,13 @@ export function calcularSituacao(perfil: PerfilPlano, usos: CategoriaMemorial[],
   }
   const totalUsado = usos.length
   const totalLimite = pro ? null : TOTAL_GRATIS + Math.max(0, Math.floor(Number(perfil.bonus_credits ?? 0)))
-  const diasRestantes = pro ? Math.max(0, Math.ceil((Date.parse(perfil.plan_expires_at as string) - agora.getTime()) / MS_DIA)) : null
+  const vitalicio = pro && new Date(perfil.plan_expires_at as string).getUTCFullYear() >= ANO_VITALICIO
+  const diasRestantes = pro && !vitalicio ? Math.max(0, Math.ceil((Date.parse(perfil.plan_expires_at as string) - agora.getTime()) / MS_DIA)) : null
   return {
     plano: pro ? "pro" : "gratis",
     proAte: pro ? (perfil.plan_expires_at ?? null) : null,
     diasRestantes,
+    vitalicio,
     totalUsado,
     totalLimite,
     porCategoria,
@@ -75,8 +83,10 @@ export function motivoBloqueio(situacao: SituacaoPlano, categoria: CategoriaMemo
 }
 
 /** Nova data de fim do Pro: 30 dias a partir de agora, ou a partir do fim atual se ainda estiver válido (renovação soma). */
-export function fimDoProApos(expiraAtual: string | null | undefined, agora: Date): Date {
+export function fimDoProApos(expiraAtual: string | null | undefined, agora: Date, dias: number = DIAS_PRO): Date {
   const atual = expiraAtual ? Date.parse(expiraAtual) : NaN
   const base = Number.isFinite(atual) && atual > agora.getTime() ? atual : agora.getTime()
-  return new Date(base + DIAS_PRO * MS_DIA)
+  // Já vitalício: uma renovação não encurta nem estende.
+  if (new Date(base).getUTCFullYear() >= ANO_VITALICIO) return new Date(base)
+  return new Date(base + dias * MS_DIA)
 }

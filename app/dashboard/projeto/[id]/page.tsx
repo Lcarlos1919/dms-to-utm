@@ -11,6 +11,8 @@ import { ProcessingRefresh } from "@/components/dashboard/processing-refresh"
 import { RetryProjectButton } from "@/components/dashboard/retry-project-button"
 import { SetupNotice } from "@/components/setup-notice"
 import { requireUser } from "@/lib/auth"
+import { getMemorialPermissions } from "@/lib/profiles"
+import { ProjectDeleteButton } from "@/components/dashboard/project-delete-button"
 import { formatDate, statusLabels, type ProjectStatus } from "@/lib/format"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/server"
@@ -44,6 +46,9 @@ export default async function ProjetoPage({
   if (!isSupabaseAdminConfigured()) {
     return <SetupNotice variables={["SUPABASE_SECRET_KEY"]} />
   }
+
+  const podeExcluir = (await getMemorialPermissions(userId).catch(() => ({ canDeleteMemorials: false }))).canDeleteMemorials
+  const botaoExcluir = (nome: string) => (podeExcluir ? <ProjectDeleteButton projectId={id} projectName={nome} redirectTo="/dashboard" /> : undefined)
 
   // RLS blocks direct reads of project_vertices; ownership is enforced by the user_id filter below.
   const supabase = createAdminClient()
@@ -159,6 +164,7 @@ export default async function ProjetoPage({
               <span>Memorial por azimute · criado em {formatDate(project.created_at)}</span>
             </span>
           }
+          actions={botaoExcluir(project.name)}
         />
         {project.error_message && (
           <p role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">{project.error_message}</p>
@@ -190,6 +196,7 @@ export default async function ProjetoPage({
               <span>criado em {formatDate(project.created_at)}</span>
             </span>
           }
+          actions={botaoExcluir(project.name)}
         />
       {project.status === "processing" && <ProcessingRefresh />}
       {(project.error_message || verticesError) && (

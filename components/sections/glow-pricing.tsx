@@ -27,6 +27,8 @@ export type GlowPlan = {
   href?: string | null;
   /** Abre o checkout da Cakto pelo app (POST /api/assinatura/checkout) em vez de um link. */
   checkout?: boolean;
+  /** Período cobrado no checkout (padrão: mensal). */
+  periodo?: "mensal" | "semestral";
   featured?: boolean;
   badge?: string;
   finePrint?: string;
@@ -69,7 +71,9 @@ function CheckoutButton({
   label,
   className,
   featured,
+  periodo = "mensal",
 }: {
+  periodo?: "mensal" | "semestral";
   label: string;
   className: string;
   featured?: boolean;
@@ -83,6 +87,8 @@ function CheckoutButton({
     try {
       const resposta = await fetch("/api/assinatura/checkout", {
         method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ periodo }),
       });
       const corpo = (await resposta.json().catch(() => ({}))) as {
         url?: string;
@@ -266,6 +272,7 @@ function PlanCard({ plan, index }: { plan: GlowPlan; index: number }) {
                 label={plan.cta}
                 className={ctaClass}
                 featured={featured}
+                periodo={plan.periodo}
               />
             ) : plan.href ? (
               <motion.div
@@ -358,7 +365,7 @@ export function GlowPricing({
   return (
     <ul
       className={cn(
-        "mx-auto grid w-full max-w-4xl gap-5 md:grid-cols-2",
+        "mx-auto grid w-full max-w-4xl gap-5 md:grid-cols-2 lg:max-w-6xl lg:grid-cols-3",
         className,
       )}
     >

@@ -104,7 +104,8 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
   }, [pol, proposta])
 
   function aoClicar(lat: number, lon: number) {
-    if (modo !== "mapa") setModo("mapa")
+    // O modo só muda pelas abas: clicar no mapa fora do modo "Mapa" não faz nada.
+    if (modo !== "mapa") return
     const f = Math.floor((lon + 180) / 6) + 1
     const fusoUsado = f >= 18 && f <= 25 ? f : fuso
     if (fusoUsado !== fuso) setFuso(fusoUsado)
@@ -331,11 +332,11 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
             lote={dados.base ? { anel: dados.base.anel, fuso: dados.base.fuso, hemisferio: dados.base.hemisferio } : null}
             poligonal={preview}
             verticeAncora={proposta?.vertice ?? null}
-            onClique={aoClicar}
+            onClique={modo === "mapa" ? aoClicar : undefined}
           />
           <p className="text-xs text-muted-foreground">
             Verde: poligonal do memorial na posição proposta (vértice de partida em vermelho). Laranja tracejado: lote da base fundiária.
-            Clicar no mapa usa o modo “Mapa”.
+            Para escolher o ponto clicando no mapa, selecione a aba “Mapa”.
           </p>
         </div>
       </DashboardCard>

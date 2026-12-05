@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useMemo } from "react"
-import { CircleMarker, MapContainer, Polygon, Popup, TileLayer, Tooltip, ZoomControl, useMap } from "react-leaflet"
+import { CamadasBase } from "@/components/dashboard/camadas-base"
+import { CircleMarker, MapContainer, Polygon, Popup, Tooltip, ZoomControl, useMap } from "react-leaflet"
 import { latLngBounds, type LatLngTuple } from "leaflet"
 import { utmParaGeograficas, type Vertice } from "@/lib/topocad"
 
@@ -17,8 +18,6 @@ type MapPoint = {
   position: LatLngTuple
 }
 
-const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-const TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
 
 function MapBounds({ positions }: { positions: LatLngTuple[] }) {
   const map = useMap()
@@ -93,7 +92,7 @@ export function ProjectMap({ vertices, utmZone, hemisphere, datum }: ProjectMapP
         scrollWheelZoom
         className="h-[420px] w-full bg-card"
       >
-        <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
+        <CamadasBase />
         <ZoomControl position="topright" />
         <MapBounds positions={positions} />
         {points.length >= 3 && (

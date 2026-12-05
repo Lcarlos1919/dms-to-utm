@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { ProjectDeleteButton } from "@/components/dashboard/project-delete-button"
 import { StatusBadge } from "@/components/dashboard/status-badge"
 import { formatArea, formatDate, statusLabels, type ProjectStatus } from "@/lib/format"
 
@@ -34,7 +35,7 @@ function rotuloStatus(project: ProjectRow): string {
 /** Busca sem acento e sem diferença de maiúsculas, pelo nome e pelo status. */
 const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim()
 
-export function ProjectsTable({ projects }: { projects: ProjectRow[] }) {
+export function ProjectsTable({ projects, canDelete = false }: { projects: ProjectRow[]; canDelete?: boolean }) {
   const [busca, setBusca] = useState("")
   const filtrados = useMemo(() => {
     const termo = normalizar(busca)
@@ -80,10 +81,10 @@ export function ProjectsTable({ projects }: { projects: ProjectRow[] }) {
           {filtrados.map((project) => {
             const rotulo = rotuloStatus(project)
             return (
-              <li key={project.id}>
+              <li key={project.id} className="flex items-center gap-2">
                 <Link
                   href={`/dashboard/projeto/${project.id}`}
-                  className="group flex items-center gap-4 rounded-xl border border-border bg-card px-4 py-3.5 outline-none transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-px hover:border-primary/40 hover:bg-accent/40 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.995] motion-reduce:transition-colors motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+                  className="group flex min-w-0 flex-1 items-center gap-4 rounded-xl border border-border bg-card px-4 py-3.5 outline-none transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-px hover:border-primary/40 hover:bg-accent/40 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.995] motion-reduce:transition-colors motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2">
                     <span className="truncate font-medium">{project.name}</span>
@@ -94,6 +95,7 @@ export function ProjectsTable({ projects }: { projects: ProjectRow[] }) {
                   <span className="hidden w-24 text-right text-sm text-muted-foreground md:block">{formatDate(project.created_at)}</span>
                   <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" aria-hidden="true" />
                 </Link>
+                {canDelete && <ProjectDeleteButton projectId={project.id} projectName={project.name} compacto />}
               </li>
             )
           })}

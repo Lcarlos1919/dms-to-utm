@@ -2,6 +2,7 @@ import "server-only"
 
 import { createAdminClient } from "@/lib/supabase/server"
 import {
+  DIAS_PRO,
   calcularSituacao,
   fimDoProApos,
   motivoBloqueio,
@@ -73,10 +74,10 @@ export async function registrarUso(projectId: string, userId: string, categoria:
 }
 
 /** Confirmado o pagamento: Pro por 30 dias a partir de agora (ou soma ao período que ainda falta). */
-export async function ativarPro(userId: string, agora = new Date()): Promise<string> {
+export async function ativarPro(userId: string, agora = new Date(), dias: number = DIAS_PRO): Promise<string> {
   const db = createAdminClient()
   const perfil = await lerPerfil(userId)
-  const fim = fimDoProApos(perfil.plan_expires_at, agora).toISOString()
+  const fim = fimDoProApos(perfil.plan_expires_at, agora, dias).toISOString()
   const { error } = await db
     .from("profiles")
     .update({ plan: "pro", plan_expires_at: fim, plan_started_at: perfil.plan === "pro" ? undefined : agora.toISOString(), updated_at: agora.toISOString() })

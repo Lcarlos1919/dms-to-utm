@@ -69,3 +69,15 @@ export function decidirAcao(args: {
 export function escaparLike(valor: string): string {
   return valor.replace(/[\\%_]/g, (c) => `\\${c}`)
 }
+
+/** Oferta semestral do Vertix Pro na Cakto (R$ 349,90 por 6 meses). */
+export const OFERTA_SEMESTRAL_PADRAO = "ftkss9q"
+/** Valor mínimo (R$) que só a oferta semestral alcança; usado quando a Cakto não manda o id da oferta. */
+const VALOR_MINIMO_SEMESTRAL = 200
+
+/** Dias de Pro que o pedido libera: 180 na oferta semestral, 30 nas demais. */
+export function diasDoPedido(args: { ofertaId?: string | null; valor?: number; ofertaSemestral?: string }): number {
+  const semestral = args.ofertaSemestral || OFERTA_SEMESTRAL_PADRAO
+  if (args.ofertaId) return args.ofertaId === semestral ? 180 : 30
+  return (args.valor ?? 0) >= VALOR_MINIMO_SEMESTRAL ? 180 : 30
+}
