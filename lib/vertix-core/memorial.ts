@@ -1,5 +1,5 @@
 import { DMS_SRC, dmsToDeg, norm360, num, rumoToAzimute } from './angulos';
-import { conferirPoligonal, lerTabelaPerimetro, sugerirCorrecaoDigito, type Conferencia } from './tabela';
+import { conferirPoligonal, lerTabelaPerimetro, lerTabelaTolerante, sugerirCorrecaoDigito, type Conferencia } from './tabela';
 import { normalizarOcr } from './ocr-normalizar';
 
 export interface Segmento {
@@ -165,6 +165,11 @@ export function lerMemorial(textoBruto: string): MemorialLido {
       const alt = lerTabelaPerimetro(t, { glifoComoDigito: true });
       if (fecha(alt)) {
         tab = { ...alt, avisos: [...(alt.avisos ?? []), 'O símbolo de grau (º) foi lido como dígito pelo OCR em alguns azimutes; a leitura corrigida fecha a poligonal. Confira os azimutes.'] };
+      }
+      if (!fecha(tab) && !fecha(alt)) {
+        // OCR que perdeu símbolos e hifens: leitura linha a linha; só substitui se fechar (ou se a estrita não leu nada).
+        const tol = lerTabelaTolerante(t, cabConf);
+        if (tol.ok && (fecha(tol) || !tab.ok)) tab = tol;
       }
     }
   }

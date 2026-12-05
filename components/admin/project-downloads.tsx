@@ -75,7 +75,7 @@ export function AdminProjectDownloads({
           )
         })}
       </div>
-      <p className="min-h-5 text-sm text-red-400" role="status" aria-live="polite">{message}</p>
+      <p className="min-h-5 text-sm text-destructive" role="status" aria-live="polite">{message}</p>
     </section>
   )
 }

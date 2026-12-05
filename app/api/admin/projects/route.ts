@@ -6,11 +6,13 @@ import { writeAdminAuditLog } from "@/lib/audit"
 import { processMemorial } from "@/lib/engine"
 import { excluirProjetoCompletoComoAdmin } from "@/lib/projects/delete-project"
 import { createAdminClient } from "@/lib/supabase/server"
+import { reprocessarPendentes } from "@/lib/projects/reprocessar-pendentes"
 
 export const runtime = "nodejs"
 export const maxDuration = 60
 
 const projectIdSchema = z.object({ id: z.string().uuid() })
+const loteSchema = z.object({ acao: z.literal("reprocessar_pendentes") })
 
 export async function GET() {
   const authorization = await requireStaffApiPermission(ADMIN_PERMISSIONS.projectsRead)
@@ -30,7 +32,21 @@ export async function POST(request: Request) {
   if (!authorization.ok) return authorization.response
   const access = authorization.context
 
-  const parsed = projectIdSchema.safeParse(await request.json().catch(() => null))
+  const corpo = await request.json().catch(() => null)
+  if (loteSchema.safeParse(corpo).success) {
+    // Reprocessa em lote os memoriais que ficaram sem processar ou incompletos (sem novo upload). Cada clique faz um lote.
+    try {
+      const resultado = await reprocessarPendentes({ limite: 6, tempoMs: 45_000, forcar: true })
+      await writeAdminAuditLog({ actorId: access.userId, targetUserId: access.userId, action: "project.reprocess_batch", metadata: { ...resultado } })
+      revalidatePath("/admin/projetos")
+      revalidatePath("/dashboard")
+      return Response.json({ ok: true, ...resultado })
+    } catch {
+      return jsonError("Não foi possível reprocessar os projetos pendentes", 500)
+    }
+  }
+
+  const parsed = projectIdSchema.safeParse(corpo)
   if (!parsed.success) return jsonError("ID de projeto inválido")
 
   const supabase = createAdminClient()
@@ -42,7 +58,7 @@ export async function POST(request: Request) {
 
   if (projectError) return jsonError("Não foi possível carregar projeto", 500)
   if (!project) return jsonError("Projeto não encontrado", 404)
-  if (project.status !== "error") return jsonError("Somente projetos com erro podem ser reprocessados", 409)
+  if (!["error", "draft"].includes(project.status)) return jsonError("Somente projetos com erro ou ainda não processados podem ser reprocessados", 409)
 
   await writeAdminAuditLog({
     actorId: access.userId,

@@ -4,6 +4,8 @@ import { AdminPage } from "@/components/admin/admin-page"
 import { AdminProjectDeleteButton } from "@/components/admin/project-delete-button"
 import { AdminProjectReprocessButton } from "@/components/admin/project-reprocess-button"
 import { Badge } from "@/components/ui/badge"
+import { AdminCell, AdminDataTable, AdminFilters, AdminRow, AdminSection, FilterField, FilterSelect, FilterSubmit, StatusPill } from "@/components/admin/admin-ui"
+import { ReprocessPendingButton } from "@/components/admin/reprocess-pending-button"
 import { Forbidden } from "@/components/admin/forbidden"
 import { ADMIN_PERMISSIONS, ForbiddenError, requirePermission } from "@/lib/admin-auth"
 import { resolveAdminUserDirectory } from "@/lib/admin-user-directory"
@@ -104,82 +106,72 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
   const canManage = access.permissions.includes(ADMIN_PERMISSIONS.projectsManage)
   const canDelete = access.permissions.includes(ADMIN_PERMISSIONS.projectsDelete)
   const showActions = canManage || canDelete
+  const { count: pendentes } = canManage
+    ? await supabase.from("projects").select("id", { count: "exact", head: true }).in("status", ["draft", "error"]).not("source_pdf_path", "is", null)
+    : { count: 0 }
+
+  const tomDe = (s: string) => (s === "error" ? "erro" : s === "ready" ? "ok" : s === "processing" ? "info" : "neutro") as "erro" | "ok" | "info" | "neutro"
+  const headers = ["Projeto", "Tipo", "Usuário", "Status", "Área", "Erro", "Criado em", ...(showActions ? ["Ações"] : [])]
 
   return (
     <AdminPage title="Projetos" description="Memoriais enviados à plataforma, erros e ações de suporte.">
-      <form action="/admin/projetos" method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card/60 p-4">
-        <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-          Status
-          <select name="status" defaultValue={status} className="min-w-48 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
-            <option value="all">Todos os status</option>
-            {projectStatuses.map((projectStatus) => <option key={projectStatus} value={projectStatus}>{statusLabels[projectStatus]}</option>)}
-          </select>
-        </label>
-        <label className="flex min-w-56 flex-col gap-2 text-sm text-muted-foreground">
-          Usuário (e-mail ou ID)
-          <input
-            type="search"
-            name="user"
-            defaultValue={userSearch}
-            maxLength={120}
-            placeholder="nome@dominio.com"
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
-          />
-        </label>
-        <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Filtrar</button>
-      </form>
+      {canManage && (
+        <AdminSection
+          title="Memoriais sem processar"
+          description={`${pendentes ?? 0} projeto(s) em rascunho ou com erro. A leitura foi melhorada: reprocesse sem pedir novo upload. O sistema também faz isso sozinho toda manhã; projetos já revisados pelo usuário são preservados.`}
+        >
+          <ReprocessPendingButton pendentes={pendentes ?? 0} />
+        </AdminSection>
+      )}
 
-      <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[1280px] text-left text-sm">
-          <caption className="sr-only">Projetos enviados à plataforma</caption>
-          <thead className="border-b border-border text-muted-foreground">
-            <tr>{["Projeto", "Tipo", "Usuário", "Status", "Área", "Erro", "Criado em", ...(showActions ? ["Ações"] : [])].map((header) => <th key={header} className="px-4 py-3 font-medium">{header}</th>)}</tr>
-          </thead>
-          <tbody>
-            {rows.map((project) => {
-              const identity = users.get(project.user_id)
-              const projectStatus = project.status as ProjectStatus
-              const badgeVariant = projectStatus === "error" ? "destructive" : projectStatus === "ready" ? "secondary" : "outline"
+      <AdminFilters action="/admin/projetos">
+        <FilterSelect label="Status" name="status" defaultValue={status}>
+          <option value="all">Todos os status</option>
+          {projectStatuses.map((projectStatus) => <option key={projectStatus} value={projectStatus}>{statusLabels[projectStatus]}</option>)}
+        </FilterSelect>
+        <FilterField label="Usuário (e-mail ou ID)" type="search" name="user" defaultValue={userSearch} maxLength={120} placeholder="nome@dominio.com" className="min-w-64" />
+        <FilterSubmit />
+      </AdminFilters>
 
-              return (
-                <tr key={project.id} className="border-b border-border last:border-0">
-                  <td className="px-4 py-4 text-foreground">
-                    <div className="flex items-center gap-2">
-                      <Link href={`/admin/projetos/${project.id}`} className="font-medium hover:text-foreground hover:underline">{project.name}</Link>
-                      {project.memorial_type === "azimute" && <Badge variant="outline" className="shrink-0">Azimute</Badge>}
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 text-muted-foreground">{project.memorial_type === "azimute" ? "Azimute" : "Coordenadas"}</td>
-                  <td className="px-4 py-4">
-                    <p className="text-foreground">{identity?.fullName ?? "Sem nome"}</p>
-                    <p className="text-xs text-muted-foreground">{identity?.email ?? "E-mail indisponível"}</p>
-                  </td>
-                  <td className="px-4 py-4"><Badge variant={badgeVariant}>{statusLabels[projectStatus] ?? "Desconhecido"}</Badge></td>
-                  <td className="px-4 py-4 text-muted-foreground">{formatArea(project.area_m2)}</td>
-                  <td className="max-w-72 px-4 py-4">
-                    {project.error_code || project.error_message ? (
-                      <div title={project.error_message ?? undefined}>
-                        <p className="font-mono text-xs text-red-300">{project.error_code ?? "ERRO"}</p>
-                        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{project.error_message ?? "Mensagem indisponível."}</p>
-                      </div>
-                    ) : <span className="text-muted-foreground">—</span>}
-                  </td>
-                  <td className="px-4 py-4 text-muted-foreground">{formatDate(project.created_at)}</td>
-                  {showActions && (
-                    <td className="px-4 py-4">
-                      <div className="flex flex-col items-start gap-2">
-                        {canManage && projectStatus === "error" && <AdminProjectReprocessButton projectId={project.id} projectName={project.name} />}
-                        {canDelete && <AdminProjectDeleteButton projectId={project.id} projectName={project.name} />}
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              )
-            })}
-            {rows.length === 0 && <tr><td colSpan={showActions ? 8 : 7} className="px-4 py-10 text-center text-muted-foreground">Nenhum projeto encontrado.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <AdminDataTable caption="Projetos enviados à plataforma" headers={headers} empty={rows.length === 0}>
+        {rows.map((project) => {
+          const identity = users.get(project.user_id)
+          const projectStatus = project.status as ProjectStatus
+          return (
+            <AdminRow key={project.id}>
+              <AdminCell className="pl-4">
+                <div className="flex items-center gap-2">
+                  <Link href={`/admin/projetos/${project.id}`} className="font-medium text-foreground hover:underline">{project.name}</Link>
+                </div>
+              </AdminCell>
+              <AdminCell><Badge variant="outline">{project.memorial_type === "azimute" ? "Azimute" : "Coordenadas"}</Badge></AdminCell>
+              <AdminCell>
+                <p className="text-foreground">{identity?.fullName ?? "Sem nome"}</p>
+                <p className="text-xs text-muted-foreground">{identity?.email ?? "E-mail indisponível"}</p>
+              </AdminCell>
+              <AdminCell><StatusPill tom={tomDe(projectStatus)}>{statusLabels[projectStatus] ?? "Desconhecido"}</StatusPill></AdminCell>
+              <AdminCell className="text-muted-foreground">{formatArea(project.area_m2)}</AdminCell>
+              <AdminCell className="max-w-64 whitespace-normal">
+                {project.error_code || project.error_message ? (
+                  <div title={project.error_message ?? undefined}>
+                    <p className="font-mono text-xs text-destructive">{project.error_code ?? "ERRO"}</p>
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{project.error_message ?? "Mensagem indisponível."}</p>
+                  </div>
+                ) : <span className="text-muted-foreground">—</span>}
+              </AdminCell>
+              <AdminCell className="text-muted-foreground">{formatDate(project.created_at)}</AdminCell>
+              {showActions && (
+                <AdminCell>
+                  <div className="flex flex-col items-start gap-2">
+                    {canManage && (projectStatus === "error" || projectStatus === "draft") && <AdminProjectReprocessButton projectId={project.id} projectName={project.name} />}
+                    {canDelete && <AdminProjectDeleteButton projectId={project.id} projectName={project.name} />}
+                  </div>
+                </AdminCell>
+              )}
+            </AdminRow>
+          )
+        })}
+      </AdminDataTable>
     </AdminPage>
   )
 }

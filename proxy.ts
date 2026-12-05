@@ -6,6 +6,7 @@ const isPublicRoute = createRouteMatcher([
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api/webhooks(.*)",
+  "/api/cron(.*)",
 ])
 const isDashboardRoute = createRouteMatcher(["/dashboard(.*)"])
 const isAdminRoute = createRouteMatcher(["/admin(.*)"])

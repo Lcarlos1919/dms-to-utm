@@ -28,7 +28,7 @@ export type GlowPlan = {
   /** Abre o checkout da Cakto pelo app (POST /api/assinatura/checkout) em vez de um link. */
   checkout?: boolean;
   /** Período cobrado no checkout (padrão: mensal). */
-  periodo?: "mensal" | "semestral";
+  periodo?: "mensal" | "trimestral" | "semestral" | "anual";
   featured?: boolean;
   badge?: string;
   finePrint?: string;
@@ -73,7 +73,7 @@ function CheckoutButton({
   featured,
   periodo = "mensal",
 }: {
-  periodo?: "mensal" | "semestral";
+  periodo?: "mensal" | "trimestral" | "semestral" | "anual";
   label: string;
   className: string;
   featured?: boolean;
@@ -365,12 +365,12 @@ export function GlowPricing({
   return (
     <ul
       className={cn(
-        "mx-auto grid w-full max-w-4xl gap-5 md:grid-cols-2 lg:max-w-6xl lg:grid-cols-3",
+        "mx-auto flex w-full max-w-4xl flex-wrap justify-center gap-5 lg:max-w-6xl",
         className,
       )}
     >
       {plans.map((plan, i) => (
-        <li key={plan.id} className="flex">
+        <li key={plan.id} className="flex w-full md:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.85rem)]">
           <div className="flex w-full">
             <PlanCard plan={plan} index={i} />
           </div>

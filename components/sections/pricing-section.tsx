@@ -10,7 +10,9 @@ type Plan = {
   cta: string
   href: string | null
   highlighted: boolean
-  semestral?: boolean
+  periodo?: "mensal" | "trimestral" | "semestral" | "anual"
+  badge?: string
+  audience?: string
 }
 
 const plans: Plan[] = [
@@ -35,6 +37,18 @@ const plans: Plan[] = [
     highlighted: true,
   },
   {
+    name: "Pro Trimestral",
+    description: "3 meses de Pro, para testar com calma",
+    price: "R$ 189,90",
+    period: "/3 meses",
+    features: ["Tudo do Pro mensal", "Equivale a R$ 63,30 por mês", "Economia de R$ 20,07 no trimestre"],
+    cta: "Assinar o trimestral",
+    href: "/dashboard/planos",
+    highlighted: false,
+    periodo: "trimestral",
+    badge: "Economize 9%",
+  },
+  {
     name: "Pro Semestral",
     description: "6 meses de Pro com desconto, para uso contínuo",
     price: "R$ 349,90",
@@ -43,7 +57,21 @@ const plans: Plan[] = [
     cta: "Assinar o semestral",
     href: "/dashboard/planos",
     highlighted: false,
-    semestral: true,
+    periodo: "semestral",
+    badge: "Economize 17%",
+  },
+  {
+    name: "Pro Anual",
+    description: "12 meses de Pro pelo menor preço por mês",
+    price: "R$ 599,90",
+    period: "/12 meses",
+    features: ["Tudo do Pro mensal", "Equivale a R$ 50,00 por mês", "Economia de R$ 239,98 no ano"],
+    cta: "Assinar o anual",
+    href: "/dashboard/planos",
+    highlighted: false,
+    periodo: "anual",
+    badge: "Economize 29%",
+    audience: "Melhor custo-benefício",
   },
 ]
 
@@ -60,24 +88,24 @@ export function PricingSection({
   const Heading = headingLevel
 
   const glowPlans: GlowPlan[] = plans.map((plan) => {
-    const tipo = plan.semestral ? "pro" : plan.highlighted ? "pro" : "free"
+    const tipo = plan.periodo || plan.highlighted ? "pro" : "free"
     const isCurrentPlan = currentPlan === tipo
     const showCurrent = compact && isCurrentPlan
     const ehPro = tipo === "pro"
     return {
-      id: plan.semestral ? "pro-semestral" : tipo,
+      id: plan.periodo ? `pro-${plan.periodo}` : tipo,
       name: plan.name,
-      audience: plan.semestral ? "Melhor custo-benefício" : isCurrentPlan && ehPro ? "Plano atual" : plan.highlighted ? "Para uso diário" : "Para começar",
+      audience: plan.audience ? plan.audience : plan.periodo ? "Plano prolongado" : isCurrentPlan && ehPro ? "Plano atual" : plan.highlighted ? "Para uso diário" : "Para começar",
       description: plan.description,
       price: plan.highlighted && isCurrentPlan ? "Ativo" : plan.price,
       period: plan.period,
       features: plan.features,
       checkout: ehPro,
-      periodo: plan.semestral ? "semestral" : "mensal",
-      cta: ehPro ? (isCurrentPlan ? "Renovar" + (plan.semestral ? " (semestral)" : " o Pro") : plan.cta) : showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
+      periodo: plan.periodo ?? "mensal",
+      cta: ehPro ? (isCurrentPlan ? "Renovar" + (plan.periodo ? ` (${plan.periodo})` : " o Pro") : plan.cta) : showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
       href: !ehPro && plan.href && !showCurrent ? (compact ? "/dashboard" : plan.href) : null,
       featured: plan.highlighted,
-      badge: plan.semestral ? "Economize 17%" : plan.highlighted && !isCurrentPlan ? "Recomendado" : undefined,
+      badge: plan.badge ?? (plan.highlighted && !isCurrentPlan ? "Recomendado" : undefined),
     }
   })
 

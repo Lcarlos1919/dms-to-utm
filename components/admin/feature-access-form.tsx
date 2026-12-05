@@ -47,7 +47,7 @@ export function FeatureAccessForm({ initialValue }: { initialValue: FeatureAcces
                     name={`${key}.${plan}`}
                     defaultChecked={initialValue[key][plan]}
                     disabled={pending}
-                    className="size-4 accent-emerald-500"
+                    className="size-4 accent-primary"
                   />
                   {plan === "free" ? "Grátis" : "Pro"}
                 </label>

@@ -45,7 +45,7 @@ export function AdminProjectDeleteButton({ projectId, projectName }: { projectId
         <Trash2 data-icon="inline-start" aria-hidden="true" />
         {pending ? "Excluindo…" : "Excluir"}
       </Button>
-      <span className="text-xs text-red-400" role="status" aria-live="polite">{message}</span>
+      <span className="text-xs text-destructive" role="status" aria-live="polite">{message}</span>
       {dialog}
     </div>
   )

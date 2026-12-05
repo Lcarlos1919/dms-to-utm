@@ -100,6 +100,8 @@ export async function POST(request: Request) {
       ofertaId: dados.offer?.id ? String(dados.offer.id) : null,
       valor: valorCakto(dados.amount),
       ofertaSemestral: process.env.CAKTO_OFFER_ID_SEMESTRAL?.trim(),
+      ofertaTrimestral: process.env.CAKTO_OFFER_ID_TRIMESTRAL?.trim(),
+      ofertaAnual: process.env.CAKTO_OFFER_ID_ANUAL?.trim(),
     })
 
     // Só o necessário fica guardado (sem dados pessoais do comprador).
