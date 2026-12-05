@@ -46,38 +46,38 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
       <Link href="/admin/projetos" className="w-fit text-sm text-muted-foreground hover:text-foreground">Voltar aos projetos</Link>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo do projeto">
-        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
           Status<strong className="mt-2 block"><Badge variant={status === "error" ? "destructive" : status === "ready" ? "secondary" : "outline"}>{statusLabels[status] ?? "Desconhecido"}</Badge></strong>
         </div>
-        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
           Usuário<strong className="mt-1 block text-foreground">{user?.fullName ?? "Sem nome"}</strong>
           <span className="mt-1 block text-xs text-muted-foreground">{user?.email ?? project.user_id}</span>
         </div>
-        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
           Área<strong className="mt-1 block text-foreground">{formatArea(project.area_m2)}</strong>
         </div>
-        <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
           Criado em<strong className="mt-1 block text-foreground">{formatDate(project.created_at)}</strong>
           <span className="mt-1 block text-xs text-muted-foreground">Atualizado em {formatDate(project.updated_at)}</span>
         </div>
       </section>
 
       {project.error_code || project.error_message ? (
-        <section className="rounded-xl border border-red-900/60 bg-red-950/20 p-4" aria-label="Erro de processamento">
-          <h2 className="font-medium text-red-200">Erro de processamento</h2>
-          {project.error_code && <p className="mt-2 font-mono text-xs text-red-300">{project.error_code}</p>}
-          {project.error_message && <p className="mt-1 text-sm text-red-200/80">{project.error_message}</p>}
+        <section className="rounded-xl border border-destructive/40 bg-destructive/10 p-4" aria-label="Erro de processamento">
+          <h2 className="font-medium text-destructive">Erro de processamento</h2>
+          {project.error_code && <p className="mt-2 font-mono text-xs text-destructive">{project.error_code}</p>}
+          {project.error_message && <p className="mt-1 text-sm text-foreground/80">{project.error_message}</p>}
         </section>
       ) : null}
 
       {project.diagnostico || project.error_code ? (
-        <section className="rounded-xl border border-border bg-card/60 p-4" aria-label="Diagnóstico técnico">
+        <section className="rounded-xl border border-border bg-card p-4" aria-label="Diagnóstico técnico">
           <h2 className="font-medium text-foreground">Diagnóstico técnico</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             Eventos do processamento, na ordem em que aconteceram. Copie o JSON para investigar a falha.
           </p>
           {project.diagnostico ? null : (
-            <p className="mt-2 text-sm text-amber-300">
+            <p className="mt-2 text-sm text-muted-foreground">
               Este projeto foi processado antes do diagnóstico existir (ou a migração 009 ainda não foi rodada).
             </p>
           )}
@@ -100,7 +100,7 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
         </section>
       ) : null}
 
-      <dl className="grid gap-4 rounded-xl border border-border bg-card/60 p-4 sm:grid-cols-2">
+      <dl className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
         <div>
           <dt className="text-xs text-muted-foreground">Arquivo PDF original</dt>
           <dd className="mt-1 break-all text-sm text-foreground">{project.original_filename ?? "Não informado"}</dd>

@@ -1,5 +1,7 @@
 import Link from "next/link"
 import { AdminPage, AdminTable } from "@/components/admin/admin-page"
+import { AdminFilters, FilterField, FilterSubmit } from "@/components/admin/admin-ui"
+import { Button } from "@/components/ui/button"
 import { Forbidden } from "@/components/admin/forbidden"
 import { ADMIN_PERMISSIONS, ForbiddenError, requirePermission } from "@/lib/admin-auth"
 import { createAdminClient } from "@/lib/supabase/server"
@@ -39,20 +41,14 @@ export default async function AdminLogsPage({ searchParams }: { searchParams: Se
 
   return (
     <AdminPage title="Logs de auditoria" description="Ações administrativas, com filtros e exportação CSV.">
-      <form action="/admin/logs" method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card/60 p-4">
-        <label className="flex min-w-48 flex-col gap-2 text-sm text-muted-foreground">
-          Ator (ID)
-          <input name="actor" defaultValue={actor} maxLength={120} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
-        </label>
-        <label className="flex min-w-48 flex-col gap-2 text-sm text-muted-foreground">
-          Ação
-          <input name="action" defaultValue={action} maxLength={120} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
-        </label>
-        <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Filtrar</button>
-        <Link href={`/api/admin/logs${exportQuery ? `?${exportQuery}` : ""}`} className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-accent">
-          Exportar CSV
-        </Link>
-      </form>
+      <AdminFilters action="/admin/logs">
+        <FilterField label="Ator (ID)" name="actor" defaultValue={actor} maxLength={120} />
+        <FilterField label="Ação" name="action" defaultValue={action} maxLength={120} />
+        <FilterSubmit />
+        <Button asChild variant="outline">
+          <Link href={`/api/admin/logs${exportQuery ? `?${exportQuery}` : ""}`}>Exportar CSV</Link>
+        </Button>
+      </AdminFilters>
 
       <AdminTable
         headers={["Ator", "Alvo", "Ação", "Data"]}

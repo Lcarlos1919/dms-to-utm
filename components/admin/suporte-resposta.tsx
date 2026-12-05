@@ -43,7 +43,7 @@ export function SuporteResposta({ userId }: { userId: string }) {
       <button type="submit" disabled={pending || !texto.trim()} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50">
         {pending ? "Enviando…" : "Responder"}
       </button>
-      {erro && <p role="alert" className="text-xs text-red-400">{erro}</p>}
+      {erro && <p role="alert" className="text-xs text-destructive">{erro}</p>}
     </form>
   )
 }

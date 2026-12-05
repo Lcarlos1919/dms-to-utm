@@ -4,6 +4,7 @@ import { AdminPage } from "@/components/admin/admin-page"
 import { ClerkSyncButton } from "@/components/admin/clerk-sync-button"
 import { UserPermissionControls } from "@/components/admin/user-permission-controls"
 import { Badge } from "@/components/ui/badge"
+import { AdminCell, AdminDataTable, AdminFilters, AdminPager, AdminRow, FilterField, FilterSelect, FilterSubmit, StatusPill } from "@/components/admin/admin-ui"
 import { ADMIN_PERMISSIONS, requirePermission } from "@/lib/admin-auth"
 import { currentMonth } from "@/lib/usage"
 import { formatDate } from "@/lib/format"
@@ -134,92 +135,56 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
     <AdminPage title="Usuários" description="Contas do Clerk, plano, uso mensal e permissões individuais.">
       {canSync && <ClerkSyncButton />}
 
-      <form action="/admin/usuarios" method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card/60 p-4">
-        <label className="flex min-w-56 flex-col gap-2 text-sm text-muted-foreground">
-          Buscar por e-mail
-          <input
-            type="search"
-            name="email"
-            defaultValue={emailSearch}
-            maxLength={120}
-            placeholder="nome@dominio.com"
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
-          />
-        </label>
-        <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-          Plano
-          <select name="plan" defaultValue={selectedPlan} className="min-w-36 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
-            <option value="all">Todos os planos</option>
-            <option value="free">Grátis</option>
-            <option value="pro">Pro</option>
-          </select>
-        </label>
-        <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Filtrar</button>
-      </form>
+      <AdminFilters action="/admin/usuarios">
+        <FilterField label="Buscar por e-mail" type="search" name="email" defaultValue={emailSearch} maxLength={120} placeholder="nome@dominio.com" className="min-w-64" />
+        <FilterSelect label="Plano" name="plan" defaultValue={selectedPlan}>
+          <option value="all">Todos os planos</option>
+          <option value="free">Grátis</option>
+          <option value="pro">Pro</option>
+        </FilterSelect>
+        <FilterSubmit />
+      </AdminFilters>
 
-      <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[1100px] text-left text-sm">
-          <caption className="sr-only">Usuários do Clerk e seus dados do Vertix</caption>
-          <thead className="border-b border-border text-muted-foreground">
-            <tr>{["Nome", "E-mail", "Plano", "Perfil", "Uso no mês", "Permissões", "Cadastro"].map((header) => <th key={header} className="px-4 py-3 font-medium">{header}</th>)}</tr>
-          </thead>
-          <tbody>
-            {users.map((user) => {
-              const profile = profiles.get(user.id)
-              const email = profile?.email ?? user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? null
-              const fullName = profile?.full_name || user.fullName || [user.firstName, user.lastName].filter(Boolean).join(" ")
+      <AdminDataTable caption="Usuários do Clerk e seus dados do Vertix" headers={["Nome", "E-mail", "Plano", "Perfil", "Uso no mês", "Permissões", "Cadastro"]} empty={users.length === 0}>
+        {users.map((user) => {
+          const profile = profiles.get(user.id)
+          const email = profile?.email ?? user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? null
+          const fullName = profile?.full_name || user.fullName || [user.firstName, user.lastName].filter(Boolean).join(" ")
 
-              return (
-                <tr key={user.id} className="border-b border-border last:border-0">
-                  <td className="px-4 py-4 text-foreground">
-                    <Link href={`/admin/usuarios/${user.id}`} className="hover:text-foreground hover:underline">{fullName || "Sem nome"}</Link>
-                  </td>
-                  <td className="px-4 py-4 text-muted-foreground">{email ?? "—"}</td>
-                  <td className="px-4 py-4 text-muted-foreground">{profile?.plan === "pro" ? "Pro" : "Grátis"}</td>
-                  <td className="px-4 py-4 text-muted-foreground">
-                    <span>{profile?.role === "admin" ? "Admin" : "Usuário"}</span>
-                    {user.banned && <Badge variant="destructive" className="ml-2">Suspenso</Badge>}
-                  </td>
-                  <td className="px-4 py-4 text-muted-foreground">{usageByUser.get(user.id) ?? 0}</td>
-                  <td className="px-4 py-4">
-                    <UserPermissionControls
-                      user={{
-                        user_id: user.id,
-                        email,
-                        plan: profile?.plan ?? "free",
-                        plan_expires_at: profile?.plan_expires_at ?? null,
-                        role: profile?.role ?? "user",
-                        can_create_memorials: profile?.can_create_memorials ?? true,
-                        can_delete_memorials: profile?.can_delete_memorials ?? true,
-                      }}
-                      canManageUsers={canManageUsers}
-                      canManagePlan={canManagePlan}
-                    />
-                  </td>
-                  <td className="px-4 py-4 text-muted-foreground">{formatDate(new Date(user.createdAt).toISOString())}</td>
-                </tr>
-              )
-            })}
-            {users.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">Nenhum usuário encontrado.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+          return (
+            <AdminRow key={user.id}>
+              <AdminCell className="pl-4">
+                <Link href={`/admin/usuarios/${user.id}`} className="font-medium text-foreground hover:underline">{fullName || "Sem nome"}</Link>
+              </AdminCell>
+              <AdminCell className="text-muted-foreground">{email ?? "—"}</AdminCell>
+              <AdminCell><StatusPill tom={profile?.plan === "pro" ? "ok" : "neutro"}>{profile?.plan === "pro" ? "Pro" : "Grátis"}</StatusPill></AdminCell>
+              <AdminCell className="text-muted-foreground">
+                <span>{profile?.role === "admin" ? "Admin" : "Usuário"}</span>
+                {user.banned && <Badge variant="destructive" className="ml-2">Suspenso</Badge>}
+              </AdminCell>
+              <AdminCell className="tabular-nums text-muted-foreground">{usageByUser.get(user.id) ?? 0}</AdminCell>
+              <AdminCell className="whitespace-normal">
+                <UserPermissionControls
+                  user={{
+                    user_id: user.id,
+                    email,
+                    plan: profile?.plan ?? "free",
+                    plan_expires_at: profile?.plan_expires_at ?? null,
+                    role: profile?.role ?? "user",
+                    can_create_memorials: profile?.can_create_memorials ?? true,
+                    can_delete_memorials: profile?.can_delete_memorials ?? true,
+                  }}
+                  canManageUsers={canManageUsers}
+                  canManagePlan={canManagePlan}
+                />
+              </AdminCell>
+              <AdminCell className="text-muted-foreground">{formatDate(new Date(user.createdAt).toISOString())}</AdminCell>
+            </AdminRow>
+          )
+        })}
+      </AdminDataTable>
 
-      <nav aria-label="Paginação de usuários" className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p className="text-muted-foreground">Página {page} de {totalPages} · {totalCount} usuário(s)</p>
-        <div className="flex items-center gap-2">
-          {page > 1 ? (
-            <Link href={pageUrl(page - 1)} className="rounded-lg border border-border px-3 py-2 text-muted-foreground hover:bg-accent">Anterior</Link>
-          ) : (
-            <span aria-disabled="true" className="rounded-lg border border-border px-3 py-2 text-muted-foreground">Anterior</span>
-          )}
-          {page < totalPages ? (
-            <Link href={pageUrl(page + 1)} className="rounded-lg border border-border px-3 py-2 text-muted-foreground hover:bg-accent">Próxima</Link>
-          ) : (
-            <span aria-disabled="true" className="rounded-lg border border-border px-3 py-2 text-muted-foreground">Próxima</span>
-          )}
-        </div>
-      </nav>
+      <AdminPager page={page} totalPages={totalPages} total={totalCount} label="usuário(s)" href={pageUrl} />
     </AdminPage>
   )
 }

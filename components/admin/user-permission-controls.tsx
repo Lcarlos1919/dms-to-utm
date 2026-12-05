@@ -134,7 +134,7 @@ export function UserPermissionControls({
               setPendingSelect(event.target.value)
               void updatePlan(event.target.value)
             }}
-            className="rounded border border-border bg-card px-2 py-1 text-foreground disabled:opacity-50"
+            className="h-8 rounded-md border border-input bg-transparent px-2 text-xs text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
             aria-label={`Plano de ${user.email ?? user.user_id}`}
           >
             <option value="free">Grátis</option>
@@ -146,7 +146,7 @@ export function UserPermissionControls({
                 value={duracao}
                 disabled={pending}
                 onChange={(event) => setDuracao(event.target.value)}
-                className="rounded border border-border bg-card px-2 py-1 text-foreground disabled:opacity-50"
+                className="h-8 rounded-md border border-input bg-transparent px-2 text-xs text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
                 aria-label="Duração do Pro"
               >
                 <option value="30">30 dias</option>
@@ -166,14 +166,14 @@ export function UserPermissionControls({
                   onChange={(event) => setDiasPersonalizados(event.target.value)}
                   placeholder="dias"
                   aria-label="Número de dias do Pro"
-                  className="w-20 rounded border border-border bg-card px-2 py-1 text-foreground disabled:opacity-50"
+                  className="w-20 h-8 rounded-md border border-input bg-transparent px-2 text-xs text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
                 />
               )}
               <button
                 type="button"
                 disabled={pending}
                 onClick={() => void concederPro()}
-                className="rounded bg-primary px-2.5 py-1 font-medium text-primary-foreground disabled:opacity-50"
+                className="h-8 rounded-md bg-primary px-3 font-medium transition-colors hover:bg-primary/90 text-primary-foreground disabled:opacity-50"
               >
                 {value.plan === "pro" ? "Aplicar nova duração" : "Conceder Pro"}
               </button>
