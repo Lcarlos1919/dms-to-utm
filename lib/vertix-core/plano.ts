@@ -106,6 +106,17 @@ export function motivoBloqueio(situacao: SituacaoPlano, categoria: CategoriaMemo
   return null
 }
 
+export type AvisoUso = { nivel: "ok" | "ultimo" | "limite"; restantes: number; mensagem: string | null }
+
+/** Aviso de uso do Grátis: nunca bloquear de surpresa. Pro não tem aviso. */
+export function avisoDeUso(situacao: Pick<SituacaoPlano, "plano" | "totalUsado" | "totalLimite">): AvisoUso {
+  if (situacao.plano === "pro" || situacao.totalLimite === null) return { nivel: "ok", restantes: Infinity, mensagem: null }
+  const restantes = Math.max(0, situacao.totalLimite - situacao.totalUsado)
+  if (restantes === 0) return { nivel: "limite", restantes, mensagem: "Você usou todos os memoriais grátis. Seus projetos continuam acessíveis." }
+  if (restantes === 1) return { nivel: "ultimo", restantes, mensagem: "Falta 1 memorial grátis. O Pro não tem limite de memoriais." }
+  return { nivel: "ok", restantes, mensagem: null }
+}
+
 /** Nova data de fim do Pro: 30 dias a partir de agora, ou a partir do fim atual se ainda estiver válido (renovação soma). */
 export function fimDoProApos(expiraAtual: string | null | undefined, agora: Date, dias: number = DIAS_PRO): Date {
   const atual = expiraAtual ? Date.parse(expiraAtual) : NaN

@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/app-shell/page-header"
 import type { Metadata } from "next"
+import { LimiteAtingido } from "@/components/dashboard/limite-atingido"
 import { PricingSection } from "@/components/sections/pricing-section"
 import { SetupNotice } from "@/components/setup-notice"
 import { requireUser } from "@/lib/auth"
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
   description: "Compare os planos Grátis e Pro do Vertix.",
 }
 
-export default async function DashboardPlanosPage() {
+export default async function DashboardPlanosPage({ searchParams }: { searchParams: Promise<{ limite?: string }> }) {
+  const { limite } = await searchParams
   const userId = await requireUser()
 
   if (!isSupabaseConfigured()) {
@@ -23,6 +25,7 @@ export default async function DashboardPlanosPage() {
   return (
     <div className="space-y-8">
       <PageHeader title="Planos" description="Compare os recursos de cada plano." />
+      {(limite === "1" || !usage.canCreate) && usage.plano === "gratis" && <LimiteAtingido usado={usage.totalUsado} total={usage.totalLimite ?? 0} />}
       <PricingSection compact currentPlan={usage.plan} />
     </div>
   )

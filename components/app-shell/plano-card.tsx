@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardAction } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import type { UsageStatus } from "@/lib/usage"
+import { avisoDeUso } from "@/lib/vertix-core/plano"
 
 const dataCurta = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" })
 
@@ -40,6 +41,7 @@ export function PlanoCard({ usage }: { usage: UsageStatus }) {
 
   const limite = usage.totalLimite ?? 0
   const bloqueado = !usage.podeCriar
+  const aviso = avisoDeUso(usage)
   return (
     <Card className="gap-3 py-4">
       <CardHeader className="px-4">
@@ -54,8 +56,12 @@ export function PlanoCard({ usage }: { usage: UsageStatus }) {
             <AssinarButton />
           </>
         ) : (
-          <Link href="/dashboard/planos" className="text-xs underline underline-offset-4">Ver o plano Pro</Link>
+          <>
+            {aviso.nivel === "ultimo" && aviso.mensagem && <p role="status" className="text-xs text-amber-300">{aviso.mensagem}</p>}
+            <Link href="/dashboard/planos" className="text-xs underline underline-offset-4">Ver o plano Pro</Link>
+          </>
         )}
+        <p className="text-[11px] text-muted-foreground">Memorial que não lê não gasta cota.</p>
       </CardContent>
     </Card>
   )
