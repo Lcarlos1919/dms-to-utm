@@ -4,6 +4,7 @@ import { AdminPage } from "@/components/admin/admin-page"
 import { AdminProjectDownloads } from "@/components/admin/project-downloads"
 import { Forbidden } from "@/components/admin/forbidden"
 import { Badge } from "@/components/ui/badge"
+import { DiagnosticoLeitura } from "@/components/admin/diagnostico-leitura"
 import { ADMIN_PERMISSIONS, ForbiddenError, requirePermission } from "@/lib/admin-auth"
 import { resolveAdminUserDirectory } from "@/lib/admin-user-directory"
 import { formatArea, formatDate, statusLabels, type ProjectStatus } from "@/lib/format"
@@ -69,6 +70,12 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
           {project.error_message && <p className="mt-1 text-sm text-foreground/80">{project.error_message}</p>}
         </section>
       ) : null}
+
+      <DiagnosticoLeitura
+        projectId={project.id}
+        status={project.status}
+        eventos={Array.isArray((project.diagnostico as { eventos?: unknown } | null)?.eventos) ? ((project.diagnostico as { eventos: never[] }).eventos) : []}
+      />
 
       {project.diagnostico || project.error_code ? (
         <section className="rounded-xl border border-border bg-card p-4" aria-label="Diagnóstico técnico">

@@ -10,6 +10,7 @@ import { conferirIdentificacao, relatorioPoligonal, validarSegmentos } from "@/l
 import { ErroLeitura, lerDocumentosDoProjeto } from "@/lib/azimute/ler-documentos"
 import { localizarNaBase } from "@/lib/azimute/base"
 import { montarVerticesDoProjeto } from "@/lib/azimute/vertices"
+import { anexarEventos, eventoSimples, type EventoDiagnostico } from "@/lib/engine/diagnostico"
 import { azimuteDadosSchema, type AzimuteDados, type FonteAncora } from "@/lib/azimute/tipos"
 
 export type EtapaAzimute = "pronto" | "revisao" | "ancora"
@@ -83,10 +84,16 @@ export async function processarAzimute(projectId: string, userId: string, opcoes
 
   const atual = azimuteDadosSchema.safeParse(projeto.azimute_dados)
   let dados: AzimuteDados
+  const eventos: EventoDiagnostico[] = []
   if (opcoes.reler !== false || !atual.success) {
+    eventos.push(eventoSimples("inicio", "info", "Leitura iniciada.", { reler: opcoes.reler !== false, temPlanta: Boolean(projeto.planta_path), statusAnterior: projeto.status }))
     try {
-      dados = (await lerDocumentosDoProjeto(projeto.source_pdf_path, projeto.planta_path)).dados
+      const leitura = await lerDocumentosDoProjeto(projeto.source_pdf_path, projeto.planta_path)
+      dados = leitura.dados
+      eventos.push(...leitura.eventos)
     } catch (e) {
+      eventos.push(eventoSimples("leitura", "erro", e instanceof Error ? e.message.slice(0, 300) : "Falha ao ler os documentos.", { codigo: e instanceof ErroLeitura ? e.codigo : "ERRO_LEITURA", pilha: e instanceof Error ? (e.stack ?? "").split("\n").slice(0, 6).map((l) => l.trim()) : [] }))
+      await anexarEventos(projectId, userId, eventos)
       if (e instanceof ErroLeitura) return falha(e.codigo, e.message, e.status)
       return falha("ERRO_LEITURA", "Não foi possível ler os documentos. Tente novamente.", 500)
     }
@@ -100,13 +107,22 @@ export async function processarAzimute(projectId: string, userId: string, opcoes
         error_message: null,
       })
     } catch {
+      eventos.push(eventoSimples("salvar", "erro", "Documentos lidos, mas o banco recusou o resultado."))
+      await anexarEventos(projectId, userId, eventos)
       return falha("ERRO_BANCO", "Os documentos foram lidos, mas não foi possível salvar o resultado.", 500)
     }
     projeto.status = "draft"
   } else {
     dados = atual.data
   }
-  return continuarAzimute(projectId, userId, dados, projeto.status, { confirmadoPeloUsuario: false })
+  const resultado = await continuarAzimute(projectId, userId, dados, projeto.status, { confirmadoPeloUsuario: false })
+  eventos.push(
+    resultado.ok
+      ? eventoSimples("validacao", resultado.etapa === "pronto" ? "info" : "aviso", `Etapa: ${resultado.etapa}. ${resultado.mensagem}`.slice(0, 400), { etapa: resultado.etapa })
+      : eventoSimples("validacao", "erro", resultado.mensagem.slice(0, 400), { codigo: resultado.codigo }),
+  )
+  await anexarEventos(projectId, userId, eventos)
+  return resultado
 }
 
 /** Depois da leitura (ou da revisão do usuário): valida e tenta posicionar sem ajuda. */

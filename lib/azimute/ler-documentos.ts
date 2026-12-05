@@ -8,6 +8,7 @@ import { corrigirDistancias, textoCorrecao } from "@/lib/vertix-core/correcao"
 import { ErroPdf, lerPaginasComOcr, motoresDisponiveis, ORDEM_BARATA, ORDEM_PRECISA, type Motor } from "@/lib/ocr/paginas"
 import { geminiConfigurado, transcreverPaginasComGemini } from "@/lib/ocr/gemini"
 import { FUSO_PADRAO, type AzimuteDados } from "@/lib/azimute/tipos"
+import { contarPistas, criarDiagnostico, registrar, resumirPilha, type Diagnostico } from "@/lib/engine/diagnostico"
 
 const MAX_PAGINAS = 30
 
@@ -45,6 +46,8 @@ async function baixar(path: string): Promise<Uint8Array> {
 export interface ResultadoLeitura {
   dados: AzimuteDados
   status: "lido" | "erro_leitura"
+  /** Eventos por etapa da leitura (provedor de OCR, contagens, erros, fallbacks, tempos). */
+  eventos: Diagnostico["eventos"]
 }
 
 /**
@@ -87,7 +90,11 @@ async function conferirComSegundaLeitura(
  */
 export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: string | null): Promise<ResultadoLeitura> {
   const avisos: string[] = []
+  const diag = criarDiagnostico("leitura")
+  const t0 = Date.now()
+  const ms = () => Date.now() - t0
   const memorialBytes = await baixar(memorialPath)
+  registrar(diag, "download", "info", "Memorial baixado.", { bytes: memorialBytes.byteLength, plantaInformada: Boolean(plantaPath), ms: ms() })
   let memorialTexto = ""
   let memorialLido: ReturnType<typeof lerMemorial> | null = null
   let porPaginaMemorial: string[] = []
@@ -102,11 +109,36 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
     tentouGemini = leitura.motores.includes("gemini")
     memorialLido = memorialTexto.trim() ? lerMemorial(memorialTexto) : null
     const fecha = memorialLido?.conferencia?.valido === true
+    registrar(diag, "ocr_memorial", memorialTexto.trim() ? "info" : "erro", memorialTexto.trim() ? "Texto do memorial extraído." : "Nenhum texto extraído do memorial.", {
+      motores: leitura.motores,
+      paginas: leitura.porPagina.length,
+      caracteresPorPagina: leitura.porPagina.map((p) => p.length),
+      avisosOcr: leitura.avisos,
+      pistas: contarPistas(memorialTexto),
+      ms: ms(),
+    })
+    registrar(diag, "leitor_memorial", memorialLido?.segmentos.length ? "info" : "erro", `${memorialLido?.segmentos.length ?? 0} segmentos lidos; polígono ${fecha ? "fecha" : "não fecha"}.`, {
+      segmentos: memorialLido?.segmentos.length ?? 0,
+      fecha,
+      conferencia: memorialLido?.conferencia ? { valido: memorialLido.conferencia.valido, problemas: memorialLido.conferencia.problemas } : null,
+      areaHa: memorialLido?.areaHa ?? null,
+      perimetroM: memorialLido?.perimetroM ?? null,
+      lote: memorialLido?.lote ?? null,
+      gleba: memorialLido?.gleba ?? null,
+      municipio: memorialLido?.municipio ?? null,
+    })
     const segundoMotor = motoresDisponiveis(ORDEM_PRECISA)[0]
     if (!fecha && leitura.motores.length > 0 && segundoMotor && segundoMotor !== leitura.motores[0]) {
       // Não fechou: escala para o OCR dedicado (mais caro) e fica com a leitura que fechar.
       const precisa = await textoDoPdf(memorialBytes, ORDEM_PRECISA)
       const lido2 = precisa.texto.trim() ? lerMemorial(precisa.texto) : null
+      registrar(diag, "ocr_fallback", lido2?.conferencia?.valido ? "info" : "aviso", `Releitura com OCR dedicado (${precisa.motores.join(", ") || "?"}): ${lido2?.segmentos.length ?? 0} segmentos, ${lido2?.conferencia?.valido ? "fecha" : "não fecha"}.`, {
+        motores: precisa.motores,
+        caracteres: precisa.texto.length,
+        segmentos: lido2?.segmentos.length ?? 0,
+        fecha: lido2?.conferencia?.valido ?? false,
+        ms: ms(),
+      })
       if (lido2 && (lido2.conferencia?.valido || !memorialLido || memorialLido.segmentos.length === 0)) {
         memorialTexto = precisa.texto
         memorialLido = lido2
@@ -119,6 +151,11 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
     }
   } catch (e) {
     if (e instanceof ErroLeitura && e.codigo === "PDF_MUITO_GRANDE") throw e
+    registrar(diag, "ocr_memorial", "erro", "Falha ao extrair o texto do memorial (OCR/PDF).", {
+      erro: e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300),
+      pilha: resumirPilha(e),
+      ms: ms(),
+    })
     avisos.push("Não foi possível ler o texto do memorial.")
   }
   if (!memorialTexto.trim()) avisos.push("O PDF do memorial parece ser uma imagem (sem texto). Preencha a tabela manualmente.")
@@ -129,6 +166,12 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
       const plantaLida = await textoDoPdf(await baixar(plantaPath))
       avisos.push(...plantaLida.avisos.map((a) => `Planta: ${a}`))
       const rodape = lerRodapePlanta(plantaLida.texto)
+      registrar(diag, "ocr_planta", rodape.areaHa || rodape.perimetroM || rodape.lote ? "info" : "aviso", "Rodapé da planta lido.", {
+        motores: plantaLida.motores,
+        caracteres: plantaLida.texto.length,
+        rodape,
+        ms: ms(),
+      })
       planta = {
         lote: rodape.lote,
         gleba: rodape.gleba,
@@ -136,12 +179,15 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
         perimetroM: rodape.perimetroM,
       }
       if (!rodape.areaHa && !rodape.perimetroM) avisos.push("Não foi possível ler área e perímetro no rodapé da planta; confira visualmente.")
-    } catch {
+    } catch (e) {
+      registrar(diag, "ocr_planta", "erro", "Falha ao ler a planta.", { erro: e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300), pilha: resumirPilha(e), ms: ms() })
       avisos.push("Não foi possível ler o texto da planta; confira visualmente.")
     }
   }
 
+  const antesGemini = avisos.length
   const memorial = tentouGemini ? memorialLido : await conferirComSegundaLeitura(memorialBytes, memorialLido, avisos, porPaginaMemorial)
+  if (avisos.length > antesGemini) registrar(diag, "gemini", "info", "Segunda leitura (Gemini) avaliada.", { avisos: avisos.slice(antesGemini), ms: ms() })
   if (memorial) avisos.push(...memorial.avisos)
   let segmentos = (memorial?.segmentos ?? []).map((s) => ({
     de: s.de,
@@ -210,5 +256,15 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
     ancora: null,
     pendencia: null,
   }
-  return { dados, status: segmentos.length ? "lido" : "erro_leitura" }
+  registrar(diag, "leitura_final", segmentos.length ? "info" : "erro", `Leitura concluída: ${segmentos.length} segmentos.`, {
+    segmentos: segmentos.length,
+    lote: lote ?? null,
+    gleba: gleba ?? null,
+    municipio: memorial?.municipio ?? null,
+    perimetroMemorialM: memorial?.perimetroM ?? null,
+    perimetroPlantaM: planta.perimetroM ?? null,
+    avisos: avisos.slice(0, 20),
+    ms: ms(),
+  })
+  return { dados, status: segmentos.length ? "lido" : "erro_leitura", eventos: diag.eventos }
 }
