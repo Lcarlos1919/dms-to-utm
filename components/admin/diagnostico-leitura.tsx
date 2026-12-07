@@ -1,6 +1,8 @@
 import { Badge } from "@/components/ui/badge"
 import { formatDateTime } from "@/lib/format"
 import type { EventoDiagnostico } from "@/lib/engine/diagnostico"
+import { BaixarRelatorio } from "@/components/admin/baixar-relatorio"
+import type { ProjetoRelatorio } from "@/lib/relatorio-diagnostico"
 
 const NIVEL = {
   info: { rotulo: "OK", classe: "border-emerald-500/40 text-emerald-400" },
@@ -9,7 +11,7 @@ const NIVEL = {
 } as const
 
 /** Linha do tempo da leitura de um projeto: provedor de OCR, contagens, fallbacks, erros e tempos. Só para admin. */
-export function DiagnosticoLeitura({ projectId, status, eventos }: { projectId: string; status?: string; eventos: EventoDiagnostico[] }) {
+export function DiagnosticoLeitura({ projectId, status, eventos, projeto }: { projectId: string; status?: string; eventos: EventoDiagnostico[]; projeto?: Omit<ProjetoRelatorio, "eventos"> }) {
   const lista = [...eventos].reverse()
   return (
     <section className="rounded-xl border border-border bg-card p-4" aria-label="Diagnóstico da leitura">
@@ -17,6 +19,7 @@ export function DiagnosticoLeitura({ projectId, status, eventos }: { projectId: 
         <h2 className="font-medium text-foreground">Diagnóstico da leitura</h2>
         <span className="text-xs text-muted-foreground">{eventos.length} eventos · mais recente primeiro{status ? ` · status ${status}` : ""}</span>
       </div>
+      {projeto && eventos.length > 0 && <div className="mt-3"><BaixarRelatorio projeto={{ ...projeto, eventos }} /></div>}
       {lista.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">Nenhuma leitura registrada ainda. Use “Ler novamente” para gerar o registro.</p>
       ) : (

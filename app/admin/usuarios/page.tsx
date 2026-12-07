@@ -1,10 +1,11 @@
+import { AdminLinkRow } from "@/components/admin/linha-clicavel"
 import Link from "next/link"
 import { clerkClient } from "@clerk/nextjs/server"
 import { AdminPage } from "@/components/admin/admin-page"
 import { ClerkSyncButton } from "@/components/admin/clerk-sync-button"
 import { UserPermissionControls } from "@/components/admin/user-permission-controls"
 import { Badge } from "@/components/ui/badge"
-import { AdminCell, AdminDataTable, AdminFilters, AdminPager, AdminRow, FilterField, FilterSelect, FilterSubmit, StatusPill } from "@/components/admin/admin-ui"
+import { AdminCell, AdminDataTable, AdminFilters, AdminPager, FilterField, FilterSelect, FilterSubmit, StatusPill } from "@/components/admin/admin-ui"
 import { ADMIN_PERMISSIONS, requirePermission } from "@/lib/admin-auth"
 import { currentMonth } from "@/lib/usage"
 import { formatDate } from "@/lib/format"
@@ -152,7 +153,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
           const fullName = profile?.full_name || user.fullName || [user.firstName, user.lastName].filter(Boolean).join(" ")
 
           return (
-            <AdminRow key={user.id}>
+            <AdminLinkRow key={user.id} href={`/admin/usuarios/${user.id}`}>
               <AdminCell className="pl-4">
                 <Link href={`/admin/usuarios/${user.id}`} className="font-medium text-foreground hover:underline">{fullName || "Sem nome"}</Link>
               </AdminCell>
@@ -179,7 +180,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                 />
               </AdminCell>
               <AdminCell className="text-muted-foreground">{formatDate(new Date(user.createdAt).toISOString())}</AdminCell>
-            </AdminRow>
+            </AdminLinkRow>
           )
         })}
       </AdminDataTable>

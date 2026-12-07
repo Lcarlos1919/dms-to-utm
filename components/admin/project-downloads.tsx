@@ -4,10 +4,11 @@ import { useState } from "react"
 import { Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-type ExportFormat = "pdf" | "xlsx" | "dxf"
+type ExportFormat = "pdf" | "planta" | "xlsx" | "dxf"
 
 const labels: Record<ExportFormat, string> = {
-  pdf: "PDF original",
+  pdf: "PDF original (memorial)",
+  planta: "planta",
   xlsx: "XLSX",
   dxf: "DXF",
 }
@@ -15,10 +16,12 @@ const labels: Record<ExportFormat, string> = {
 export function AdminProjectDownloads({
   projectId,
   hasPdf,
+  hasPlanta = false,
   canExport,
 }: {
   projectId: string
   hasPdf: boolean
+  hasPlanta?: boolean
   canExport: boolean
 }) {
   const [pending, setPending] = useState<ExportFormat | null>(null)
@@ -46,7 +49,7 @@ export function AdminProjectDownloads({
     }
   }
 
-  const formats: ExportFormat[] = ["pdf", "xlsx", "dxf"]
+  const formats: ExportFormat[] = hasPlanta ? ["pdf", "planta", "xlsx", "dxf"] : ["pdf", "xlsx", "dxf"]
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card/60 p-5" aria-label="Downloads do projeto">
@@ -56,7 +59,7 @@ export function AdminProjectDownloads({
       </div>
       <div className="flex flex-wrap gap-2">
         {formats.map((format) => {
-          const unavailable = format === "pdf" ? !hasPdf : !canExport
+          const unavailable = format === "pdf" ? !hasPdf : format === "planta" ? !hasPlanta : !canExport
           const reason = format === "pdf" ? "O PDF original não está disponível." : "Processe o projeto antes de exportar."
           return (
             <span key={format} title={unavailable ? reason : undefined}>

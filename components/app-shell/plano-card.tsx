@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { AssinarButton } from "@/components/assinatura/assinar-button"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardAction } from "@/components/ui/card"
+import Counter from "@/components/react-bits/Counter"
+import ReflectiveCard from "@/components/react-bits/ReflectiveCard"
 import { Progress } from "@/components/ui/progress"
 import type { UsageStatus } from "@/lib/usage"
 import { avisoDeUso, avisoMensal } from "@/lib/vertix-core/plano"
@@ -15,36 +16,30 @@ export function PlanoCard({ usage }: { usage: UsageStatus }) {
     const perto = !usage.vitalicio && !usage.semDataFim && dias <= 5
     const limiteMes = usage.limiteMes ?? 0
     const avisoMes = avisoMensal(usage)
+    const fim = usage.vitalicio ? "Acesso vitalício (concedido)" : usage.semDataFim ? "Sem data de fim" : null
     return (
-      <Card className="gap-3 py-4">
-        <CardHeader className="px-4">
-          <CardTitle className="text-sm">Plano {usage.nomePlano}</CardTitle>
-          <CardDescription className="text-xs">
-            {usage.vitalicio
-              ? "Acesso vitalício (concedido)"
-              : usage.semDataFim
-                ? "Sem data de fim"
-                : dias === 0
-                ? "Vence hoje"
-                : `${dias} ${dias === 1 ? "dia restante" : "dias restantes"}`}
-            {!usage.vitalicio && !usage.semDataFim && usage.proAte ? ` · até ${dataCurta(usage.proAte)}` : ""}
-          </CardDescription>
-          <CardAction><Badge>Ativo</Badge></CardAction>
-        </CardHeader>
+      <ReflectiveCard name={`Plano ${usage.nomePlano}`} role={fim ?? (dias === 0 ? "Vence hoje" : "Renova em breve")} badge={<Badge>Ativo</Badge>}>
+        {!fim && dias > 0 && (
+          <p className="flex items-baseline gap-1.5 text-xs text-white/70">
+            <Counter value={dias} fontSize={28} label={`${dias} dias restantes`} className="text-white" />
+            {dias === 1 ? "dia restante" : "dias restantes"}
+            {usage.proAte ? ` · até ${dataCurta(usage.proAte)}` : ""}
+          </p>
+        )}
         {limiteMes > 0 && (
-          <CardContent className="space-y-2 px-4">
-            <p className="text-xs text-muted-foreground">{usage.usoMes} de {limiteMes} memoriais neste mês</p>
+          <div className="space-y-2">
+            <p className="text-xs text-white/70">{usage.usoMes} de {limiteMes} memoriais neste mês</p>
             <Progress value={Math.min(100, (usage.usoMes / limiteMes) * 100)} aria-label="Memoriais usados no mês" />
             {avisoMes && <p role="status" className="text-xs text-amber-300">{avisoMes}</p>}
-          </CardContent>
+          </div>
         )}
         {perto && (
-          <CardContent className="space-y-2 px-4">
+          <div className="space-y-2">
             <p role="status" className="text-xs text-amber-300">Seu Pro está perto do fim. Renove para não perder o acesso.</p>
             <AssinarButton label="Renovar o Pro" />
-          </CardContent>
+          </div>
         )}
-      </Card>
+      </ReflectiveCard>
     )
   }
 
@@ -52,12 +47,12 @@ export function PlanoCard({ usage }: { usage: UsageStatus }) {
   const bloqueado = !usage.podeCriar
   const aviso = avisoDeUso(usage)
   return (
-    <Card className="gap-3 py-4">
-      <CardHeader className="px-4">
-        <CardTitle className="text-sm">Plano Grátis</CardTitle>
-        <CardDescription className="text-xs">{usage.totalUsado} de {limite} memoriais usados</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3 px-4">
+    <ReflectiveCard name="Plano Grátis" role="Cota de memoriais">
+      <div className="space-y-3">
+        <p className="flex items-baseline gap-1.5 text-xs text-white/70">
+          <Counter value={usage.totalUsado} fontSize={28} label={`${usage.totalUsado} memoriais usados`} className="text-white" />
+          de {limite} memoriais usados
+        </p>
         <Progress value={limite ? Math.min(100, (usage.totalUsado / limite) * 100) : 0} aria-label="Memoriais usados" />
         {bloqueado ? (
           <>
@@ -70,8 +65,8 @@ export function PlanoCard({ usage }: { usage: UsageStatus }) {
             <Link href="/dashboard/planos" className="text-xs underline underline-offset-4">Ver o plano Pro</Link>
           </>
         )}
-        <p className="text-[11px] text-muted-foreground">Memorial que não lê não gasta cota.</p>
-      </CardContent>
-    </Card>
+        <p className="text-[11px] text-white/50">Memorial que não lê não gasta cota.</p>
+      </div>
+    </ReflectiveCard>
   )
 }

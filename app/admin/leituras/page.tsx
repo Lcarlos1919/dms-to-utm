@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { AdminPage } from "@/components/admin/admin-page"
 import { Forbidden } from "@/components/admin/forbidden"
+import { Download } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ADMIN_PERMISSIONS, ForbiddenError, requirePermission } from "@/lib/admin-auth"
 import { createAdminClient } from "@/lib/supabase/server"
@@ -28,6 +30,11 @@ export default async function AdminLeituras() {
 
   return (
     <AdminPage title="Leituras" description="Últimas leituras de memorial: OCR usado, erros e onde parou. Clique para ver a linha do tempo.">
+      <div>
+        <Button asChild variant="outline" size="sm">
+          <a href="/api/admin/leituras/relatorio"><Download /> Baixar relatório completo</a>
+        </Button>
+      </div>
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         <ul className="divide-y divide-border">
           {linhas.map((p) => {

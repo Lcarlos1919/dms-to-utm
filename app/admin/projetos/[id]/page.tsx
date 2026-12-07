@@ -36,6 +36,13 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
     .select("diagnostico")
     .eq("id", id)
     .maybeSingle()
+  // Planta (projetos de azimute): coluna da migração 005b; se não existir, o botão de planta simplesmente não aparece.
+  const { data: plantaRow, error: plantaError } = await admin
+    .from("projects")
+    .select("planta_path")
+    .eq("id", id)
+    .maybeSingle()
+  const plantaPath = plantaError ? null : ((plantaRow as { planta_path?: string | null } | null)?.planta_path ?? null)
   const project = { ...projectBase, diagnostico: diagnosticoError ? null : (diagnosticoRow?.diagnostico ?? null) }
 
   const users = await resolveAdminUserDirectory([project.user_id])
@@ -74,6 +81,7 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
       <DiagnosticoLeitura
         projectId={project.id}
         status={project.status}
+        projeto={{ id: project.id, name: project.name, user_id: project.user_id, status: project.status, memorial_type: project.memorial_type, error_code: project.error_code, error_message: project.error_message, updated_at: project.updated_at }}
         eventos={Array.isArray((project.diagnostico as { eventos?: unknown } | null)?.eventos) ? ((project.diagnostico as { eventos: never[] }).eventos) : []}
       />
 
@@ -125,6 +133,7 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
       <AdminProjectDownloads
         projectId={project.id}
         hasPdf={Boolean(project.source_pdf_path)}
+        hasPlanta={Boolean(plantaPath)}
         canExport={project.status === "ready"}
       />
     </AdminPage>
