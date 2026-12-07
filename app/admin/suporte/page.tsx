@@ -1,5 +1,6 @@
 import { AdminPage } from "@/components/admin/admin-page"
 import { Forbidden } from "@/components/admin/forbidden"
+import { foiEscalado } from "@/lib/suporte/ia"
 import { SuporteResposta } from "@/components/admin/suporte-resposta"
 import { ADMIN_PERMISSIONS, ForbiddenError, requirePermission } from "@/lib/admin-auth"
 import { resolveAdminUserDirectory } from "@/lib/admin-user-directory"
@@ -41,7 +42,7 @@ export default async function AdminSuportePage() {
               <section key={userId} aria-label={`Conversa com ${identidade?.fullName ?? userId}`} className="rounded-2xl border border-border bg-card/60 p-4">
                 <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                   <p className="font-medium text-foreground">{identidade?.fullName ?? "Sem nome"}{identidade?.email ? <span className="ml-2 text-sm text-muted-foreground">{identidade.email}</span> : null}</p>
-                  <p className="text-xs text-muted-foreground">{mensagens[0].autor === "usuario" ? "Aguardando resposta" : "Respondido"}</p>
+                  <p className="text-xs text-muted-foreground">{mensagens[0].autor === "usuario" || foiEscalado(mensagens[0].mensagem) ? "Aguardando equipe" : "Respondido"}</p>
                 </header>
                 <ol className="space-y-2">
                   {[...mensagens].reverse().map((m, i) => (

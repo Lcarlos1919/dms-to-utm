@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { createAdminClient } from "@/lib/supabase/server"
+import { responderSuporte } from "@/lib/suporte/ia"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
 
 export const runtime = "nodejs"
@@ -39,5 +40,12 @@ export async function POST(request: Request) {
     .select("id,autor,mensagem,created_at")
     .single()
   if (error) return erroApi(500, "ERRO_BANCO", "Não foi possível enviar a mensagem. Tente novamente.")
-  return Response.json({ mensagem: data }, { status: 201 })
+  // Assistente: responde com FAQ/IA ou escala para a equipe. Falha aqui não perde a mensagem do usuário.
+  let resposta: { id: number; autor: string; mensagem: string; created_at: string } | null = null
+  try {
+    const { texto } = await responderSuporte(body.data.mensagem)
+    const ins = await db.from("suporte_mensagens").insert({ user_id: userId, autor: "suporte", mensagem: texto }).select("id,autor,mensagem,created_at").single()
+    resposta = ins.data
+  } catch {}
+  return Response.json({ mensagem: data, resposta }, { status: 201 })
 }
