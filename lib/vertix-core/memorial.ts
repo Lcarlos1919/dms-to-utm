@@ -1,6 +1,7 @@
 import { DMS_SRC, dmsToDeg, norm360, num, rumoToAzimute } from './angulos';
 import { conferirPoligonal, lerTabelaPerimetro, lerTabelaTolerante, sugerirCorrecaoDigito, type Conferencia } from './tabela';
 import { normalizarOcr } from './ocr-normalizar';
+import { refinarLeitura, type DiagnosticoLeitura } from './camadas';
 
 export interface Segmento {
   de: string;
@@ -24,6 +25,8 @@ export interface MemorialLido {
   /** Conferência da poligonal (fechamento, PER e área), quando há segmentos. */
   conferencia?: Conferencia;
   avisos: string[];
+  /** Diagnóstico da leitura em camadas: formato detectado, camadas usadas e nível de confiança. */
+  leitura?: DiagnosticoLeitura;
 }
 
 const ID = '([A-Za-z]{1,4}\\s?[-–—]?\\s?\\d{1,4}[A-Za-z]?(?:-\\d+)?)';
@@ -47,7 +50,12 @@ export function normalizaTexto(t: string): string {
   return t.replace(/ /g, ' ').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, ' ').trim();
 }
 
+/** Lê o memorial: extratores (lerMemorialBase) + camadas de validação, reparo e confiança (camadas.ts). */
 export function lerMemorial(textoBruto: string): MemorialLido {
+  return refinarLeitura(textoBruto, lerMemorialBase(textoBruto));
+}
+
+function lerMemorialBase(textoBruto: string): MemorialLido {
   const avisos: string[] = [];
   const t = normalizaTexto(normalizarOcr(textoBruto));
   const out: MemorialLido = { segmentos: [], avisos };
