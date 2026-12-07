@@ -6,6 +6,8 @@ import { lerCoordenadaInicial, lerMemorial } from "@/lib/vertix-core/memorial"
 import { lerRodapePlanta } from "@/lib/vertix-core/planta"
 import { corrigirDistancias, textoCorrecao } from "@/lib/vertix-core/correcao"
 import { ErroPdf, lerPaginasComOcr, motoresDisponiveis, ORDEM_BARATA, ORDEM_PRECISA, type Motor } from "@/lib/ocr/paginas"
+import { llmSombraAtivo, lerComLLMSombra } from "@/lib/ocr/llm-sombra"
+import { compararLeituras } from "@/lib/vertix-core/auditoria-llm"
 import { geminiConfigurado, transcreverPaginasComGemini } from "@/lib/ocr/gemini"
 import { avisosDeFuso, fusoSugerido } from "@/lib/vertix-core/regioes"
 import { FUSO_PADRAO, type AzimuteDados } from "@/lib/azimute/tipos"
@@ -89,7 +91,7 @@ async function conferirComSegundaLeitura(
  * Lê memorial e planta do projeto e monta o JSON de azimute_dados.
  * Não guarda o texto dos PDFs nem o nome do proprietário.
  */
-export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: string | null): Promise<ResultadoLeitura> {
+export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: string | null, userId?: string | null): Promise<ResultadoLeitura> {
   const avisos: string[] = []
   const diag = criarDiagnostico("leitura")
   const t0 = Date.now()
@@ -257,6 +259,29 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
     candidatas: [],
     ancora: null,
     pendencia: null,
+  }
+  // LLM em sombra (só teste/admin, desligado por padrão): compara com as regras e registra; não altera a leitura.
+  if (memorialTexto.trim() && llmSombraAtivo(userId)) {
+    const sombra = await lerComLLMSombra(memorialTexto)
+    const cmp = sombra.leitura
+      ? compararLeituras(
+          { lote, gleba, municipio: memorial?.municipio, uf: memorial?.uf, areaHa: memorial?.areaHa, perimetroM: memorial?.perimetroM, segmentos },
+          sombra.leitura,
+        )
+      : null
+    registrar(diag, "llm_sombra", sombra.erro ? "aviso" : cmp?.concordam ? "info" : "aviso", sombra.erro ? `LLM em sombra falhou: ${sombra.erro}` : cmp?.concordam ? "LLM concorda com as regras." : `LLM diverge das regras em ${cmp?.divergencias.length} ponto(s).`, {
+      provedor: sombra.provedor,
+      modelo: sombra.modelo,
+      tokensEntrada: sombra.tokensEntrada,
+      tokensSaida: sombra.tokensSaida,
+      ms: sombra.ms,
+      formatoLLM: sombra.leitura?.formato ?? null,
+      datumLLM: sombra.leitura?.datum ?? null,
+      observacoesLLM: sombra.leitura?.observacoes?.slice(0, 300) ?? null,
+      segmentosRegras: segmentos.length,
+      segmentosLLM: sombra.leitura?.segmentos.length ?? null,
+      divergencias: cmp?.divergencias.slice(0, 30) ?? [],
+    })
   }
   registrar(diag, "leitura_final", segmentos.length ? "info" : "erro", `Leitura concluída: ${segmentos.length} segmentos.`, {
     segmentos: segmentos.length,
