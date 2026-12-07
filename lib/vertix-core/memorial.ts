@@ -54,7 +54,7 @@ export function lerMemorial(textoBruto: string): MemorialLido {
 
   // Cabeçalho
   // Cabeçalho = até "LIMITES E CONFRONTAÇÕES": depois disso aparecem as glebas dos vizinhos (ex.: "Gleba 11").
-  const cab = t.slice(0, /LIMITES\s+E\s+CONFRONTA/i.exec(t)?.index ?? t.length);
+  const cab = t.slice(0, /LIMITES\s*E\s*CONFRONTA/i.exec(t)?.index ?? t.length);
   const imv = /Im[óo]vel:\s*(.+?)(?=\s+Propriet|\s+Munic[íi]pio|$)/i.exec(cab);
   // Rótulos com dois pontos: "LOTE: 147" e "GLEBA: 05". "SETOR: LOTE 01" (sem dois pontos) é o nome do setor, não o lote.
   const loteRot = /\bLOTE\s*:\s*([0-9]+[A-Za-z]?(?:-[A-Za-z]+)?)/i.exec(cab);
@@ -90,6 +90,26 @@ export function lerMemorial(textoBruto: string): MemorialLido {
   if (out.nomeGleba === undefined) {
     const nomeSem = /IM[ÓO]VEL\s*:[\s\S]{0,40}?((?:GLEBA|Gleba)\s+[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ ]{2,60}?)(?=\s+(?:GLEBA|Gleba|LOTE|Lote|[ÁA]REA|OBJETO|SETOR)\b|\s*$)/.exec(cab);
     if (nomeSem) out.nomeGleba = nomeSem[1].trim();
+  }
+  // Sem número de gleba no cabeçalho (OCR separou o valor do rótulo): os vizinhos do próprio lote costumam citar a mesma gleba
+  // ("Lote nº 54 da Gleba 14", "Lotes 53 a 39 de Gleba 14"). Só vale se ao menos 2 citações trouxerem o mesmo número e nenhum
+  // outro número aparecer mais vezes. Fica com aviso para o usuário conferir.
+  if (out.gleba === undefined) {
+    const ini = /LIMITES\s*E\s*CONFRONTA/i.exec(t)
+    if (ini) {
+      const resto = t.slice(ini.index)
+      const fim = /DADOS\s*DO\s*PER[ÍI]METRO/i.exec(resto)?.index ?? resto.length
+      const cont: Record<string, number> = {}
+      for (const m of resto.slice(0, fim).matchAll(/\bd[ae]\s*Gleba\s*(?:N[º°o]\.?\s*)?(\d{1,3}[A-Za-z]?)\b/gi)) {
+        const g = m[1].toUpperCase()
+        cont[g] = (cont[g] ?? 0) + 1
+      }
+      const ord = Object.entries(cont).sort((a, b) => b[1] - a[1])
+      if (ord.length && ord[0][1] >= 2 && (ord.length === 1 || ord[1][1] < ord[0][1])) {
+        out.gleba = ord[0][0]
+        avisos.push(`Gleba ${out.gleba} deduzida das confrontações do memorial (o cabeçalho não trouxe o número): confira.`)
+      }
+    }
   }
   const mun = /Munic[íi]pio:\s*(.+?)\s+U\.?F:?\s*([A-Z]{2})/i.exec(t);
   if (mun) { out.municipio = mun[1].trim(); out.uf = mun[2]; }
