@@ -46,9 +46,9 @@ export function SuporteChat() {
     setErro(null)
     try {
       const r = await fetch("/api/suporte", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagem: conteudo }) })
-      const corpo = (await r.json().catch(() => ({}))) as { mensagem?: Mensagem; erro?: { mensagem?: string } }
+      const corpo = (await r.json().catch(() => ({}))) as { mensagem?: Mensagem; resposta?: Mensagem | null; erro?: { mensagem?: string } }
       if (!r.ok || !corpo.mensagem) throw new Error(corpo.erro?.mensagem ?? "Não foi possível enviar. Tente novamente.")
-      setMensagens((atual) => [...atual, corpo.mensagem as Mensagem])
+      setMensagens((atual) => [...atual, corpo.mensagem as Mensagem, ...(corpo.resposta ? [corpo.resposta] : [])])
       setTexto("")
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Não foi possível enviar. Tente novamente.")
@@ -78,7 +78,7 @@ export function SuporteChat() {
           <header className="flex items-center justify-between border-b border-border px-4 py-3">
             <div>
               <p className="text-sm font-medium text-foreground">Suporte Vertix</p>
-              <p className="text-xs text-muted-foreground">Respondemos por aqui.</p>
+              <p className="text-xs text-muted-foreground">Assistente e equipe respondem por aqui.</p>
             </div>
             <button type="button" onClick={() => setAberto(false)} aria-label="Fechar suporte" className="rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground">
               <X className="h-4 w-4" aria-hidden="true" />

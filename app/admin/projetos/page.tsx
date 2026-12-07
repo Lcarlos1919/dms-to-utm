@@ -4,7 +4,8 @@ import { AdminPage } from "@/components/admin/admin-page"
 import { AdminProjectDeleteButton } from "@/components/admin/project-delete-button"
 import { AdminProjectReprocessButton } from "@/components/admin/project-reprocess-button"
 import { Badge } from "@/components/ui/badge"
-import { AdminCell, AdminDataTable, AdminFilters, AdminRow, AdminSection, FilterField, FilterSelect, FilterSubmit, StatusPill } from "@/components/admin/admin-ui"
+import { AdminCell, AdminDataTable, AdminFilters, AdminSection, FilterField, FilterSelect, FilterSubmit, StatusPill } from "@/components/admin/admin-ui"
+import { AdminLinkRow } from "@/components/admin/linha-clicavel"
 import { ReprocessPendingButton } from "@/components/admin/reprocess-pending-button"
 import { Forbidden } from "@/components/admin/forbidden"
 import { ADMIN_PERMISSIONS, ForbiddenError, requirePermission } from "@/lib/admin-auth"
@@ -138,7 +139,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
           const identity = users.get(project.user_id)
           const projectStatus = project.status as ProjectStatus
           return (
-            <AdminRow key={project.id}>
+            <AdminLinkRow key={project.id} href={`/admin/projetos/${project.id}`}>
               <AdminCell className="pl-4">
                 <div className="flex items-center gap-2">
                   <Link href={`/admin/projetos/${project.id}`} className="font-medium text-foreground hover:underline">{project.name}</Link>
@@ -168,7 +169,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
                   </div>
                 </AdminCell>
               )}
-            </AdminRow>
+            </AdminLinkRow>
           )
         })}
       </AdminDataTable>
