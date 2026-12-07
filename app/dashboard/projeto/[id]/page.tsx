@@ -12,6 +12,7 @@ import { RetryProjectButton } from "@/components/dashboard/retry-project-button"
 import { SetupNotice } from "@/components/setup-notice"
 import { requireUser } from "@/lib/auth"
 import { getMemorialPermissions } from "@/lib/profiles"
+import { ProjectActions } from "@/components/dashboard/project-actions"
 import { ProjectDeleteButton } from "@/components/dashboard/project-delete-button"
 import { formatDate, statusLabels, type ProjectStatus } from "@/lib/format"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
@@ -23,8 +24,8 @@ import { AzimuteAncora } from "@/components/dashboard/azimute-ancora"
 import { AzimuteResumo } from "@/components/dashboard/azimute-resumo"
 import { AZIMUTE_STATUS, azimuteDadosSchema, type AzimuteStatus } from "@/lib/azimute/tipos"
 
-const CAMPOS_BASE = "id,name,status,utm_zone,utm_hemisphere,datum,error_message,created_at,updated_at,is_closed,closure_error_m"
-const CAMPOS_AZIMUTE = "memorial_type,source_pdf_path,planta_path,azimute_status,azimute_dados"
+const CAMPOS_BASE = "id,name,source_pdf_path,status,utm_zone,utm_hemisphere,datum,error_message,created_at,updated_at,is_closed,closure_error_m"
+const CAMPOS_AZIMUTE = "memorial_type,planta_path,azimute_status,azimute_dados"
 
 export const metadata: Metadata = { title: "Projeto — Vertix" }
 
@@ -48,7 +49,12 @@ export default async function ProjetoPage({
   }
 
   const podeExcluir = (await getMemorialPermissions(userId).catch(() => ({ canDeleteMemorials: false }))).canDeleteMemorials
-  const botaoExcluir = (nome: string) => (podeExcluir ? <ProjectDeleteButton projectId={id} projectName={nome} redirectTo="/dashboard" /> : undefined)
+  const botoes = (nome: string, pdf: boolean, planta?: string | null) => (
+    <>
+      <ProjectActions projectId={id} name={nome} pdfHref={pdf ? `/api/projects/${id}/export/pdf` : null} plantaHref={planta} />
+      {podeExcluir && <ProjectDeleteButton projectId={id} projectName={nome} redirectTo="/dashboard" />}
+    </>
+  )
 
   // RLS blocks direct reads of project_vertices; ownership is enforced by the user_id filter below.
   const supabase = createAdminClient()
@@ -62,7 +68,7 @@ export default async function ProjetoPage({
   // Banco sem as colunas do memorial por azimute (SQL 005b/008 pendentes): mostra como coordenadas.
   if (projectError && /memorial_type|planta_path|azimute_/.test(projectError.message)) {
     const legado = await supabase.from("projects").select(CAMPOS_BASE).eq("id", id).eq("user_id", userId).maybeSingle()
-    project = legado.data ? { ...legado.data, memorial_type: "coordenadas", source_pdf_path: null, planta_path: null, azimute_status: null, azimute_dados: null } : null
+    project = legado.data ? { ...legado.data, memorial_type: "coordenadas", planta_path: null, azimute_status: null, azimute_dados: null } : null
     projectError = legado.error
   }
 
@@ -102,6 +108,9 @@ export default async function ProjetoPage({
         return data?.signedUrl ?? null
       }),
     )
+    const plantaDownload = project.planta_path
+      ? ((await supabase.storage.from("memoriais").createSignedUrl(project.planta_path, 3600, { download: true })).data?.signedUrl ?? null)
+      : null
     const dados = azimuteDadosSchema.safeParse(project.azimute_dados)
     const status = (AZIMUTE_STATUS as readonly string[]).includes(project.azimute_status) ? (project.azimute_status as AzimuteStatus) : "pendente"
     const pronto = project.status === "ready"
@@ -164,7 +173,7 @@ export default async function ProjetoPage({
               <span>Memorial por azimute · criado em {formatDate(project.created_at)}</span>
             </span>
           }
-          actions={botaoExcluir(project.name)}
+          actions={botoes(project.name, Boolean(project.source_pdf_path), plantaDownload)}
         />
         {project.error_message && (
           <p role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">{project.error_message}</p>
@@ -196,7 +205,7 @@ export default async function ProjetoPage({
               <span>criado em {formatDate(project.created_at)}</span>
             </span>
           }
-          actions={botaoExcluir(project.name)}
+          actions={botoes(project.name, Boolean(project.source_pdf_path))}
         />
       {project.status === "processing" && <ProcessingRefresh />}
       {(project.error_message || verticesError) && (
