@@ -1,0 +1,48 @@
+# Leitor de memoriais por camadas: pesquisa e arquitetura
+
+## 1. Como os memoriais aparecem (pesquisa, 07/12/2026)
+
+Fontes lidas: nota técnica CPRI-IRIB 03/2025 (georreferenciamento), texto do IRIB sobre matrículas rurais antigas, modelo de memorial urbano da Prefeitura de SP, e os 15 memoriais reais do projeto. **Limite honesto:** a Norma Técnica do INCRA e a NE 107/2013 não abriram pela busca (só o cabeçalho do portal); o que se diz do SIGEF vem do memorial real em `memoriais-base-vertix` e do IRIB.
+
+| Família | Como vem | Pegadinhas |
+|---|---|---|
+| SIGEF (rural, 2013+) | PDF com texto; tabela Código / Longitude / Latitude / Altitude / Vante / Azimute / Dist. / Confrontação; códigos `ABCD-M-0123`; datum SIRGAS 2000 no cabeçalho | azimute sem segundos, zero à esquerda (`00°41'`), distância com milhar |
+| INCRA/CEER 1982-84 | escaneado; tabela LADOS / AZIMUTES / COMPRIMENTOS; marcos `D-`, `NF-`, `RP-`, `M-` | OCR perde º ' ", aspas de repetição, milhar com espaço, marco digitado errado no próprio documento, sem datum nem coordenadas |
+| Prosa por azimute (lote urbano/rural) | "segue confrontando com X, com azimute de A por uma distância de D, até o vértice V" | rótulo `Lat:` ausente, sinal perdido, `S`/`O` depois do número, vírgula decimal, distância sem unidade, dígito a mais |
+| Prosa por rumo / deflexão | "N 45°30' E", "deflete à direita e segue por 14,80 m" (modelo urbano SP) | rumo exige quadrante; deflexão exige azimute anterior (**ainda não lida**) |
+| Matrícula antiga | confrontantes por nome, rios, picadas, braças | sem medida geodésica: não há o que desenhar (IRIB) |
+| Só coordenadas | vértices com lat/lon ou UTM, sem azimute/distância | ordem lat/lon, hemisfério por letra |
+
+Unidades vistas: área em ha ou m² (`Área (M²): 244,21m²`), perímetro com ou sem "(m)", ângulo em DMS com `°`/`º`/espaço. Datum: SIRGAS 2000 (atual), SAD69 e Córrego Alegre (anos 80, normalmente **não declarados**). O IRIB cita ainda a NBR 17047:2022 para trabalhos técnicos.
+
+## 2. Arquitetura (regras em camadas)
+
+Princípio: **extrair do mais específico para o mais tolerante, e validar tudo pelos números do próprio documento** (fechamento, PER, área, coordenadas). Nada é aceito só por parecer certo; nada é corrigido em silêncio.
+
+| Camada | Papel | Onde |
+|---|---|---|
+| C0 Classificação | tipo do documento (`sigef_tabela`, `tabela_lados`, `prosa_azimute`, `prosa_rumo`, `tabela_de_para`, `so_coordenadas`, `sem_geometria`) e datum declarado | `camadas.ts` |
+| C1 Normalização | limpeza previsível do OCR (º, Ø, milhar, aspas, travessão, hifenização) | `ocr-normalizar.ts` |
+| C2 Extração | **primária**: padrão do formato (prosa, tabela LADOS). **Secundária**: formatos alternativos (ângulo antes, destino antes, De/Para). **Terciária**: tabela tolerante a OCR (linha a linha; só vale se fechar). **Complementar**: cabeçalho (área m²→ha, perímetro) e coordenadas por vértice (rótulo opcional, sinal ou letra N/S/E/W/L/O, vírgula decimal, sinal perdido herdado dos demais vértices) | `memorial.ts`, `tabela.ts`, `coordenadas-texto.ts`, `camadas.ts` |
+| C3 Validação | fechamento, soma = PER, área, e cada lado contra as coordenadas dos seus dois vértices | `camadas.ts`, `tabela.ts` |
+| C4 Reparo | só com evidência independente (coordenadas + PER concordando): dígito a mais/menos numa distância. A leitura continua fiel ao documento; o reparo vai em `leitura.reparos` e é aplicado pelo fluxo de documentos com aviso | `correcao.ts` |
+| C5 Decisão | confiança **alta** (fecha + ≥2 confirmações independentes + nenhum ajuste feito pelo próprio fechamento), **média** (ajuste ou 1 confirmação, ou fecha só depois do reparo), **baixa** (não fecha / sem lados). Sem geometria: recusa com mensagem clara | `camadas.ts` |
+
+Cada leitura devolve `leitura = { formato, datumDeclarado, confianca, motivos[], camadas[], reparos[] }` para o relatório de conferência e para decidir se pede revisão humana.
+
+## 3. Resultado nos 6 memoriais de texto
+
+| Memorial | Antes | Agora |
+|---|---|---|
+| Lote 22 | 3 de 4 coordenadas (sinal perdido), área em m² ignorada | 4/4, área lida, confiança alta |
+| Lote 25U | 80,03 m não fecha (72 m) | fiel ao texto, reparo 80,03→8,03 apontado, confiança média |
+| Lote 235 | nenhuma coordenada (letras S/O), sem PER e área | 4/4 coordenadas, PER 180 m, área lida, alta |
+| 139A-REM | já lia (5 lados) | igual |
+| 2 SIGEF | classificados como `sigef_tabela` (lidos pelo fluxo de coordenadas) | igual |
+
+## 4. O que fica para as próximas etapas (ordem de valor)
+1. Rumo com quadrante e **deflexões** ("deflete à direita") no mesmo extrator.
+2. **Datum**: perguntar ao usuário quando o memorial não declara (82-84 → SAD69/Córrego Alegre sugerido), em vez de assumir SIRGAS 2000.
+3. Extração estruturada por Gemini como camada terciária para textos muito fora do padrão, **sempre validada** por C3 antes de aceitar.
+4. Rotas por `formato`: usar `sigef_tabela` para cair direto no fluxo de coordenadas.
+5. Curvas (raio/arco) e confrontantes por nome (matrícula antiga): sem geometria útil, hoje só recusa.
