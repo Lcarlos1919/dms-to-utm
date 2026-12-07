@@ -23,9 +23,9 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ href = "/dashboard", className, compact = false }: { href?: string; className?: string; compact?: boolean }) {
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
-      <LogoMark />
-      {!compact && <span className="font-display text-xl font-semibold tracking-tight">Vertix</span>}
+    <Link href={href} className={cn("inline-flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
+      <LogoMark className="size-11 -mr-1" />
+      {!compact && <span className="font-display text-2xl font-semibold tracking-tight">Vertix</span>}
     </Link>
   )
 }

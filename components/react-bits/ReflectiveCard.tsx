@@ -1,5 +1,6 @@
 'use client';
 
+import LiquidChrome from './LiquidChrome';
 import { useRef, type CSSProperties, type ReactNode } from 'react';
 
 /**
@@ -49,6 +50,9 @@ export default function ReflectiveCard({
       className={`relative overflow-hidden rounded-xl border border-white/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_24px_-12px_rgb(0_0_0/0.8)] ${className ?? ''}`}
       style={style}
     >
+      {/* fundo LiquidChrome (React Bits) suavizado por um véu escuro para manter o texto legível */}
+      <LiquidChrome color="#ffffff" speed={0.2} amplitude={0.3} detail={4} thickness={1} interactive />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/70" />
       {/* faixa de brilho, só decorativa e desligada com reduced-motion */}
       <span
         aria-hidden="true"
