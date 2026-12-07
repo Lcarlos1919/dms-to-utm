@@ -32,6 +32,19 @@ export type GlowPlan = {
   featured?: boolean;
   badge?: string;
   finePrint?: string;
+  /** Nível cobrado no checkout (padrão: pro). */
+  nivel?: "pro" | "max";
+  /** Opções de período dentro do mesmo card (a primeira vem selecionada). Cada uma sobrepõe preço, período, nota e selo. */
+  variantes?: GlowVariante[];
+};
+
+export type GlowVariante = {
+  periodo: "mensal" | "trimestral" | "semestral" | "anual";
+  label: string;
+  price: string;
+  period: string;
+  note?: string;
+  badge?: string;
 };
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -72,8 +85,10 @@ function CheckoutButton({
   className,
   featured,
   periodo = "mensal",
+  nivel = "pro",
 }: {
   periodo?: "mensal" | "trimestral" | "semestral" | "anual";
+  nivel?: "pro" | "max";
   label: string;
   className: string;
   featured?: boolean;
@@ -88,7 +103,7 @@ function CheckoutButton({
       const resposta = await fetch("/api/assinatura/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ periodo }),
+        body: JSON.stringify({ periodo, nivel }),
       });
       const corpo = (await resposta.json().catch(() => ({}))) as {
         url?: string;
@@ -157,6 +172,12 @@ function Price({ value }: { value: string }) {
 
 function PlanCard({ plan, index }: { plan: GlowPlan; index: number }) {
   const reduce = useReducedMotion();
+  const [escolhida, setEscolhida] = useState(0);
+  const variante = plan.variantes?.[escolhida];
+  const precoAtual = variante?.price ?? plan.price;
+  const periodoAtual = variante?.period ?? plan.period;
+  const notaAtual = variante ? variante.note : plan.note;
+  const seloAtual = variante ? variante.badge : plan.badge;
   const featured = !!plan.featured;
   const ctaClass = cn(
     "flex h-[52px] w-full items-center justify-between rounded-full py-1.5 pr-1.5 pl-[22px] no-underline outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
@@ -217,9 +238,9 @@ function PlanCard({ plan, index }: { plan: GlowPlan; index: number }) {
               >
                 {plan.audience}
               </span>
-              {plan.badge && (
+              {seloAtual && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
-                  {plan.badge}
+                  {seloAtual}
                 </span>
               )}
             </div>
@@ -239,9 +260,28 @@ function PlanCard({ plan, index }: { plan: GlowPlan; index: number }) {
           </div>
 
           <div className="relative z-10 flex flex-col gap-2">
+            {plan.variantes && plan.variantes.length > 1 && (
+              <div role="radiogroup" aria-label="Período da assinatura" className="grid grid-cols-4 gap-1 rounded-full border border-border bg-card p-1">
+                {plan.variantes.map((v, i) => (
+                  <button
+                    key={v.periodo}
+                    type="button"
+                    role="radio"
+                    aria-checked={i === escolhida}
+                    onClick={() => setEscolhida(i)}
+                    className={cn(
+                      "rounded-full px-1 py-1.5 text-[11px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      i === escolhida ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            )}
             <p className="flex items-end gap-1">
-              <Price value={plan.price} />
-              {plan.period && (
+              <Price value={precoAtual} />
+              {periodoAtual && (
                 <span
                   className={cn(
                     "pb-1.5 text-sm",
@@ -250,18 +290,18 @@ function PlanCard({ plan, index }: { plan: GlowPlan; index: number }) {
                       : "text-muted-foreground",
                   )}
                 >
-                  {plan.period}
+                  {periodoAtual}
                 </span>
               )}
             </p>
-            {plan.note && (
+            {notaAtual && (
               <p
                 className={cn(
                   "text-xs",
                   featured ? "text-muted-foreground" : "text-muted-foreground",
                 )}
               >
-                {plan.note}
+                {notaAtual}
               </p>
             )}
           </div>
@@ -272,7 +312,8 @@ function PlanCard({ plan, index }: { plan: GlowPlan; index: number }) {
                 label={plan.cta}
                 className={ctaClass}
                 featured={featured}
-                periodo={plan.periodo}
+                periodo={variante?.periodo ?? plan.periodo}
+                nivel={plan.nivel}
               />
             ) : plan.href ? (
               <motion.div

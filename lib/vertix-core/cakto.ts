@@ -80,7 +80,7 @@ export const OFERTAS_PRO: Record<PeriodoPlano, { oferta: string; dias: number; v
   mensal: { oferta: "ehy6iz8", dias: 30, valor: 69.99, precoCakto: 69 },
   trimestral: { oferta: "tn8tnkp", dias: 90, valor: 189.99, precoCakto: 189 },
   semestral: { oferta: "ftkss9q", dias: 180, valor: 349.99, precoCakto: 349 },
-  anual: { oferta: "327c678", dias: 365, valor: 599.99, precoCakto: 599 },
+  anual: { oferta: "327c678", dias: 365, valor: 629.99, precoCakto: 629 },
 }
 export const OFERTA_SEMESTRAL_PADRAO = OFERTAS_PRO.semestral.oferta
 
@@ -108,4 +108,13 @@ export function diasDoPedido(args: { ofertaId?: string | null; valor?: number; o
 /** Impressão do e-mail (sha256 do e-mail em minúsculas) para casar compra feita antes do cadastro, sem guardar o e-mail. */
 export function hashEmailCompra(email: string): string {
   return createHash("sha256").update(email.trim().toLowerCase()).digest("hex")
+}
+
+/** Plano Max (mensal, 30 dias). A oferta é criada na Cakto; o id vem de CAKTO_OFFER_ID_MAX. Preço mostrado ,99 (Cakto fica R$ 0,99 abaixo). */
+export const OFERTA_MAX_PADRAO = "wa2wx7i"
+export const PRECO_MAX = { dias: 30, valor: 149.99, precoCakto: 149 }
+
+/** "max" quando o pedido é da oferta do Max; qualquer outro pedido é Pro. */
+export function nivelDoPedido(args: { ofertaId?: string | null; ofertaMax?: string | null }): "pro" | "max" {
+  return args.ofertaMax && args.ofertaId === args.ofertaMax ? "max" : "pro"
 }

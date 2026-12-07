@@ -5,7 +5,7 @@ import Counter from "@/components/react-bits/Counter"
 import ReflectiveCard from "@/components/react-bits/ReflectiveCard"
 import { Progress } from "@/components/ui/progress"
 import type { UsageStatus } from "@/lib/usage"
-import { avisoDeUso } from "@/lib/vertix-core/plano"
+import { avisoDeUso, avisoMensal } from "@/lib/vertix-core/plano"
 
 const dataCurta = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" })
 
@@ -14,6 +14,8 @@ export function PlanoCard({ usage }: { usage: UsageStatus }) {
   if (usage.plano === "pro") {
     const dias = usage.diasRestantes ?? 0
     const perto = !usage.vitalicio && !usage.semDataFim && dias <= 5
+    const limiteMes = usage.limiteMes ?? 0
+    const avisoMes = avisoMensal(usage)
     const fim = usage.vitalicio ? "Acesso vitalício (concedido)" : usage.semDataFim ? "Sem data de fim" : null
     return (
       <ReflectiveCard name={`Plano ${usage.nomePlano}`} role={fim ?? (dias === 0 ? "Vence hoje" : "Renova em breve")} badge={<Badge>Ativo</Badge>}>
@@ -23,6 +25,13 @@ export function PlanoCard({ usage }: { usage: UsageStatus }) {
             {dias === 1 ? "dia restante" : "dias restantes"}
             {usage.proAte ? ` · até ${dataCurta(usage.proAte)}` : ""}
           </p>
+        )}
+        {limiteMes > 0 && (
+          <div className="space-y-2">
+            <p className="text-xs text-white/70">{usage.usoMes} de {limiteMes} memoriais neste mês</p>
+            <Progress value={Math.min(100, (usage.usoMes / limiteMes) * 100)} aria-label="Memoriais usados no mês" />
+            {avisoMes && <p role="status" className="text-xs text-amber-300">{avisoMes}</p>}
+          </div>
         )}
         {perto && (
           <div className="space-y-2">

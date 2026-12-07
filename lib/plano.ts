@@ -6,7 +6,6 @@ import {
   calcularSituacao,
   fimDoProApos,
   motivoBloqueio,
-  proAtivo,
   type CategoriaMemorial,
   type PerfilPlano,
   type SituacaoPlano,
@@ -19,7 +18,7 @@ export type { CategoriaMemorial, SituacaoPlano } from "@/lib/vertix-core/plano"
 async function lerPerfil(userId: string): Promise<PerfilPlano> {
   const { data, error } = await createAdminClient()
     .from("profiles")
-    .select("plan,plan_expires_at,plan_started_at,bonus_credits")
+    .select("plan,plan_expires_at,plan_started_at,bonus_credits,plan_tier")
     .eq("user_id", userId)
     .maybeSingle()
   if (error) throw new Error("Não foi possível consultar o plano da conta.")
@@ -29,12 +28,14 @@ async function lerPerfil(userId: string): Promise<PerfilPlano> {
 /** Situação do plano: Pro ativo ou cota do Grátis (memoriais já contados por categoria). */
 export async function situacaoDoPlano(userId: string, agora = new Date()): Promise<SituacaoPlano> {
   const db = createAdminClient()
-  const [perfil, { data: usos, error }] = await Promise.all([
+  const mes = `${agora.getUTCFullYear()}-${String(agora.getUTCMonth() + 1).padStart(2, "0")}-01`
+  const [perfil, { data: usos, error }, { data: uso }] = await Promise.all([
     lerPerfil(userId),
     db.from("memorial_uso").select("categoria").eq("user_id", userId),
+    db.from("usage").select("memorials_used").eq("user_id", userId).eq("month", mes).maybeSingle(),
   ])
   if (error) throw new Error("Não foi possível consultar os memoriais usados.")
-  return calcularSituacao(perfil, (usos ?? []).map((u) => u.categoria as CategoriaMemorial), agora)
+  return calcularSituacao(perfil, (usos ?? []).map((u) => u.categoria as CategoriaMemorial), agora, Number(uso?.memorials_used ?? 0))
 }
 
 /**
@@ -60,11 +61,7 @@ export async function verificarCota(userId: string, categoria: CategoriaMemorial
  */
 export async function registrarUso(projectId: string, userId: string, categoria: CategoriaMemorial): Promise<void> {
   const db = createAdminClient()
-  const perfil = await lerPerfil(userId)
-  if (proAtivo(perfil, new Date())) {
-    await incrementUsage(userId)
-    return
-  }
+  // Pro/Max também gravam o projeto: reprocessar não conta de novo no limite mensal.
   const { data, error } = await db
     .from("memorial_uso")
     .upsert({ project_id: projectId, user_id: userId, categoria }, { onConflict: "project_id", ignoreDuplicates: true })
@@ -75,13 +72,13 @@ export async function registrarUso(projectId: string, userId: string, categoria:
 }
 
 /** Confirmado o pagamento: Pro por 30 dias a partir de agora (ou soma ao período que ainda falta). */
-export async function ativarPro(userId: string, agora = new Date(), dias: number = DIAS_PRO): Promise<string> {
+export async function ativarPro(userId: string, agora = new Date(), dias: number = DIAS_PRO, nivel: "pro" | "max" = "pro"): Promise<string> {
   const db = createAdminClient()
   const perfil = await lerPerfil(userId)
   const fim = fimDoProApos(perfil.plan_expires_at, agora, dias).toISOString()
   const { error } = await db
     .from("profiles")
-    .update({ plan: "pro", plan_expires_at: fim, plan_started_at: perfil.plan === "pro" ? undefined : agora.toISOString(), updated_at: agora.toISOString() })
+    .update({ plan: "pro", plan_tier: nivel, plan_expires_at: fim, plan_started_at: perfil.plan === "pro" ? undefined : agora.toISOString(), updated_at: agora.toISOString() })
     .eq("user_id", userId)
   if (error) throw new Error("Não foi possível ativar o Pro.")
   return fim
