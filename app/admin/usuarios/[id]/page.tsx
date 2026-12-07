@@ -1,5 +1,8 @@
 import { clerkClient } from "@clerk/nextjs/server"
+import Link from "next/link"
 import { notFound } from "next/navigation"
+import { AdminCell, AdminDataTable } from "@/components/admin/admin-ui"
+import { AdminLinkRow } from "@/components/admin/linha-clicavel"
 import { AdminPage, AdminTable } from "@/components/admin/admin-page"
 import { UserAccountActions } from "@/components/admin/user-account-actions"
 import { UserPermissionControls } from "@/components/admin/user-permission-controls"
@@ -110,15 +113,18 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
         />
       )}
       {canReadProjects && (
-        <AdminTable
-          headers={["Projeto", "Status", "Área", "Criado em"]}
-          rows={(projectsResult.data ?? []).map((item) => [
-            item.name,
-            statusLabels[item.status as ProjectStatus] ?? "Desconhecido",
-            item.area_m2 ? `${Number(item.area_m2).toLocaleString("pt-BR")} m²` : "—",
-            new Date(item.created_at).toLocaleDateString("pt-BR"),
-          ])}
-        />
+        <AdminDataTable caption="Projetos do usuário" headers={["Projeto", "Status", "Área", "Criado em"]} empty={!projectsResult.data?.length}>
+          {(projectsResult.data ?? []).map((item) => (
+            <AdminLinkRow key={item.id} href={`/admin/projetos/${item.id}`}>
+              <AdminCell className="pl-4 font-medium">
+                <Link href={`/admin/projetos/${item.id}`} className="text-primary underline-offset-4 hover:underline focus-visible:underline">{item.name}</Link>
+              </AdminCell>
+              <AdminCell className="text-muted-foreground">{statusLabels[item.status as ProjectStatus] ?? "Desconhecido"}</AdminCell>
+              <AdminCell className="text-muted-foreground">{item.area_m2 ? `${Number(item.area_m2).toLocaleString("pt-BR")} m²` : "—"}</AdminCell>
+              <AdminCell className="text-muted-foreground">{new Date(item.created_at).toLocaleDateString("pt-BR")}</AdminCell>
+            </AdminLinkRow>
+          ))}
+        </AdminDataTable>
       )}
       {canReadAudit && (
         <AdminTable
