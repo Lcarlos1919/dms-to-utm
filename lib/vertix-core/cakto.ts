@@ -111,6 +111,7 @@ export function hashEmailCompra(email: string): string {
 }
 
 /** Plano Max (mensal, 30 dias). A oferta é criada na Cakto; o id vem de CAKTO_OFFER_ID_MAX. Preço mostrado ,99 (Cakto fica R$ 0,99 abaixo). */
+export const OFERTA_MAX_PADRAO = "wa2wx7i"
 export const PRECO_MAX = { dias: 30, valor: 149.99, precoCakto: 149 }
 
 /** "max" quando o pedido é da oferta do Max; qualquer outro pedido é Pro. */
