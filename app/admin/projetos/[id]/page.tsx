@@ -81,6 +81,7 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
       <DiagnosticoLeitura
         projectId={project.id}
         status={project.status}
+        projeto={{ id: project.id, name: project.name, user_id: project.user_id, status: project.status, memorial_type: project.memorial_type, error_code: project.error_code, error_message: project.error_message, updated_at: project.updated_at }}
         eventos={Array.isArray((project.diagnostico as { eventos?: unknown } | null)?.eventos) ? ((project.diagnostico as { eventos: never[] }).eventos) : []}
       />
 
