@@ -46,3 +46,9 @@ Cada leitura devolve `leitura = { formato, datumDeclarado, confianca, motivos[],
 3. Extração estruturada por Gemini como camada terciária para textos muito fora do padrão, **sempre validada** por C3 antes de aceitar.
 4. Rotas por `formato`: usar `sigef_tabela` para cair direto no fluxo de coordenadas.
 5. Curvas (raio/arco) e confrontantes por nome (matrícula antiga): sem geometria útil, hoje só recusa.
+
+## LLM em sombra (teste e registro)
+Relê o texto do memorial e compara com as regras. Não altera a leitura; o resultado vai para o diagnóstico (admin), evento `llm_sombra`: provedor, modelo, tokens, tempo, formato, datum, divergências (campo, regras x LLM).
+- Liga com `LLM_SOMBRA=on` **e** o id do dono do projeto em `LLM_SOMBRA_USUARIOS` (LGPD: planos gratuitos podem treinar com o texto). Desligado por padrão.
+- Provedor: `gemini` (padrão, usa `GEMINI_API_KEY`) ou `openai` compatível (freellmapi: `LLM_SOMBRA_PROVEDOR=openai`, `LLM_SOMBRA_URL`, `LLM_SOMBRA_KEY`, `LLM_SOMBRA_MODELO`).
+- Bench nos memoriais da base: `scripts/bench-llm-sombra.mjs` (gera CSV com acerto, tokens e tempo; PDFs escaneados são pulados).

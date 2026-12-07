@@ -88,7 +88,7 @@ export async function processarAzimute(projectId: string, userId: string, opcoes
   if (opcoes.reler !== false || !atual.success) {
     eventos.push(eventoSimples("inicio", "info", "Leitura iniciada.", { reler: opcoes.reler !== false, temPlanta: Boolean(projeto.planta_path), statusAnterior: projeto.status }))
     try {
-      const leitura = await lerDocumentosDoProjeto(projeto.source_pdf_path, projeto.planta_path)
+      const leitura = await lerDocumentosDoProjeto(projeto.source_pdf_path, projeto.planta_path, userId)
       dados = leitura.dados
       eventos.push(...leitura.eventos)
     } catch (e) {
