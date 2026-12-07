@@ -7,8 +7,8 @@ export async function POST(request: Request) {
   const userId = await identidadeApi()
   if (!userId) return erroApi(401, "NAO_AUTORIZADO", "Entre na sua conta.")
   try {
-    const corpo = (await request.json().catch(() => null)) as { periodo?: unknown } | null
-    const url = await criarLinkCheckout(userId, (["trimestral", "semestral", "anual"] as const).find((p) => p === corpo?.periodo) ?? "mensal")
+    const corpo = (await request.json().catch(() => null)) as { periodo?: unknown; nivel?: unknown } | null
+    const url = await criarLinkCheckout(userId, (["trimestral", "semestral", "anual"] as const).find((p) => p === corpo?.periodo) ?? "mensal", corpo?.nivel === "max" ? "max" : "pro")
     if (!url) return erroApi(503, "PAGAMENTO_INDISPONIVEL", "O pagamento não está disponível agora. Fale com o suporte.")
     return Response.json({ url })
   } catch {

@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     return erroApi(403, "PERMISSAO_NEGADA", "A criação de memoriais está bloqueada para esta conta.")
   }
   if (!usage.canCreate) {
-    return erroApi(403, "LIMITE_PLANO", "Você atingiu o limite do plano Grátis. Assine o Pro para continuar.")
+    return erroApi(403, "LIMITE_PLANO", usage.plano === "pro" ? `Você chegou ao limite de ${usage.limiteMes} memoriais deste mês. Ele renova no dia 1º.` : "Você atingiu o limite do plano Grátis. Assine o Pro para continuar.")
   }
 
   const db = createAdminClient()

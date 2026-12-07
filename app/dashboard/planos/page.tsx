@@ -26,6 +26,9 @@ export default async function DashboardPlanosPage({ searchParams }: { searchPara
     <div className="space-y-8">
       <PageHeader title="Planos" description="Compare os recursos de cada plano." />
       {(limite === "1" || !usage.canCreate) && usage.plano === "gratis" && <LimiteAtingido usado={usage.totalUsado} total={usage.totalLimite ?? 0} />}
+      {usage.plano === "pro" && !usage.canCreate && (
+        <p role="status" className="rounded-xl border border-primary/40 bg-card p-4 text-sm">Você chegou ao limite de {usage.limiteMes} memoriais deste mês. Ele renova no dia 1º. Seus projetos continuam acessíveis; para mais volume, assine o Max.</p>
+      )}
       <PricingSection compact currentPlan={usage.plan} />
     </div>
   )

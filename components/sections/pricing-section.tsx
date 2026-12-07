@@ -1,7 +1,8 @@
-import { GlowEyebrow, GlowPricing, type GlowPlan } from "@/components/sections/glow-pricing"
+import { GlowEyebrow, GlowPricing, type GlowPlan, type GlowVariante } from "@/components/sections/glow-pricing"
 import { cn } from "@/lib/utils"
 
 type Plan = {
+  id: "free" | "pro" | "max"
   name: string
   description: string
   price: string
@@ -10,68 +11,52 @@ type Plan = {
   cta: string
   href: string | null
   highlighted: boolean
-  periodo?: "mensal" | "trimestral" | "semestral" | "anual"
-  badge?: string
-  audience?: string
+  audience: string
+  variantes?: GlowVariante[]
 }
 
 const plans: Plan[] = [
   {
+    id: "free",
     name: "Grátis",
     description: "Para conhecer a ferramenta e projetos ocasionais",
     price: "R$ 0",
-    period: "/mês",
-    features: ["3 memoriais no total, de qualquer tipo", "Exportação XLSX e DXF", "Histórico de projetos"],
+    period: "",
+    features: ["3 memoriais no total, de qualquer tipo", "Exportação XLSX, DXF e KML", "Histórico de projetos"],
     cta: "Começar grátis",
     href: "/sign-up",
     highlighted: false,
+    audience: "Para começar",
   },
   {
+    id: "pro",
     name: "Pro",
     description: "Para quem processa memoriais todos os dias",
     price: "R$ 69,99",
     period: "/mês",
-    features: ["Memoriais ilimitados", "Todos os tipos de memorial", "Suporte pelo chat"],
+    features: ["Até 100 memoriais por mês", "Todos os tipos, inclusive escaneados (OCR)", "Suporte pelo chat"],
     cta: "Assinar o Pro",
-    href: "/dashboard/planos",
+    href: null,
     highlighted: true,
+    audience: "Para uso diário",
+    variantes: [
+      { periodo: "mensal", label: "Mensal", price: "R$ 69,99", period: "/mês", badge: "Recomendado" },
+      { periodo: "trimestral", label: "3 meses", price: "R$ 189,99", period: "/3 meses", note: "R$ 63,33 por mês · economia de R$ 19,98", badge: "Economize 9%" },
+      { periodo: "semestral", label: "6 meses", price: "R$ 349,99", period: "/6 meses", note: "R$ 58,33 por mês · economia de R$ 69,95", badge: "Economize 17%" },
+      { periodo: "anual", label: "12 meses", price: "R$ 629,99", period: "/12 meses", note: "R$ 52,50 por mês · economia de R$ 209,89", badge: "Economize 25%" },
+    ],
   },
   {
-    name: "Pro Trimestral",
-    description: "3 meses de Pro, para testar com calma",
-    price: "R$ 189,99",
-    period: "/3 meses",
-    features: ["Tudo do Pro mensal", "Equivale a R$ 63,33 por mês", "Economia de R$ 19,98 no trimestre"],
-    cta: "Assinar o trimestral",
-    href: "/dashboard/planos",
+    id: "max",
+    name: "Max",
+    description: "Para escritórios e volume alto de memoriais",
+    price: "R$ 149,99",
+    period: "/mês",
+    features: ["Até 500 memoriais por mês", "Tudo do Pro", "Processamento em lote (vários PDFs, saída em ZIP)", "IA de conferência: relê e valida o fechamento"],
+    cta: "Assinar o Max",
+    href: null,
     highlighted: false,
-    periodo: "trimestral",
-    badge: "Economize 9%",
-  },
-  {
-    name: "Pro Semestral",
-    description: "6 meses de Pro com desconto, para uso contínuo",
-    price: "R$ 349,99",
-    period: "/6 meses",
-    features: ["Tudo do Pro mensal", "Equivale a R$ 58,33 por mês", "Economia de R$ 69,95 no semestre"],
-    cta: "Assinar o semestral",
-    href: "/dashboard/planos",
-    highlighted: false,
-    periodo: "semestral",
-    badge: "Economize 17%",
-  },
-  {
-    name: "Pro Anual",
-    description: "12 meses de Pro pelo menor preço por mês",
-    price: "R$ 599,99",
-    period: "/12 meses",
-    features: ["Tudo do Pro mensal", "Equivale a R$ 50,00 por mês", "Economia de R$ 239,89 no ano"],
-    cta: "Assinar o anual",
-    href: "/dashboard/planos",
-    highlighted: false,
-    periodo: "anual",
-    badge: "Economize 29%",
-    audience: "Melhor custo-benefício",
+    audience: "Volume alto",
   },
 ]
 
@@ -88,24 +73,24 @@ export function PricingSection({
   const Heading = headingLevel
 
   const glowPlans: GlowPlan[] = plans.map((plan) => {
-    const tipo = plan.periodo || plan.highlighted ? "pro" : "free"
-    const isCurrentPlan = currentPlan === tipo
-    const showCurrent = compact && isCurrentPlan
-    const ehPro = tipo === "pro"
+    const ehPago = plan.id !== "free"
+    const isCurrentPlan = currentPlan === (ehPago ? "pro" : "free") && plan.id !== "max"
+    const showCurrent = compact && isCurrentPlan && !ehPago
     return {
-      id: plan.periodo ? `pro-${plan.periodo}` : tipo,
+      id: plan.id,
       name: plan.name,
-      audience: plan.audience ? plan.audience : plan.periodo ? "Plano prolongado" : isCurrentPlan && ehPro ? "Plano atual" : plan.highlighted ? "Para uso diário" : "Para começar",
+      audience: plan.audience,
       description: plan.description,
-      price: plan.highlighted && isCurrentPlan ? "Ativo" : plan.price,
+      price: plan.price,
       period: plan.period,
       features: plan.features,
-      checkout: ehPro,
-      periodo: plan.periodo ?? "mensal",
-      cta: ehPro ? (isCurrentPlan ? "Renovar" + (plan.periodo ? ` (${plan.periodo})` : " o Pro") : plan.cta) : showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
-      href: !ehPro && plan.href && !showCurrent ? (compact ? "/dashboard" : plan.href) : null,
+      checkout: ehPago,
+      nivel: plan.id === "max" ? "max" : "pro",
+      periodo: "mensal",
+      variantes: plan.variantes,
+      cta: ehPago ? (currentPlan === "pro" && plan.id === "pro" ? "Renovar o Pro" : plan.cta) : showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
+      href: !ehPago && plan.href && !showCurrent ? (compact ? "/dashboard" : plan.href) : null,
       featured: plan.highlighted,
-      badge: plan.badge ?? (plan.highlighted && !isCurrentPlan ? "Recomendado" : undefined),
     }
   })
 

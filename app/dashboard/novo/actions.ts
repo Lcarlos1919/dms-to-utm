@@ -48,7 +48,7 @@ export async function createProject(input: CreateProjectInput): Promise<CreatePr
 
   const usage = await getUsageStatus(userId)
   if (!usage.canCreateMemorials) return { ok: false, error: "A criação de memoriais está bloqueada para esta conta." }
-  if (!usage.canCreate) return { ok: false, error: "Você atingiu o limite do plano Grátis.", limitReached: true }
+  if (!usage.canCreate) return { ok: false, error: usage.plano === "pro" ? `Você chegou ao limite de ${usage.limiteMes} memoriais deste mês. Ele renova no dia 1º.` : "Você atingiu o limite do plano Grátis.", limitReached: true }
   const supabase = createAdminClient()
   const projectId = crypto.randomUUID()
   const storagePath = `${userId}/${projectId}/arquivo.pdf`

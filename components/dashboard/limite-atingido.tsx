@@ -3,7 +3,7 @@ import { AssinarButton } from "@/components/assinatura/assinar-button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 const linhas: { recurso: string; gratis: string; pro: string }[] = [
-  { recurso: "Memoriais", gratis: "3 no total", pro: "Sem limite" },
+  { recurso: "Memoriais", gratis: "3 no total", pro: "100 por mês (Max: 500)" },
   { recurso: "Exportar XLSX, DXF e KML", gratis: "Sim, sem marca d'água", pro: "Sim, ilimitado" },
   { recurso: "Memorial escaneado (OCR) e azimute", gratis: "Dentro dos 3", pro: "Sim" },
   { recurso: "Suporte", gratis: "Chat", pro: "Chat" },
