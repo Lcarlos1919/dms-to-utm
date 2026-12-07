@@ -94,16 +94,67 @@ export function relatorioPoligonal(segs: Segmento[], memorial: Declarados, plant
   return { calculavel: true, perimetroM: pol.perimetro, fechamentoM: pol.fechamentoLinear, precisao: prec, areaHa: pol.areaHa, checks, situacao: pior === 2 ? 'erro' : pior === 1 ? 'atencao' : 'ok' };
 }
 
-/** Confere lote e gleba entre memorial e planta (pelo número inicial do lote; gleba sem diferenciar maiúsculas/zeros à esquerda). */
-export function conferirIdentificacao(memorial: { lote?: string; gleba?: string }, planta: RodapePlanta): Check[] {
+/** Dados de identificação de cada documento, como o leitor os entregou. */
+export interface IdentDoc { lote?: string; gleba?: string; areaHa?: number; perimetroM?: number }
+
+/**
+ * Confere memorial × planta: lote, gleba, área e perímetro. Separa "não conferem" (status erro: os dois foram lidos e diferem)
+ * de "não foi possível ler" (sem_dado: um dos documentos não trouxe o campo, então a comparação é inconclusiva).
+ */
+export function conferirIdentificacao(memorial: IdentDoc, planta: RodapePlanta): Check[] {
   const n = (s?: string) => /^\d+/.exec(s ?? '')?.[0]?.replace(/^0+/, '');
   const g = (s?: string) => (s ?? '').toUpperCase().replace(/^0+/, '');
+  const faltou = (a?: unknown, b?: unknown) => (a == null || a === '') && (b == null || b === '') ? 'nem no memorial nem na planta' : (a == null || a === '') ? 'no memorial' : 'na planta';
   const out: Check[] = [];
-  out.push(!memorial.lote || !planta.lote
-    ? { id: 'lote_planta', rotulo: 'Lote × planta', status: 'sem_dado', detalhe: 'Lote não lido em um dos documentos.' }
-    : { id: 'lote_planta', rotulo: 'Lote × planta', status: memorial.lote.toUpperCase() === planta.lote.toUpperCase() ? 'ok' : n(memorial.lote) === n(planta.lote) ? 'atencao' : 'erro', detalhe: `Memorial: ${memorial.lote}; planta: ${planta.lote}.` });
-  out.push(!memorial.gleba || !planta.gleba
-    ? { id: 'gleba_planta', rotulo: 'Gleba × planta', status: 'sem_dado', detalhe: 'Gleba não lida em um dos documentos.' }
-    : { id: 'gleba_planta', rotulo: 'Gleba × planta', status: g(memorial.gleba) === g(planta.gleba) ? 'ok' : 'erro', detalhe: `Memorial: ${memorial.gleba}; planta: ${planta.gleba}.` });
+  const vazio = (v: unknown) => v == null || v === '';
+  if (vazio(memorial.lote) || vazio(planta.lote)) {
+    out.push({ id: 'lote_planta', rotulo: 'Lote × planta', status: 'sem_dado', detalhe: `Não foi possível ler o lote ${faltou(memorial.lote, planta.lote)}; não dá para comparar.` });
+  } else {
+    const igual = memorial.lote!.toUpperCase() === planta.lote!.toUpperCase();
+    out.push({ id: 'lote_planta', rotulo: 'Lote × planta', status: igual ? 'ok' : n(memorial.lote) === n(planta.lote) ? 'atencao' : 'erro', detalhe: igual ? `Lote ${memorial.lote} nos dois documentos.` : `NÃO CONFEREM: memorial é do lote ${memorial.lote}; planta é do lote ${planta.lote}.` });
+  }
+  if (vazio(memorial.gleba) || vazio(planta.gleba)) {
+    out.push({ id: 'gleba_planta', rotulo: 'Gleba × planta', status: 'sem_dado', detalhe: `Não foi possível ler a gleba ${faltou(memorial.gleba, planta.gleba)}; não dá para comparar.` });
+  } else {
+    const igual = g(memorial.gleba) === g(planta.gleba);
+    out.push({ id: 'gleba_planta', rotulo: 'Gleba × planta', status: igual ? 'ok' : 'erro', detalhe: igual ? `Gleba ${memorial.gleba} nos dois documentos.` : `NÃO CONFEREM: memorial é da gleba ${memorial.gleba}; planta é da gleba ${planta.gleba}.` });
+  }
+  // Área e perímetro declarados nos dois documentos: diferença grande indica arquivos de lotes diferentes.
+  const dif = (a: number, b: number) => (Math.abs(a - b) / Math.max(a, b)) * 100;
+  const par = (id: string, rotulo: string, a: number | undefined, b: number | undefined, unid: string): Check => {
+    if (a == null || b == null) return { id, rotulo, status: 'sem_dado', detalhe: `Não foi possível ler ${a == null ? 'no memorial' : 'na planta'}; não dá para comparar.` };
+    const d = dif(a, b);
+    const fmt = (x: number) => x.toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+    return { id, rotulo, status: d <= 2 ? 'ok' : d <= 10 ? 'atencao' : 'erro', detalhe: d <= 2 ? `Memorial ${fmt(a)} ${unid}; planta ${fmt(b)} ${unid}.` : `${d > 10 ? 'NÃO CONFEREM: ' : ''}memorial ${fmt(a)} ${unid}; planta ${fmt(b)} ${unid} (diferença ${d.toFixed(1)}%).` };
+  };
+  out.push(par('area_docs', 'Área memorial × planta', memorial.areaHa, planta.areaHa, 'ha'));
+  out.push(par('perimetro_docs', 'Perímetro memorial × planta', memorial.perimetroM, planta.perimetroM, 'm'));
   return out;
+}
+
+export interface ResumoDocumentos {
+  /** divergente: os documentos não combinam; inconclusivo: nada pôde ser comparado; ok: combinam. */
+  situacao: 'ok' | 'divergente' | 'inconclusivo';
+  titulo: string;
+  motivos: string[];
+  orientacao: string;
+}
+
+/** Resume a conferência de identificação em um veredito claro para o usuário. */
+export function resumoDocumentos(checks: Check[]): ResumoDocumentos {
+  const id = (k: string) => checks.find((c) => c.id === k);
+  const lote = id('lote_planta'), gleba = id('gleba_planta'), area = id('area_docs'), per = id('perimetro_docs');
+  const idErro = [lote, gleba].filter((c) => c?.status === 'erro') as Check[];
+  // Área e perímetro só condenam juntos: um dos dois pode ser erro de OCR da planta.
+  const medidasErro = area?.status === 'erro' && per?.status === 'erro';
+  if (idErro.length || medidasErro) {
+    const motivos = [...idErro, ...(medidasErro ? [area!, per!] : [])].map((c) => `${c.rotulo}: ${c.detalhe}`);
+    return { situacao: 'divergente', titulo: 'O memorial e a planta parecem ser de lotes diferentes', motivos, orientacao: 'Envie novamente os dois arquivos do mesmo lote. Se eles estão certos e foi só erro de leitura, corrija os campos abaixo e marque a confirmação.' };
+  }
+  const oks = checks.filter((c) => c.status === 'ok').length;
+  const sem = checks.filter((c) => c.status === 'sem_dado');
+  if (oks === 0) {
+    return { situacao: 'inconclusivo', titulo: 'Não foi possível conferir se a planta é do mesmo lote do memorial', motivos: sem.map((c) => `${c.rotulo}: ${c.detalhe}`), orientacao: 'Isso não quer dizer que estejam errados. Preencha lote e gleba abaixo e confira a planta visualmente antes de confirmar.' };
+  }
+  return { situacao: 'ok', titulo: 'Memorial e planta conferem', motivos: sem.map((c) => `${c.rotulo}: ${c.detalhe}`), orientacao: '' };
 }

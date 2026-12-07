@@ -11,7 +11,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { num } from "@/lib/vertix-core/angulos"
 import type { Segmento } from "@/lib/vertix-core/memorial"
-import { conferirIdentificacao, lerAnguloLivre, relatorioPoligonal, textoAzimute, textoPrecisao, validarSegmentos, type Check } from "@/lib/vertix-core/revisao"
+import { conferirIdentificacao, lerAnguloLivre, relatorioPoligonal, textoAzimute, resumoDocumentos, textoPrecisao, validarSegmentos, type Check } from "@/lib/vertix-core/revisao"
 import { FUSO_PADRAO, type AzimuteDados, type AzimuteStatus } from "@/lib/azimute/tipos"
 
 interface Linha {
@@ -114,8 +114,14 @@ export function AzimuteRevisao({
     () => relatorioPoligonal(segmentos, { areaHa: areaDeclarada, perimetroM: perimetroDeclarado }, planta),
     [segmentos, areaDeclarada, perimetroDeclarado, planta],
   )
-  const identificacao = useMemo(() => conferirIdentificacao({ lote, gleba }, planta), [lote, gleba, planta])
-  const podeConfirmar = problemas.length === 0 && relatorio.calculavel && relatorio.situacao !== "erro" && conferi && ocupado === null
+  const identificacao = useMemo(
+    () => conferirIdentificacao({ lote, gleba, areaHa: areaDeclarada, perimetroM: perimetroDeclarado }, planta),
+    [lote, gleba, areaDeclarada, perimetroDeclarado, planta],
+  )
+  const docs = useMemo(() => resumoDocumentos(identificacao), [identificacao])
+  const [mesmoLote, setMesmoLote] = useState(false)
+  const bloqueadoPorDocs = docs.situacao === "divergente" && !mesmoLote
+  const podeConfirmar = problemas.length === 0 && relatorio.calculavel && relatorio.situacao !== "erro" && conferi && !bloqueadoPorDocs && ocupado === null
   const valoresValidos = linhas.every((l) => l.azimute !== null && lerNumero(l.distanciaTexto) !== undefined)
 
   async function chamar(metodo: "POST" | "PUT", corpo?: unknown) {
@@ -257,6 +263,31 @@ export function AzimuteRevisao({
     <div className="grid gap-6 xl:grid-cols-2">
       {dialog}
       <div className="space-y-6">
+        {docs.situacao !== "ok" && (
+          <div
+            role="alert"
+            className={`rounded-xl border p-4 ${docs.situacao === "divergente" ? "border-red-500/60 bg-red-500/10" : "border-amber-500/60 bg-amber-500/10"}`}
+          >
+            <div className="flex items-start gap-3">
+              {docs.situacao === "divergente"
+                ? <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden="true" />
+                : <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />}
+              <div className="space-y-2 text-sm">
+                <p className="font-semibold text-foreground">{docs.titulo}</p>
+                <ul className="list-disc space-y-1 pl-4 text-muted-foreground">
+                  {docs.motivos.map((m) => <li key={m}>{m}</li>)}
+                </ul>
+                <p className="text-muted-foreground">{docs.orientacao}</p>
+                {docs.situacao === "divergente" && (
+                  <label className="flex items-start gap-2 text-foreground">
+                    <input type="checkbox" className="mt-1" checked={mesmoLote} onChange={(e) => setMesmoLote(e.target.checked)} />
+                    <span>Conferi: os dois arquivos são do mesmo lote (a diferença é erro de leitura).</span>
+                  </label>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
         <DashboardCard>
           <div className="space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -385,7 +416,7 @@ export function AzimuteRevisao({
               )}
             </div>
             {!podeConfirmar && (
-              <p className="text-xs text-muted-foreground">Para confirmar: sem problemas na tabela, relatório sem erro e a caixa “Conferi” marcada.</p>
+              <p className="text-xs text-muted-foreground">Para confirmar: sem problemas na tabela, relatório sem erro e a caixa “Conferi” marcada.{bloqueadoPorDocs ? " Memorial e planta não conferem: troque os arquivos ou marque a confirmação de que são do mesmo lote." : ""}</p>
             )}
           </div>
         </DashboardCard>
