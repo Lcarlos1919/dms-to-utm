@@ -11,8 +11,6 @@ import { ProcessingRefresh } from "@/components/dashboard/processing-refresh"
 import { RetryProjectButton } from "@/components/dashboard/retry-project-button"
 import { SetupNotice } from "@/components/setup-notice"
 import { requireUser } from "@/lib/auth"
-import { getStaffContext } from "@/lib/admin-auth"
-import { DiagnosticoLeitura } from "@/components/admin/diagnostico-leitura"
 import { getMemorialPermissions } from "@/lib/profiles"
 import { ProjectDeleteButton } from "@/components/dashboard/project-delete-button"
 import { formatDate, statusLabels, type ProjectStatus } from "@/lib/format"
@@ -96,14 +94,6 @@ export default async function ProjetoPage({
     project.error_message = STALE_PROCESSING_MESSAGE
   }
 
-  // Painel técnico só para a equipe (admin): linha do tempo da leitura gravada em projects.diagnostico.
-  let diagnosticoAdmin: ReactNode = null
-  if (await getStaffContext().catch(() => null)) {
-    const { data: d } = await supabase.from("projects").select("diagnostico,status").eq("id", id).maybeSingle()
-    const eventos = (d?.diagnostico as { eventos?: never[] } | null)?.eventos
-    diagnosticoAdmin = <DiagnosticoLeitura projectId={id} status={d?.status} eventos={Array.isArray(eventos) ? eventos : []} />
-  }
-
   if (project.memorial_type === "azimute") {
     const [memorialUrl, plantaUrl] = await Promise.all(
       [project.source_pdf_path, project.planta_path].map(async (path: string | null) => {
@@ -180,7 +170,6 @@ export default async function ProjetoPage({
           <p role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">{project.error_message}</p>
         )}
         {conteudo}
-        {diagnosticoAdmin}
       </div>
     )
   }
