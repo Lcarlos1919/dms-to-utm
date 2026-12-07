@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server"
 import { ativarPro, encerrarPro } from "@/lib/plano"
-import { decidirAcao, diasDoPedido, escaparLike, hashEmailCompra, nivelDoPedido, valorCakto, verificarAssinaturaCakto } from "@/lib/vertix-core/cakto"
+import { decidirAcao, diasDoPedido, escaparLike, hashEmailCompra, nivelDoPedido, OFERTA_MAX_PADRAO, valorCakto, verificarAssinaturaCakto } from "@/lib/vertix-core/cakto"
 
 export const runtime = "nodejs"
 
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
       ofertaAnual: process.env.CAKTO_OFFER_ID_ANUAL?.trim(),
     })
 
-    const nivelPedido = nivelDoPedido({ ofertaId: dados.offer?.id ? String(dados.offer.id) : null, ofertaMax: process.env.CAKTO_OFFER_ID_MAX?.trim() })
+    const nivelPedido = nivelDoPedido({ ofertaId: dados.offer?.id ? String(dados.offer.id) : null, ofertaMax: process.env.CAKTO_OFFER_ID_MAX?.trim() || OFERTA_MAX_PADRAO })
 
     // Só o necessário fica guardado (sem dados pessoais do comprador).
     const { data: registro, error } = await db.from("billing_events").insert({

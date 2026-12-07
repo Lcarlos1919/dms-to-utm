@@ -2,7 +2,7 @@ import "server-only"
 
 import { randomBytes } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/server"
-import { OFERTAS_PRO, type PeriodoPlano } from "@/lib/vertix-core/cakto"
+import { OFERTAS_PRO, OFERTA_MAX_PADRAO, type PeriodoPlano } from "@/lib/vertix-core/cakto"
 
 export type { PeriodoPlano }
 
@@ -19,7 +19,7 @@ const ENV_URL: Record<PeriodoPlano, string> = {
 export async function criarLinkCheckout(userId: string, periodo: PeriodoPlano = "mensal", nivel: "pro" | "max" = "pro"): Promise<string | null> {
   // Trimestral e anual funcionam sem env: o checkout da Cakto é pay.cakto.com.br/<oferta>. Mensal e semestral seguem pelas env já existentes.
   // Max: só mensal, pelo link da oferta criada na Cakto (CAKTO_CHECKOUT_URL_MAX ou CAKTO_OFFER_ID_MAX).
-  const ofertaMax = process.env.CAKTO_OFFER_ID_MAX?.trim()
+  const ofertaMax = process.env.CAKTO_OFFER_ID_MAX?.trim() || OFERTA_MAX_PADRAO
   const urlMax = process.env.CAKTO_CHECKOUT_URL_MAX?.trim() || (ofertaMax ? `https://pay.cakto.com.br/${ofertaMax}` : undefined)
   const base = nivel === "max" ? urlMax : process.env[ENV_URL[periodo]]?.trim() || (periodo === "trimestral" || periodo === "anual" ? `https://pay.cakto.com.br/${OFERTAS_PRO[periodo].oferta}` : undefined)
   if (!base) return null
