@@ -12,7 +12,7 @@ export const runtime = "nodejs"
 
 const requestSchema = z.object({
   projectId: z.string().uuid(),
-  format: z.enum(["pdf", "xlsx", "dxf"]),
+  format: z.enum(["pdf", "planta", "xlsx", "dxf"]),
 })
 const SIGNED_URL_TTL_SECONDS = 60
 
@@ -33,6 +33,20 @@ export async function POST(request: Request) {
 
   if (projectError) return jsonError("Não foi possível carregar o projeto", 500)
   if (!project) return jsonError("Projeto não encontrado", 404)
+
+  if (format === "planta") {
+    // Só projetos de azimute têm planta; coluna da migração 005b.
+    const { data: row, error: plantaError } = await supabase.from("projects").select("planta_path").eq("id", projectId).maybeSingle()
+    const plantaPath = plantaError ? null : (row as { planta_path?: string | null } | null)?.planta_path
+    if (!plantaPath) return jsonError("Este projeto não tem planta", 404)
+    const baseName = project.original_filename?.replace(/\.pdf$/i, "") || project.name
+    const fileName = nomeArquivo(`${baseName}-planta`, "pdf")
+    const { data, error } = await supabase.storage
+      .from("memoriais")
+      .createSignedUrl(plantaPath, SIGNED_URL_TTL_SECONDS, { download: fileName })
+    if (error || !data?.signedUrl) return jsonError("Não foi possível preparar o download da planta", 500)
+    return Response.json({ url: data.signedUrl, expiresIn: SIGNED_URL_TTL_SECONDS })
+  }
 
   if (format === "pdf") {
     if (!project.source_pdf_path) return jsonError("O PDF original não está disponível", 404)

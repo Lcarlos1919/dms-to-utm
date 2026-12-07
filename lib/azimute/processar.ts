@@ -6,7 +6,7 @@ import { registrarUso, verificarCota } from "@/lib/plano"
 import { verticeParaLinha } from "@/lib/topocad-db/mapeamento"
 import { lonLatParaUtm } from "@/lib/vertix-core/utm"
 import { lonLatParaSirgas, utmParaSirgas, PRECISAO_DATUM_M, type DatumOrigem } from "@/lib/vertix-core/datum"
-import { conferirIdentificacao, relatorioPoligonal, validarSegmentos } from "@/lib/vertix-core/revisao"
+import { conferirIdentificacao, relatorioPoligonal, resumoDocumentos, validarSegmentos } from "@/lib/vertix-core/revisao"
 import { ErroLeitura, lerDocumentosDoProjeto } from "@/lib/azimute/ler-documentos"
 import { localizarNaBase } from "@/lib/azimute/base"
 import { montarVerticesDoProjeto } from "@/lib/azimute/vertices"
@@ -145,8 +145,8 @@ export async function continuarAzimute(
   else if (!relatorio.calculavel || relatorio.situacao === "erro") {
     const c = relatorio.checks.find((x) => x.status === "erro")
     motivoRevisao = `A conferência automática encontrou um erro${c ? ` (${c.rotulo}: ${c.detalhe})` : ""}. Revise a tabela.`
-  } else if (!opcoes.confirmadoPeloUsuario && identificacao.some((c) => c.status === "erro")) {
-    motivoRevisao = "Lote ou gleba do memorial não conferem com a planta. Revise a identificação."
+  } else if (!opcoes.confirmadoPeloUsuario && resumoDocumentos(identificacao).situacao === "divergente") {
+    motivoRevisao = `${resumoDocumentos(identificacao).titulo}. ${resumoDocumentos(identificacao).motivos[0] ?? ""} Envie os arquivos do mesmo lote ou confirme a revisão.`
   }
 
   if (motivoRevisao) {
