@@ -16,11 +16,15 @@ const csp = [
   "frame-ancestors 'self'",
 ].join("; ")
 
+if (process.env.VERCEL_ENV === "production" && !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+  throw new Error("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ausente: o build de produção não pode usar a instância de teste do Clerk.")
+}
+
 const nextConfig = {
   // Somente valores públicos: tudo aqui é embutido no bundle do navegador.
   env: {
-    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:
-      process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "pk_test_YWJvdmUtb3JjYS04NzA5LmNsZXJrLmFjY291bnRzLmRldiQ",
+    // Sem chave de teste como reserva: em produção a variável é obrigatória (ver verificação abaixo).
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "",
     NEXT_PUBLIC_CLERK_SIGN_IN_URL: process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL ?? "/sign-in",
     NEXT_PUBLIC_CLERK_SIGN_UP_URL: process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL ?? "/sign-up",
     NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL:
