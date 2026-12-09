@@ -5,6 +5,7 @@ import { reconstruirLinhas } from "./texto";
 import { arredondar3, descobrirEpsgUtm, fusoUtm, geograficasParaUtm, montarCrs } from "./utm";
 import { calcularGeometria } from "./geometria";
 import { distanciaGeodesica } from "./geodesia";
+import { separarPartes } from "./partes";
 import { avisoFusoDiferente, detectarParametrosMemorial } from "./detectar-parametros";
 
 /**
@@ -174,6 +175,27 @@ export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): Resulta
     if (prosa.vertices.length) {
       return processarVertices(prosa.vertices, opcoesFuso, [...parametros.avisos, ...avisos, ...prosa.avisos]);
     }
+  }
+  const partes = separarPartes(vertices);
+  if (partes.length > 1) {
+    const escolhida = Math.min(Math.max(opcoes.parte ?? 1, 1), partes.length);
+    const resultado = processarVertices(partes[escolhida - 1]!, opcoesFuso, [...parametros.avisos, ...avisos]);
+    const resumo = partes
+      .map((p, i) => {
+        const r = processarVertices(p, opcoesFuso);
+        return `parte ${i + 1}: ${p.length} vértices${r.ok ? `, ${r.geometria.areaHa.toFixed(4).replace(".", ",")} ha` : ""}`;
+      })
+      .join("; ");
+    return {
+      ...resultado,
+      avisos: [
+        {
+          codigo: "MEMORIAL_MULTIPARTE",
+          mensagem: `O memorial tem ${partes.length} partes (${resumo}). Foi processada a parte ${escolhida}; envie as demais como projetos separados.`,
+        },
+        ...resultado.avisos,
+      ],
+    };
   }
   return processarVertices(vertices, opcoesFuso, [...parametros.avisos, ...avisos]);
 }

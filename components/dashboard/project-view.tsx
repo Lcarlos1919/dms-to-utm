@@ -7,6 +7,7 @@ import { saveProjectVertices } from "@/app/dashboard/novo/actions"
 import { DashboardCard } from "@/components/dashboard/dashboard-card"
 import { ProjectAlerts } from "@/components/dashboard/project-alerts"
 import { ExportButton } from "@/components/dashboard/export-button"
+import { AbrirNoMapa } from "@/components/dashboard/abrir-no-mapa"
 import { displayDatum } from "@/lib/project-status"
 import { resolveKmlCrs } from "@/lib/export/kml-availability"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -188,6 +189,13 @@ export function ProjectView({
             format="kml"
             disabled={!canExport || !kmlCrs.ok}
             disabledReason={canExport && !kmlCrs.ok ? kmlCrs.message : undefined}
+            onError={setExportError}
+          />
+          <AbrirNoMapa
+            projectId={projectId}
+            vertices={vertices}
+            disabled={!canExport}
+            kmlDisponivel={kmlCrs.ok}
             onError={setExportError}
           />
         </div>

@@ -10,6 +10,36 @@ function fileNameFrom(disposition: string | null, fallback: string) {
   return match ? decodeURIComponent(match[1]) : fallback
 }
 
+/** Baixa o arquivo exportado do projeto. Devolve true se o download começou. */
+export async function baixarExportacao(
+  projectId: string,
+  format: ExportFormat,
+  onError: (message: string | null) => void,
+): Promise<boolean> {
+  onError(null)
+  try {
+    const response = await fetch(`/api/projetos/${projectId}/exportar?formato=${format}`)
+    if (!response.ok) {
+      const body = await response.json().catch(() => null)
+      onError(body?.erro?.mensagem ?? "Não foi possível exportar o arquivo.")
+      return false
+    }
+    const blob = await response.blob()
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = fileNameFrom(response.headers.get("Content-Disposition"), `projeto.${format}`)
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    return true
+  } catch {
+    onError("Não foi possível exportar o arquivo. Verifique sua conexão.")
+    return false
+  }
+}
+
 export function ExportButton({
   projectId,
   format,
@@ -28,26 +58,9 @@ export function ExportButton({
   const title = disabled ? disabledReason ?? "Processe o memorial antes de exportar." : undefined
 
   async function download() {
-    onError(null)
     setIsLoading(true)
     try {
-      const response = await fetch(`/api/projetos/${projectId}/exportar?formato=${format}`)
-      if (!response.ok) {
-        const body = await response.json().catch(() => null)
-        onError(body?.erro?.mensagem ?? "Não foi possível exportar o arquivo.")
-        return
-      }
-      const blob = await response.blob()
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement("a")
-      link.href = url
-      link.download = fileNameFrom(response.headers.get("Content-Disposition"), `projeto.${format}`)
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
-    } catch {
-      onError("Não foi possível exportar o arquivo. Verifique sua conexão.")
+      await baixarExportacao(projectId, format, onError)
     } finally {
       setIsLoading(false)
     }

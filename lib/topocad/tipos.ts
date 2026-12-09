@@ -12,6 +12,7 @@ export type CodigoAviso =
   | "CORRECAO_AUTOMATICA"
   | "SUSPEITA_DISTANCIA"
   | "POLIGONO_ABERTO"
+  | "MEMORIAL_MULTIPARTE"
   | "CODIGO_DUPLICADO"
   | "MULTIPLOS_FUSOS"
   | "LINHA_NAO_RECONHECIDA"
@@ -87,6 +88,8 @@ export interface OpcoesMotor {
   /** Fusos aceitos (hemisfério Sul). Padrão 18 a 25. */
   fusoMin?: number;
   fusoMax?: number;
+  /** Memorial com várias partes (PARTE 01, 02...): qual processar (1 = primeira). */
+  parte?: number;
 }
 
 export type ResultadoMotor =
