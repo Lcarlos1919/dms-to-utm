@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next"
 import { Manrope } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { ClerkProvider } from "@clerk/nextjs"
+import { ptBR } from "@clerk/localizations"
 import { clerkPublishableKey } from "@/lib/clerk-env"
 import { LenisProvider } from "@/components/providers/lenis-provider"
 import "leaflet/dist/leaflet.css"
@@ -16,9 +17,17 @@ const manrope = Manrope({
 const description =
   "Envie o memorial descritivo, converta DMS para UTM automaticamente, confira o polígono e exporte planilha e DXF para o AutoCAD. Sem retrabalho manual."
 
+/** Clerk todo em português (pt-BR), com títulos próprios nas telas de entrada e cadastro. */
 const clerkLocalization = {
-  signIn: { start: { title: "Entrar no Vertix" } },
-  signUp: { start: { title: "Criar conta no Vertix" } },
+  ...ptBR,
+  signIn: {
+    ...ptBR.signIn,
+    start: { ...ptBR.signIn?.start, title: "Entrar no Vertix", subtitle: "Acesse seus projetos e memoriais." },
+  },
+  signUp: {
+    ...ptBR.signUp,
+    start: { ...ptBR.signUp?.start, title: "Criar conta no Vertix", subtitle: "Comece grátis, com 3 memoriais." },
+  },
 }
 
 export const metadata: Metadata = {
