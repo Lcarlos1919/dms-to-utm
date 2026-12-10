@@ -44,12 +44,17 @@ export function urlGeoportal(e: Enquadramento, camadas: readonly string[]): stri
 
 /** Google Earth Web: câmera em @lat,lon,altitude a, distância d (inclinação 0: vista de cima). */
 export function urlGoogleEarth(e: Enquadramento): string {
-  const dist = Math.round(Math.max(e.diagonalM * 2.2, 300))
+  const dist = Math.round(Math.max(e.diagonalM * 2.2, 400))
   return `https://earth.google.com/web/@${e.lat.toFixed(6)},${e.lon.toFixed(6)},0a,${dist}d,35y,0h,0t,0r`
 }
 
+// Verificado em 10/12/2026 no GeoPortal: o SIGLO desenha só contornos (transparente), então o satélite
+// continua visível. As camadas SIGEF vêm do GeoServer com estilo padrão de preenchimento cinza OPACO
+// (o link não consegue trocar o estilo), e cobrem o mosaico: parece "mapa cinza sem polígonos".
+// O ícone de filtro e o "(-)" são normais: filtros só existem para usuário logado. Por isso a
+// predefinição padrão usa só satélite + SIGLO; o SIGEF fica como opção avulsa, com aviso.
 export const PREDEFINICOES_GEOPORTAL = [
-  { id: "siglo-sigef", rotulo: "Satélite Google + SIGLO + SIGEF", camadas: [CAMADAS_GEOPORTAL.googleSatelite, CAMADAS_GEOPORTAL.siglo, CAMADAS_GEOPORTAL.sigefPrivado] },
-  { id: "sigef", rotulo: "Satélite Google + SIGEF (privado e público)", camadas: [CAMADAS_GEOPORTAL.googleSatelite, CAMADAS_GEOPORTAL.sigefPrivado, CAMADAS_GEOPORTAL.sigefPublico] },
-  { id: "siglo", rotulo: "Híbrido Google + SIGLO", camadas: [CAMADAS_GEOPORTAL.googleHibrido, CAMADAS_GEOPORTAL.siglo] },
+  { id: "siglo", rotulo: "Satélite Google + SIGLO (recomendado)", camadas: [CAMADAS_GEOPORTAL.googleSatelite, CAMADAS_GEOPORTAL.siglo] },
+  { id: "siglo-hibrido", rotulo: "Híbrido Google + SIGLO", camadas: [CAMADAS_GEOPORTAL.googleHibrido, CAMADAS_GEOPORTAL.siglo] },
+  { id: "sigef", rotulo: "Satélite + SIGEF (cinza opaco cobre o satélite)", camadas: [CAMADAS_GEOPORTAL.googleSatelite, CAMADAS_GEOPORTAL.sigefPrivado, CAMADAS_GEOPORTAL.sigefPublico] },
 ] as const
