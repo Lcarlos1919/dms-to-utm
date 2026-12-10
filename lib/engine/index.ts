@@ -28,7 +28,7 @@ class MemorialProcessingError extends Error {
   }
 }
 
-export async function processMemorial(projectId: string, userId: string): Promise<ProcessResult> {
+export async function processMemorial(projectId: string, userId: string, opcoes: { parte?: number } = {}): Promise<ProcessResult> {
   const db = createAdminClient()
   let { data: project, error: projectError } = await db
     .from("projects")
@@ -70,7 +70,9 @@ export async function processMemorial(projectId: string, userId: string): Promis
   }
 
   const isStale = isStaleProcessing(project.status, project.updated_at)
-  if (!isStale && !["draft", "error"].includes(project.status)) {
+  // Trocar a parte de um memorial com várias partes reprocessa um projeto já pronto (o uso do plano não conta de novo).
+  const estadosPermitidos = opcoes.parte ? ["draft", "error", "ready"] : ["draft", "error"]
+  if (!isStale && !estadosPermitidos.includes(project.status)) {
     return {
       ok: false,
       error: "PROJETO_EM_PROCESSAMENTO",
@@ -145,7 +147,7 @@ export async function processMemorial(projectId: string, userId: string): Promis
       // Texto como o motor recebeu (para diagnosticar o que o OCR leu). Limitado em tamanho.
       textoPorPagina: pages.map((p) => reconstruirLinhas(p).slice(0, 120).map((linha) => linha.slice(0, 240))),
     })
-    const result = processarPaginas(pages, {}, 2, avisosOcr.map((mensagem) => ({ codigo: "OCR_APLICADO" as const, mensagem })))
+    const result = processarPaginas(pages, opcoes.parte ? { parte: opcoes.parte } : {}, 2, avisosOcr.map((mensagem) => ({ codigo: "OCR_APLICADO" as const, mensagem })))
     registrar(
       diagnostico,
       "motor",
@@ -159,6 +161,10 @@ export async function processMemorial(projectId: string, userId: string): Promis
             contagens: contarPistas(pages.map((p) => reconstruirLinhas(p).join("\n")).join("\n")),
           },
     )
+
+    if (result.ok && result.partes) {
+      registrar(diagnostico, "partes", "info", `Memorial com ${result.partes.total} partes; processada a ${result.partes.escolhida}.`, { ...result.partes })
+    }
 
     // Sem coordenadas, mas com azimutes e distâncias: é um memorial por azimute.
     if (!result.ok && result.erro.codigo === "NENHUM_VERTICE") {

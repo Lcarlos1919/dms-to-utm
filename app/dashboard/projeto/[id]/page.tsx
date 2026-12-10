@@ -21,6 +21,8 @@ import { STALE_PROCESSING_MESSAGE, isStaleProcessing, staleProcessingCutoff } fr
 import { linhaParaVertice } from "@/lib/topocad-db/mapeamento"
 import { AzimuteRevisao } from "@/components/dashboard/azimute-revisao"
 import { AzimuteAncora } from "@/components/dashboard/azimute-ancora"
+import { ParteSeletor } from "@/components/dashboard/parte-seletor"
+import { AzimutePerguntas } from "@/components/dashboard/azimute-perguntas"
 import { AzimuteResumo } from "@/components/dashboard/azimute-resumo"
 import { AZIMUTE_STATUS, azimuteDadosSchema, type AzimuteStatus } from "@/lib/azimute/tipos"
 
@@ -178,6 +180,7 @@ export default async function ProjetoPage({
         {project.error_message && (
           <p role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">{project.error_message}</p>
         )}
+        {dados.success && <AzimutePerguntas projectId={project.id} perguntas={dados.data.perguntas ?? []} />}
         {conteudo}
       </div>
     )
@@ -190,6 +193,13 @@ export default async function ProjetoPage({
     .order("seq", { ascending: true })
 
   const vertices = (rows ?? []).map(linhaParaVertice)
+
+  // Memorial com várias partes: o motor registra "partes" no diagnóstico (sem coluna nova no banco).
+  let partes: { total: number; escolhida: number } | null = null
+  const { data: diag } = await supabase.from("projects").select("diagnostico").eq("id", id).eq("user_id", userId).maybeSingle()
+  const eventos = (diag?.diagnostico as { eventos?: Array<{ etapa: string; dados?: { total?: number; escolhida?: number } }> } | null)?.eventos ?? []
+  const ev = [...eventos].reverse().find((e) => e.etapa === "partes")
+  if (ev?.dados?.total && ev.dados.total > 1) partes = { total: ev.dados.total, escolhida: ev.dados.escolhida ?? 1 }
 
   return (
     <div className="space-y-6">
@@ -226,6 +236,7 @@ export default async function ProjetoPage({
           </div>
         </DashboardCard>
       )}
+      {partes && <ParteSeletor projectId={project.id} total={partes.total} escolhida={partes.escolhida} />}
       <ProjectView
         projectId={project.id}
         initialVertices={vertices}

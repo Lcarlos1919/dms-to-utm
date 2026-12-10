@@ -188,10 +188,11 @@ export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): Resulta
       .join("; ");
     return {
       ...resultado,
+      ...(resultado.ok ? { partes: { total: partes.length, escolhida } } : {}),
       avisos: [
         {
           codigo: "MEMORIAL_MULTIPARTE",
-          mensagem: `O memorial tem ${partes.length} partes (${resumo}). Foi processada a parte ${escolhida}; envie as demais como projetos separados.`,
+          mensagem: `O memorial tem ${partes.length} partes (${resumo}). Foi processada a parte ${escolhida}; escolha outra parte no projeto ou envie as demais como projetos separados.`,
         },
         ...resultado.avisos,
       ],
