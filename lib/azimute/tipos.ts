@@ -102,6 +102,13 @@ export const azimuteDadosSchema = z.object({
   revisadoEm: z.string().nullable(),
   // Etapas D2–D5 (opcionais: dados gravados pela D1 continuam válidos)
   fusoDeclarado: z.boolean().optional(),
+  /** Ambiguidades que o leitor não deve resolver sozinho (datum, fuso, parte). A UI de resposta vem numa fase seguinte. */
+  perguntas: z.array(z.object({
+    id: z.enum(["datum", "fuso", "parte"]),
+    texto: texto(300),
+    opcoes: z.array(z.object({ valor: texto(60), rotulo: texto(80), sugerida: z.boolean().optional() })).max(30),
+    impacto: texto(300),
+  })).max(5).optional(),
   coordenadaMemorial: coordenadaMemorialSchema.optional(),
   base: baseFundiariaSchema.nullable().optional(),
   candidatas: z.array(candidataSchema).max(10).optional(),
