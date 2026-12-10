@@ -10,6 +10,7 @@ import { llmSombraAtivo, lerComLLMSombra } from "@/lib/ocr/llm-sombra"
 import { compararLeituras } from "@/lib/vertix-core/auditoria-llm"
 import { geminiConfigurado, transcreverPaginasComGemini } from "@/lib/ocr/gemini"
 import { avisosDeFuso, fusoSugerido } from "@/lib/vertix-core/regioes"
+import { escolherMelhor } from "@/lib/vertix-core/candidatos"
 import { detectarAmbiguidades } from "@/lib/vertix-core/ambiguidades"
 import { FUSO_PADRAO, type AzimuteDados } from "@/lib/azimute/tipos"
 import { contarPistas, criarDiagnostico, registrar, resumirPilha, type Diagnostico } from "@/lib/engine/diagnostico"
@@ -143,7 +144,7 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
         fecha: lido2?.conferencia?.valido ?? false,
         ms: ms(),
       })
-      if (lido2 && (lido2.conferencia?.valido || !memorialLido || memorialLido.segmentos.length === 0)) {
+      if (lido2 && escolherMelhor([memorialLido, lido2]) === 1) {
         memorialTexto = precisa.texto
         memorialLido = lido2
         avisos.length = 0

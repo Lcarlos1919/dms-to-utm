@@ -7,10 +7,22 @@ import type { ItemTexto } from "@/lib/topocad/tipos"
 import { reconstruirLinhas } from "@/lib/topocad/texto"
 import { analisarPaginasComOcr, ErroOcr, ocrConfigurado } from "@/lib/ocr/azure-document-intelligence"
 import { ErroGemini, geminiConfigurado, transcreverPaginasComGemini } from "@/lib/ocr/gemini"
+import { MIN_CARACTERES_PAGINA as _MIN, ocrSubstituiNativo, situacaoDaPagina } from "@/lib/vertix-core/paginas-escaneadas"
 import { analisarPaginasComVision, ErroVision, visionConfigurado } from "@/lib/ocr/google-vision"
 
 /** Página com menos caracteres que isso é tratada como digitalizada (imagem). */
-const MIN_CARACTERES_PAGINA = 15
+const MIN_CARACTERES_PAGINA = _MIN
+
+// pdf.js OPS: 83 paintImageMaskXObject, 85 paintImageXObject, 86 paintInlineImageXObject.
+const OPS_IMAGEM = new Set([83, 85, 86])
+async function contarImagens(pdf: { getPage(n: number): Promise<{ getOperatorList(): Promise<{ fnArray: number[] }> }> }, n: number): Promise<number> {
+  try {
+    const ops = await (await pdf.getPage(n)).getOperatorList()
+    return ops.fnArray.filter((f) => OPS_IMAGEM.has(f)).length
+  } catch {
+    return 0
+  }
+}
 
 export class ErroPdf extends Error {
   constructor(
@@ -159,7 +171,16 @@ async function lerSemCache(bytes: Uint8Array, maxPaginas: number, ordem: Motor[]
   const textos = [...porPagina]
   while (textos.length < itens.length) textos.push("")
 
-  const semTexto = textos.map((t, i) => (temTexto(t) ? 0 : i + 1)).filter((n) => n > 0)
+  // Página com texto curto E imagem = carimbo sobre página escaneada: vai ao OCR, mas o nativo é mantido se o OCR não trouxer mais.
+  const nativos = [...textos]
+  const suspeitas = new Set<number>()
+  for (let i = 0; i < textos.length; i++) {
+    const chars = textos[i].replace(/\s+/g, "").length
+    if (chars >= MIN_CARACTERES_PAGINA && chars <= 700 && motoresDisponiveis(ordem).length > 0) {
+      if (situacaoDaPagina(chars, await contarImagens(pdf as never, i + 1)) === "suspeita_carimbo") suspeitas.add(i + 1)
+    }
+  }
+  const semTexto = textos.map((t, i) => (temTexto(t) && !suspeitas.has(i + 1) ? 0 : i + 1)).filter((n) => n > 0)
 
   // Texto nativo cobre tudo: custo zero de OCR.
   if (semTexto.length === 0) {
@@ -215,6 +236,14 @@ async function lerSemCache(bytes: Uint8Array, maxPaginas: number, ordem: Motor[]
       avisos.push(`Texto ${listar(lidas)} foi reconhecido por ${NOME_MOTOR[motor]} (digitalizada). Confira os números com o documento original.`)
     }
     restantes = restantes.filter((n) => !lidas.includes(n))
+  }
+  restantes = restantes.filter((n) => !suspeitas.has(n)) // suspeita sem OCR: o texto nativo já existe, não é falha
+  // Suspeitas de carimbo: se o OCR não trouxe bem mais que o nativo, fica o nativo.
+  for (const n of suspeitas) {
+    if (!ocrSubstituiNativo(nativos[n - 1], textos[n - 1])) {
+      textos[n - 1] = nativos[n - 1]
+      itens[n - 1] = extraido.items[n - 1]?.map((i) => ({ texto: i.str, x: i.x, y: i.y })) ?? []
+    }
   }
 
   if (restantes.length) {
