@@ -20,6 +20,8 @@ export type ProjectRow = {
   created_at: string
   memorial_type?: string | null
   azimute_status?: string | null
+  client_name?: string | null
+  registration?: string | null
 }
 
 /** Status mostrado na lista: memoriais por azimute dizem o que falta para ficarem prontos. */
@@ -37,11 +39,12 @@ const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 
 export function ProjectsTable({ projects, canDelete = false }: { projects: ProjectRow[]; canDelete?: boolean }) {
   const [busca, setBusca] = useState("")
+  const [cliente, setCliente] = useState("")
+  const clientes = useMemo(() => [...new Set(projects.map((p) => p.client_name).filter((c): c is string => Boolean(c)))].sort((a, b) => a.localeCompare(b, "pt-BR")), [projects])
   const filtrados = useMemo(() => {
     const termo = normalizar(busca)
-    if (!termo) return projects
-    return projects.filter((p) => normalizar(`${p.name} ${rotuloStatus(p)}`).includes(termo))
-  }, [projects, busca])
+    return projects.filter((p) => (!cliente || p.client_name === cliente) && (!termo || normalizar(`${p.name} ${rotuloStatus(p)} ${p.client_name ?? ""} ${p.registration ?? ""}`).includes(termo)))
+  }, [projects, busca, cliente])
 
   if (projects.length === 0) {
     return (
@@ -69,10 +72,16 @@ export function ProjectsTable({ projects, canDelete = false }: { projects: Proje
           aria-label="Pesquisar memoriais"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          placeholder="Pesquisar memoriais pelo nome ou status"
+          placeholder="Pesquisar pelo nome, status, cliente ou matrícula"
           className="pl-9"
         />
       </div>
+      {clientes.length > 0 && (
+        <select aria-label="Filtrar por cliente" value={cliente} onChange={(e) => setCliente(e.target.value)} className="h-9 rounded-md border border-border bg-card px-3 text-sm">
+          <option value="">Todos os clientes</option>
+          {clientes.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+      )}
 
       {filtrados.length === 0 ? (
         <Card><p className="py-8 text-center text-muted-foreground">Nenhum memorial encontrado para “{busca}”.</p></Card>
@@ -88,6 +97,9 @@ export function ProjectsTable({ projects, canDelete = false }: { projects: Proje
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2">
                     <span className="truncate font-medium">{project.name}</span>
+                    {(project.client_name || project.registration) && (
+                      <span className="hidden truncate text-xs text-muted-foreground lg:inline">{[project.client_name, project.registration && `mat. ${project.registration}`].filter(Boolean).join(" · ")}</span>
+                    )}
                     {project.memorial_type === "azimute" && <Badge variant="outline" className="shrink-0">Azimute</Badge>}
                   </div>
                   <StatusBadge status={project.status} label={rotulo} pendente={rotulo !== (statusLabels[project.status] ?? project.status)} />

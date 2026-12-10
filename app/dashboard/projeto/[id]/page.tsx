@@ -12,6 +12,7 @@ import { RetryProjectButton } from "@/components/dashboard/retry-project-button"
 import { SetupNotice } from "@/components/setup-notice"
 import { requireUser } from "@/lib/auth"
 import { situacaoDoPlano } from "@/lib/plano"
+import { ProjetoPasta } from "@/components/dashboard/projeto-pasta"
 import { getMemorialPermissions } from "@/lib/profiles"
 import { ProjectActions } from "@/components/dashboard/project-actions"
 import { ProjectDeleteButton } from "@/components/dashboard/project-delete-button"
@@ -103,6 +104,9 @@ export default async function ProjetoPage({
     project.status = "error"
     project.error_message = STALE_PROCESSING_MESSAGE
   }
+
+  // Cliente e matrícula (Max): consulta separada para não quebrar sem a migração 016.
+  const pasta = podeLaudo ? (await supabase.from("projects").select("client_name,registration").eq("id", project.id).maybeSingle()).data : null
 
   if (project.memorial_type === "azimute") {
     const [memorialUrl, plantaUrl] = await Promise.all(
@@ -239,6 +243,7 @@ export default async function ProjetoPage({
           </div>
         </DashboardCard>
       )}
+      {podeLaudo && pasta && <ProjetoPasta projectId={project.id} cliente={pasta.client_name ?? ""} matricula={pasta.registration ?? ""} />}
       {partes && <ParteSeletor projectId={project.id} total={partes.total} escolhida={partes.escolhida} />}
       <ProjectView
         projectId={project.id}
