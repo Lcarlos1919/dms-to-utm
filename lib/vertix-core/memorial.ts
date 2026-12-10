@@ -1,6 +1,7 @@
 import { DMS_SRC, dmsToDeg, norm360, num, rumoToAzimute } from './angulos';
 import { conferirPoligonal, lerTabelaPerimetro, lerTabelaTolerante, sugerirCorrecaoDigito, type Conferencia } from './tabela';
 import { normalizarOcr } from './ocr-normalizar';
+import { lerDeflexoes } from './deflexao';
 import { refinarLeitura, type DiagnosticoLeitura } from './camadas';
 
 export interface Segmento {
@@ -52,7 +53,19 @@ export function normalizaTexto(t: string): string {
 
 /** Lê o memorial: extratores (lerMemorialBase) + camadas de validação, reparo e confiança (camadas.ts). */
 export function lerMemorial(textoBruto: string): MemorialLido {
-  return refinarLeitura(textoBruto, lerMemorialBase(textoBruto));
+  const base = lerMemorialBase(textoBruto);
+  if (base.conferencia?.valido !== true && /defle(?:te|x[ãa]o)/i.test(textoBruto)) {
+    // Extração por deflexões ("deflete à direita"): só quando os extratores por azimute/rumo/tabela não fecharam e ela lê mais.
+    const defl = lerDeflexoes(normalizaTexto(normalizarOcr(textoBruto)));
+    if (defl.length > base.segmentos.length) {
+      base.avisos = [];
+      base.segmentos = defl;
+      base.inicio = defl[0].de;
+      base.conferencia = conferirPoligonal(defl, { perimetroM: base.perimetroM, areaHa: base.areaHa });
+      base.avisos.push('Descrição por deflexões: o azimute de cada lado foi calculado somando as deflexões ao azimute inicial. Confira no documento original.');
+    }
+  }
+  return refinarLeitura(textoBruto, base);
 }
 
 function lerMemorialBase(textoBruto: string): MemorialLido {

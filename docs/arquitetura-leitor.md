@@ -25,7 +25,8 @@ Base: o leitor por camadas atual (`docs/leitor-memoriais-camadas.md`) **fica**. 
 
 ## 3. Roadmap
 - **Fase 1 (este PR, segura, sem mudar a leitura nem a UI)**: fusos do Brasil como dado, perguntas estruturadas gravadas, suíte de regressão por dados.
-- **Fase 2**: tela para responder perguntas (datum → converte via `datum.ts`; fuso; escolha da parte). Seleção por pontuação entre candidatos. Página com carimbo: contar só páginas com dígitos/tabela como "texto" (senão OCR).
+- **Fase 2 (PR seguinte, feito)**: carimbo → OCR (`paginas-escaneadas.ts`: texto curto + imagem = suspeita; OCR só substitui o nativo se trouxer ≥1,5×), seleção por pontuação (`candidatos.ts`), deflexões (`deflexao.ts`, só quando os outros extratores não fecham), API `POST /api/projetos/[id]/azimute/perguntas` (`respostas.ts`). **Falta**: o componente de tela que chama essa API e a escolha de parte.
+- **Fase 2 (plano original)**: tela para responder perguntas (datum → converte via `datum.ts`; fuso; escolha da parte). Seleção por pontuação entre candidatos. Página com carimbo: contar só páginas com dígitos/tabela como "texto" (senão OCR).
 - **Fase 3**: rumo/deflexão e S/O na camada C2; Gemini como camada terciária **validada** por C3.
 - **Fase 4**: perfis por época/região vindos do banco (admin edita), datum por município/ano (ex.: antes de 2005 → SAD69 sugerido), base fundiária por UF (INTERMAT, ITERPA…).
 - **Fase 5**: ampliar a base de regressão (memoriais de MT e outros estados) e rodar em CI a cada mudança do leitor.

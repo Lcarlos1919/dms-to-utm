@@ -102,6 +102,7 @@ export const azimuteDadosSchema = z.object({
   revisadoEm: z.string().nullable(),
   // Etapas D2–D5 (opcionais: dados gravados pela D1 continuam válidos)
   fusoDeclarado: z.boolean().optional(),
+  datumEscolhido: texto(20).optional(),
   /** Ambiguidades que o leitor não deve resolver sozinho (datum, fuso, parte). A UI de resposta vem numa fase seguinte. */
   perguntas: z.array(z.object({
     id: z.enum(["datum", "fuso", "parte"]),
