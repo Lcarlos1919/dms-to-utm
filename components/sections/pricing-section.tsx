@@ -45,7 +45,7 @@ export function PricingSection({
     },
     {
       id: "max", name: CATALOGO.max.nome, audience: CATALOGO.max.publico, description: CATALOGO.max.descricao,
-      price: brl(149.99), period: "/mês", features: [...CATALOGO.max.recursos], emBreve: [...CATALOGO.max.emBreve], checkout: true, nivel: "max", periodo: "mensal",
+      price: brl(149.99), period: "/mês", features: [...CATALOGO.max.recursos], checkout: true, nivel: "max", periodo: "mensal",
       cta: currentPlan === "max" ? "Renovar o Max" : "Assinar o Max", href: null, featured: false,
     },
   ]
