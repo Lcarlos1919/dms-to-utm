@@ -11,6 +11,7 @@ import { ProcessingRefresh } from "@/components/dashboard/processing-refresh"
 import { RetryProjectButton } from "@/components/dashboard/retry-project-button"
 import { SetupNotice } from "@/components/setup-notice"
 import { requireUser } from "@/lib/auth"
+import { situacaoDoPlano } from "@/lib/plano"
 import { getMemorialPermissions } from "@/lib/profiles"
 import { ProjectActions } from "@/components/dashboard/project-actions"
 import { ProjectDeleteButton } from "@/components/dashboard/project-delete-button"
@@ -51,6 +52,7 @@ export default async function ProjetoPage({
   }
 
   const podeExcluir = (await getMemorialPermissions(userId).catch(() => ({ canDeleteMemorials: false }))).canDeleteMemorials
+  const podeLaudo = (await situacaoDoPlano(userId).catch(() => null))?.nivel === "max"
   const botoes = (nome: string, pdf: boolean, planta?: string | null) => (
     <>
       <ProjectActions projectId={id} name={nome} pdfHref={pdf ? `/api/projects/${id}/export/pdf` : null} plantaHref={planta} />
@@ -141,6 +143,7 @@ export default async function ProjetoPage({
               initialClosed={project.is_closed ?? null}
               initialClosureErrorM={project.closure_error_m === null ? null : Number(project.closure_error_m)}
               canExport
+              podeLaudo={podeLaudo}
             />
           )}
         </>
@@ -246,6 +249,7 @@ export default async function ProjetoPage({
         initialClosed={project.is_closed ?? null}
         initialClosureErrorM={project.closure_error_m === null ? null : Number(project.closure_error_m)}
         canExport={project.status === "ready"}
+        podeLaudo={podeLaudo}
       />
     </div>
   )
