@@ -60,7 +60,7 @@ const plans: Plan[] = [
   },
 ]
 
-/** Planos Grátis e Pro no estilo Glow Pricing (componente Framer recriado em React). */
+/** Planos Grátis, Pro e Max em tabela de colunas (mesmo visual da landing). */
 export function PricingSection({
   headingLevel = "h2",
   compact = false,
@@ -98,10 +98,14 @@ export function PricingSection({
     <section id="precos" className={cn(compact ? "w-full" : "scroll-mt-20 px-6 py-24")}>
       <div className={cn("mx-auto", "max-w-6xl")}>
         {!compact && (
-          <header className="mb-12 flex flex-col items-center text-center">
-            <GlowEyebrow>Preços</GlowEyebrow>
-            <Heading className="mt-5 mb-4 font-display text-4xl font-bold md:text-5xl">Preços simples e transparentes</Heading>
-            <p className="mx-auto max-w-xl text-balance text-lg text-muted-foreground">Sem taxas escondidas. Comece grátis e assine quando precisar de mais.</p>
+          <header className="mb-12 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
+            <div>
+              <GlowEyebrow>Preços</GlowEyebrow>
+              <Heading className="mt-5 text-balance font-display text-4xl leading-[1.05] font-bold md:text-5xl">
+                Preços simples e <span className="text-primary">transparentes</span>
+              </Heading>
+            </div>
+            <p className="max-w-md text-lg leading-relaxed text-muted-foreground">Sem taxas escondidas. Comece grátis e assine quando precisar de mais.</p>
           </header>
         )}
         <GlowPricing plans={glowPlans} />
