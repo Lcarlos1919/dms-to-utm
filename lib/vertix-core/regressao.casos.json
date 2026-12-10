@@ -1,0 +1,92 @@
+{
+  "incra:lote56": {
+    "formato": "tabela_lados",
+    "confianca": "baixa",
+    "segmentos": 28,
+    "fecha": false,
+    "lote": "56",
+    "gleba": "14",
+    "uf": "RO"
+  },
+  "incra:lote15": {
+    "formato": "tabela_lados",
+    "confianca": "alta",
+    "segmentos": 4,
+    "fecha": true,
+    "lote": "15",
+    "gleba": "05",
+    "uf": "RO"
+  },
+  "incra:lote20": {
+    "formato": "tabela_lados",
+    "confianca": "alta",
+    "segmentos": 3,
+    "fecha": true,
+    "lote": "20",
+    "gleba": "14",
+    "uf": "RO"
+  },
+  "incra:lote251": {
+    "formato": "tabela_lados",
+    "confianca": "media",
+    "segmentos": 16,
+    "fecha": true,
+    "lote": "251",
+    "gleba": "02A",
+    "uf": "RO"
+  },
+  "incra:lote123": {
+    "formato": "tabela_lados",
+    "confianca": "alta",
+    "segmentos": 4,
+    "fecha": true,
+    "lote": "123",
+    "gleba": "2A",
+    "uf": "RO"
+  },
+  "incra:lote505": {
+    "formato": "tabela_lados",
+    "confianca": "alta",
+    "segmentos": 5,
+    "fecha": true,
+    "lote": "505",
+    "gleba": "2A",
+    "uf": "RO"
+  },
+  "incra:lote180": {
+    "formato": "tabela_lados",
+    "confianca": "alta",
+    "segmentos": 7,
+    "fecha": true,
+    "lote": "180",
+    "gleba": "2A",
+    "uf": "RO"
+  },
+  "incra:lote147": {
+    "formato": "tabela_lados",
+    "confianca": "alta",
+    "segmentos": 4,
+    "fecha": true,
+    "lote": "147",
+    "gleba": "01",
+    "uf": "RO"
+  },
+  "ocr:lote07": {
+    "formato": "tabela_lados",
+    "confianca": "alta",
+    "segmentos": 4,
+    "fecha": true,
+    "lote": "07",
+    "gleba": "05",
+    "uf": "RO"
+  },
+  "ocr:lote56": {
+    "formato": "tabela_lados",
+    "confianca": "media",
+    "segmentos": 28,
+    "fecha": true,
+    "lote": "56",
+    "gleba": "14",
+    "uf": "RO"
+  }
+}

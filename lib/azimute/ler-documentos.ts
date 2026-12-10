@@ -10,6 +10,7 @@ import { llmSombraAtivo, lerComLLMSombra } from "@/lib/ocr/llm-sombra"
 import { compararLeituras } from "@/lib/vertix-core/auditoria-llm"
 import { geminiConfigurado, transcreverPaginasComGemini } from "@/lib/ocr/gemini"
 import { avisosDeFuso, fusoSugerido } from "@/lib/vertix-core/regioes"
+import { detectarAmbiguidades } from "@/lib/vertix-core/ambiguidades"
 import { FUSO_PADRAO, type AzimuteDados } from "@/lib/azimute/tipos"
 import { contarPistas, criarDiagnostico, registrar, resumirPilha, type Diagnostico } from "@/lib/engine/diagnostico"
 
@@ -254,6 +255,16 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
     lidoEm: new Date().toISOString(),
     revisadoEm: null,
     fusoDeclarado,
+    perguntas: memorial
+      ? detectarAmbiguidades({
+          formato: memorial.leitura?.formato ?? "sem_geometria",
+          datumDeclarado: coord?.datum ?? memorial.leitura?.datumDeclarado,
+          uf: memorial.uf,
+          fuso,
+          fusoDeclarado,
+          temCoordenadas: Boolean(coord),
+        })
+      : [],
     ...(coord ? { coordenadaMemorial: coord } : {}),
     base: null,
     candidatas: [],
