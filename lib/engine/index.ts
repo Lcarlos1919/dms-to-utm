@@ -9,6 +9,7 @@ import { ErroApp, extrairItensComOcr } from "@/lib/pdf/extrair-itens"
 import { processarPaginas, reconstruirLinhas, type ResultadoMotor } from "@/lib/topocad"
 import { processarAzimute, type EtapaAzimute } from "@/lib/azimute/processar"
 import { lerMemorial } from "@/lib/vertix-core/memorial"
+import { ehPlantaSigef, lerRodapePlanta } from "@/lib/vertix-core/planta"
 import { projetoDoResultado, verticeParaLinha } from "@/lib/topocad-db/mapeamento"
 import { contarPistas, criarDiagnostico, gravarDiagnostico, registrar, resumirPilha } from "@/lib/engine/diagnostico"
 
@@ -201,6 +202,15 @@ export async function processMemorial(projectId: string, userId: string, opcoes:
             ? { ok: true, azimute: true, etapa: r.etapa, message: r.mensagem }
             : { ok: false, error: r.codigo, message: r.mensagem, status: r.status }
         }
+      }
+    }
+
+    if (!result.ok && result.erro.codigo === "NENHUM_VERTICE") {
+      const textoPlanta = pages.map((p) => reconstruirLinhas(p).join("\n")).join("\n")
+      if (ehPlantaSigef(textoPlanta)) {
+        const rodape = lerRodapePlanta(textoPlanta)
+        registrar(diagnostico, "planta_detectada", "aviso", "Documento é uma planta do Sigef (sem tabela de vértices): peça o memorial.", { rodape })
+        throw new MemorialProcessingError("PLANTA_SEM_VERTICES", "Planta do Sigef sem vértices em texto.")
       }
     }
 

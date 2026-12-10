@@ -4,6 +4,7 @@ const MENSAGENS: Record<string, string> = {
   PDF_MUITO_GRANDE: "Este PDF é grande demais para processar. Envie um arquivo menor.",
   PDF_SEM_TEXTO: "Não encontrei texto neste PDF. Se for uma imagem digitalizada, tente de novo em instantes ou fale com o suporte.",
   NENHUM_VERTICE: "Não encontrei as coordenadas do perímetro neste memorial. Confira se o arquivo é o memorial descritivo completo.",
+  PLANTA_SEM_VERTICES: "Este PDF é uma planta do Sigef: ela traz só área e perímetro, e os vértices ficam no desenho (imagem), não em texto. Envie o memorial descritivo do mesmo lote; a planta pode ir junto para conferir a área.",
   PROJETO_NAO_ENCONTRADO: "Projeto não encontrado.",
   NAO_ENCONTRADO: "Projeto não encontrado.",
   PROJETO_EM_PROCESSAMENTO: "Este memorial já está sendo processado. Aguarde um pouco e atualize a página.",

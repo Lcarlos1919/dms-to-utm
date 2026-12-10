@@ -42,3 +42,27 @@ export function lerRodapePlanta(textoBruto: string): RodapePlanta {
   }
   return out;
 }
+
+/** Planta gerada pelo Sigef: só traz cabeçalho, área e perímetro. O desenho é imagem (sem vértices em texto). */
+export function ehPlantaSigef(texto: string): boolean {
+  const t = texto.replace(/\s+/g, ' ');
+  return /Pe[çc]a t[ée]cnica pr[ée]via/i.test(t) || /esta planta foi gerada automaticamente pelo Sigef/i.test(t);
+}
+
+export interface ConferenciaPlanta { ok: boolean; avisos: string[] }
+
+/** Confere área e perímetro da planta contra os do memorial do mesmo lote (parte única ou soma das partes).
+ *  Tolerâncias: área 2% (mín. 0,01 ha), perímetro 0,5% (mín. 1 m). Valor ausente não é conferido. */
+export function conferirPlantaComMemorial(planta: RodapePlanta, memorial: { areaHa?: number; perimetroM?: number }): ConferenciaPlanta {
+  const avisos: string[] = [];
+  const f = (v: number, d: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  if (planta.areaHa && memorial.areaHa) {
+    const tol = Math.max(0.01, planta.areaHa * 0.02);
+    if (Math.abs(planta.areaHa - memorial.areaHa) > tol) avisos.push(`Área da planta (${f(planta.areaHa, 4)} ha) difere da do memorial (${f(memorial.areaHa, 4)} ha): confira se são do mesmo lote.`);
+  }
+  if (planta.perimetroM && memorial.perimetroM) {
+    const tol = Math.max(1, planta.perimetroM * 0.005);
+    if (Math.abs(planta.perimetroM - memorial.perimetroM) > tol) avisos.push(`Perímetro da planta (${f(planta.perimetroM, 2)} m) difere do memorial (${f(memorial.perimetroM, 2)} m): confira se são do mesmo lote.`);
+  }
+  return { ok: avisos.length === 0, avisos };
+}
