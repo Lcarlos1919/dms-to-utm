@@ -3,10 +3,14 @@ import { processMemorial } from "@/lib/engine"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
 import { verificarLimiteOcr } from "@/lib/rate-limit"
 
+import { z } from "zod"
+
+const parteSchema = z.object({ parte: z.number().int().min(1).max(50).optional() })
+
 export const runtime = "nodejs"
 export const maxDuration = 60
 
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const userId = await identidadeApi()
   if (!userId) return erroApi(401, "NAO_AUTORIZADO", "Entre na sua conta.")
 
@@ -14,7 +18,9 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (!limite.ok) return erroApi(429, "LIMITE_PROCESSAMENTO", limite.mensagem)
 
   const { id } = await params
-  const processed = await processMemorial(id, userId)
+  const corpo = parteSchema.safeParse(await request.json().catch(() => ({})))
+  const parte = corpo.success ? corpo.data.parte : undefined
+  const processed = await processMemorial(id, userId, { parte })
   if (!processed.ok) return erroApi(processed.status, processed.error, processed.message)
   if ("azimute" in processed) {
     return Response.json({ ok: true, tipo: "azimute", etapa: processed.etapa, mensagem: processed.message })

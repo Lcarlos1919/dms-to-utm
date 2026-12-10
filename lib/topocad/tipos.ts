@@ -93,7 +93,7 @@ export interface OpcoesMotor {
 }
 
 export type ResultadoMotor =
-  | { ok: true; crs: Crs; vertices: Vertice[]; geometria: Geometria; avisos: Aviso[] }
+  | { ok: true; crs: Crs; vertices: Vertice[]; geometria: Geometria; avisos: Aviso[]; /** Memorial com várias partes: total e a processada. */ partes?: { total: number; escolhida: number } }
   | { ok: false; erro: ErroMotor; avisos: Aviso[] };
 
 /** Item de texto como o pdfjs/unpdf devolve (coordenadas da página, y cresce para cima). */
