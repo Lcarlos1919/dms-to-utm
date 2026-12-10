@@ -20,6 +20,7 @@ const description =
 /** Clerk todo em português (pt-BR), com títulos próprios nas telas de entrada e cadastro. */
 const clerkLocalization = {
   ...ptBR,
+  formFieldInputPlaceholder__signUpPassword: "Crie uma senha",
   signIn: {
     ...ptBR.signIn,
     start: { ...ptBR.signIn?.start, title: "Entrar no Vertix", subtitle: "Acesse seus projetos e memoriais." },
