@@ -61,6 +61,7 @@ export function ProjectView({
   initialClosed = null,
   initialClosureErrorM = null,
   canExport = true,
+  podeLaudo = false,
 }: {
   projectId: string
   initialVertices: Vertex[]
@@ -70,6 +71,8 @@ export function ProjectView({
   initialClosed?: boolean | null
   initialClosureErrorM?: number | null
   canExport?: boolean
+  /** Plano Max: libera o laudo de conferência em PDF. */
+  podeLaudo?: boolean
 }) {
   const [vertices, setVertices] = useState(initialVertices)
   const [exportError, setExportError] = useState<string | null>(null)
@@ -184,6 +187,13 @@ export function ProjectView({
         <div className="flex flex-wrap items-center gap-2">
           <ExportButton projectId={projectId} format="xlsx" disabled={!canExport} onError={setExportError} />
           <ExportButton projectId={projectId} format="dxf" disabled={!canExport} onError={setExportError} />
+          {podeLaudo ? (
+            <ExportButton projectId={projectId} format="laudo" disabled={!canExport} onError={setExportError} />
+          ) : (
+            <a href="/dashboard/planos" className="inline-flex items-center gap-2 rounded-full border border-dashed border-border px-4 py-2 text-sm text-muted-foreground hover:bg-accent">
+              Laudo PDF · plano Max
+            </a>
+          )}
           <ExportButton
             projectId={projectId}
             format="kml"

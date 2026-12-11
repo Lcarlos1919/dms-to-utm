@@ -5,6 +5,9 @@ import { erroApi, identidadeApi, nomeArquivo } from "@/lib/api/projetos"
 import { canUseFeature } from "@/lib/features"
 import { gerarDxf, gerarXlsx } from "@/lib/topocad"
 import { crsDoProjeto, linhaParaVertice } from "@/lib/topocad-db/mapeamento"
+import { situacaoDoPlano } from "@/lib/plano"
+import { conferir } from "@/lib/laudo/conferencia"
+import { gerarLaudoPdf } from "@/lib/laudo/pdf"
 import { azimuteDadosSchema } from "@/lib/azimute/tipos"
 
 export const runtime = "nodejs"
@@ -15,12 +18,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const { id } = await params
   const formato = new URL(request.url).searchParams.get("formato")
-  if (formato !== "xlsx" && formato !== "dxf" && formato !== "kml") {
-    return erroApi(400, "FORMATO_INVALIDO", "Use formato=xlsx, formato=dxf ou formato=kml.")
+  if (formato !== "xlsx" && formato !== "dxf" && formato !== "kml" && formato !== "laudo") {
+    return erroApi(400, "FORMATO_INVALIDO", "Use formato=xlsx, dxf, kml ou laudo.")
   }
 
   if (formato === "kml" && !(await canUseFeature(userId, "export_kml"))) {
     return erroApi(403, "RECURSO_INDISPONIVEL", "A exportação KML não está disponível para o seu plano.")
+  }
+
+  if (formato === "laudo" && (await situacaoDoPlano(userId)).nivel !== "max") {
+    return erroApi(403, "RECURSO_INDISPONIVEL", "O laudo de conferência faz parte do plano Max.")
   }
 
   const db = createAdminClient()
@@ -48,6 +55,28 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     .eq("project_id", id)
     .order("seq")
   const vertices = (rows ?? []).map(linhaParaVertice)
+
+  if (formato === "laudo") {
+    if (verticesError || vertices.length < 3) return erroApi(409, "VERTICES_INSUFICIENTES", "O projeto precisa de pelo menos três vértices para o laudo.")
+    const dmsParaGraus = (t: string) => {
+      const m = t.match(/(\d+)\D+(\d+)\D+(\d+(?:[.,]\d+)?)/)
+      return m ? Number(m[1]) + Number(m[2]) / 60 + Number(m[3].replace(",", ".")) / 3600 : null
+    }
+    const resultado = conferir(
+      vertices.map((v) => ({
+        codigo: v.codigo, vante: v.vante, este: v.este, norte: v.norte,
+        azimuteMemorial: dmsParaGraus(v.azimuteDms ?? ""), distanciaMemorial: Number(v.distancia ?? 0), editado: Boolean(v.editado),
+      })),
+    )
+    const pdf = await gerarLaudoPdf({
+      projeto: projeto.name, municipio, datum: projeto.datum ?? "Datum não informado",
+      fuso: projeto.utm_zone ? `Fuso ${projeto.utm_zone}${projeto.utm_hemisphere ?? ""}` : "Fuso não informado",
+      emitidoEm: new Date(), resultado,
+    })
+    return new Response(new Uint8Array(pdf), {
+      headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${nomeArquivo(`laudo-${projeto.name}`, "pdf")}"` },
+    })
+  }
 
   if (formato === "kml") {
     if (verticesError) return erroApi(500, "ERRO_BANCO", "Não foi possível carregar os vértices do projeto.")
