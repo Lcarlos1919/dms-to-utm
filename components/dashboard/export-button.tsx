@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Download, Loader2 } from "lucide-react"
 
-type ExportFormat = "xlsx" | "dxf" | "kml" | "laudo" | "geojson" | "csv" | "shp"
+type ExportFormat = "xlsx" | "dxf" | "kml" | "laudo" | "geojson" | "csv" | "shp" | "docx"
 
 function fileNameFrom(disposition: string | null, fallback: string) {
   const match = disposition?.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i)
@@ -54,7 +54,7 @@ export function ExportButton({
   onError: (message: string | null) => void
 }) {
   const [isLoading, setIsLoading] = useState(false)
-  const label = format === "laudo" ? "Laudo PDF" : format === "shp" ? "Shapefile" : format === "geojson" ? "GeoJSON" : `Exportar ${format.toUpperCase()}`
+  const label = format === "laudo" ? "Laudo PDF" : format === "docx" ? "Memorial DOCX" : format === "shp" ? "Shapefile" : format === "geojson" ? "GeoJSON" : `Exportar ${format.toUpperCase()}`
   const title = disabled ? disabledReason ?? "Processe o memorial antes de exportar." : undefined
 
   async function download() {

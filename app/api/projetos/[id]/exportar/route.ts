@@ -8,6 +8,7 @@ import { crsDoProjeto, linhaParaVertice } from "@/lib/topocad-db/mapeamento"
 import { situacaoDoPlano } from "@/lib/plano"
 import { conferir } from "@/lib/laudo/conferencia"
 import { arquivosShapefile, gerarCsv, gerarGeoJson, type MetaExport } from "@/lib/export/formatos"
+import { arquivosDocx } from "@/lib/export/memorial-docx"
 import { criarZip } from "@/lib/topocad/zip"
 import { gerarLaudoPdf } from "@/lib/laudo/pdf"
 import { azimuteDadosSchema } from "@/lib/azimute/tipos"
@@ -20,15 +21,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const { id } = await params
   const formato = new URL(request.url).searchParams.get("formato")
-  if (formato !== "xlsx" && formato !== "dxf" && formato !== "kml" && formato !== "laudo" && formato !== "geojson" && formato !== "csv" && formato !== "shp") {
-    return erroApi(400, "FORMATO_INVALIDO", "Use formato=xlsx, dxf, kml, laudo, geojson, csv ou shp.")
+  if (formato !== "xlsx" && formato !== "dxf" && formato !== "kml" && formato !== "laudo" && formato !== "geojson" && formato !== "csv" && formato !== "shp" && formato !== "docx") {
+    return erroApi(400, "FORMATO_INVALIDO", "Use formato=xlsx, dxf, kml, laudo, geojson, csv, shp ou docx.")
   }
 
   if (formato === "kml" && !(await canUseFeature(userId, "export_kml"))) {
     return erroApi(403, "RECURSO_INDISPONIVEL", "A exportação KML não está disponível para o seu plano.")
   }
 
-  if ((formato === "laudo" || formato === "geojson" || formato === "csv" || formato === "shp") && (await situacaoDoPlano(userId)).nivel !== "max") {
+  if ((formato === "laudo" || formato === "geojson" || formato === "csv" || formato === "shp" || formato === "docx") && (await situacaoDoPlano(userId)).nivel !== "max") {
     return erroApi(403, "RECURSO_INDISPONIVEL", "Este formato faz parte do plano Max.")
   }
 
@@ -77,6 +78,25 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     })
     return new Response(new Uint8Array(pdf), {
       headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${nomeArquivo(`laudo-${projeto.name}`, "pdf")}"` },
+    })
+  }
+
+  if (formato === "docx") {
+    if (verticesError || vertices.length < 3) return erroApi(409, "VERTICES_INSUFICIENTES", "O projeto precisa de pelo menos três vértices para o memorial.")
+    // Cliente e matrícula (migração 016): consulta separada, ignora erro se as colunas não existem.
+    const { data: pasta } = await db.from("projects").select("client_name,registration").eq("id", id).eq("user_id", userId).maybeSingle()
+    const docx = criarZip(
+      arquivosDocx(
+        vertices.map((v) => ({ nome: v.codigo, este: v.este, norte: v.norte, azimuteDms: v.azimuteDms ?? "", distanciaM: Number(v.distancia ?? 0), confrontacao: v.confrontacao ?? "" })),
+        {
+          projeto: projeto.name, municipio, cliente: pasta?.client_name ?? undefined, matricula: pasta?.registration ?? undefined,
+          datum: projeto.datum ?? "Datum não informado", fuso: projeto.utm_zone ? `Fuso ${projeto.utm_zone}${projeto.utm_hemisphere ?? ""}` : "Fuso não informado",
+          areaM2: Number(projeto.area_m2 ?? 0), perimetroM: Number(projeto.perimeter_m ?? 0), emitidoEm: new Date(),
+        },
+      ),
+    )
+    return new Response(new Uint8Array(docx), {
+      headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Content-Disposition": `attachment; filename="${nomeArquivo(`memorial-${projeto.name}`, "docx")}"` },
     })
   }
 

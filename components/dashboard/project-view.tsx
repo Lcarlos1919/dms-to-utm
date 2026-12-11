@@ -193,10 +193,11 @@ export function ProjectView({
               <ExportButton projectId={projectId} format="shp" disabled={!canExport} onError={setExportError} />
               <ExportButton projectId={projectId} format="geojson" disabled={!canExport} onError={setExportError} />
               <ExportButton projectId={projectId} format="csv" disabled={!canExport} onError={setExportError} />
+              <ExportButton projectId={projectId} format="docx" disabled={!canExport} onError={setExportError} />
             </>
           ) : (
             <a href="/dashboard/planos" className="inline-flex items-center gap-2 rounded-full border border-dashed border-border px-4 py-2 text-sm text-muted-foreground hover:bg-accent">
-              Laudo, Shapefile, GeoJSON e CSV · plano Max
+              Laudo, Shapefile, GeoJSON, CSV e DOCX · plano Max
             </a>
           )}
           <ExportButton

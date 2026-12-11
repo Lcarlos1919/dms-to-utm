@@ -60,8 +60,7 @@ export const CATALOGO = {
       "Laudo de conferência em PDF: fechamento, área e divergências lado a lado",
       "Exportação em Shapefile, GeoJSON e CSV de vértices",
       "Organização por cliente e matrícula, com busca e filtro",
+      "Memorial descritivo novo em DOCX, gerado dos vértices e pronto para editar",
     ],
-    /** Ainda não existem no app: mostrar só como "Em breve", nunca como benefício atual. */
-    emBreve: ["Memorial novo em DOCX a partir do existente"],
   },
 } as const
