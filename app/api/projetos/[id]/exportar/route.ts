@@ -7,6 +7,8 @@ import { gerarDxf, gerarXlsx } from "@/lib/topocad"
 import { crsDoProjeto, linhaParaVertice } from "@/lib/topocad-db/mapeamento"
 import { situacaoDoPlano } from "@/lib/plano"
 import { conferir } from "@/lib/laudo/conferencia"
+import { arquivosShapefile, gerarCsv, gerarGeoJson, type MetaExport } from "@/lib/export/formatos"
+import { criarZip } from "@/lib/topocad/zip"
 import { gerarLaudoPdf } from "@/lib/laudo/pdf"
 import { azimuteDadosSchema } from "@/lib/azimute/tipos"
 
@@ -18,16 +20,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const { id } = await params
   const formato = new URL(request.url).searchParams.get("formato")
-  if (formato !== "xlsx" && formato !== "dxf" && formato !== "kml" && formato !== "laudo") {
-    return erroApi(400, "FORMATO_INVALIDO", "Use formato=xlsx, dxf, kml ou laudo.")
+  if (formato !== "xlsx" && formato !== "dxf" && formato !== "kml" && formato !== "laudo" && formato !== "geojson" && formato !== "csv" && formato !== "shp") {
+    return erroApi(400, "FORMATO_INVALIDO", "Use formato=xlsx, dxf, kml, laudo, geojson, csv ou shp.")
   }
 
   if (formato === "kml" && !(await canUseFeature(userId, "export_kml"))) {
     return erroApi(403, "RECURSO_INDISPONIVEL", "A exportação KML não está disponível para o seu plano.")
   }
 
-  if (formato === "laudo" && (await situacaoDoPlano(userId)).nivel !== "max") {
-    return erroApi(403, "RECURSO_INDISPONIVEL", "O laudo de conferência faz parte do plano Max.")
+  if ((formato === "laudo" || formato === "geojson" || formato === "csv" || formato === "shp") && (await situacaoDoPlano(userId)).nivel !== "max") {
+    return erroApi(403, "RECURSO_INDISPONIVEL", "Este formato faz parte do plano Max.")
   }
 
   const db = createAdminClient()
@@ -75,6 +77,28 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     })
     return new Response(new Uint8Array(pdf), {
       headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${nomeArquivo(`laudo-${projeto.name}`, "pdf")}"` },
+    })
+  }
+
+  if (formato === "geojson" || formato === "csv" || formato === "shp") {
+    if (verticesError || vertices.length < 3) return erroApi(409, "VERTICES_INSUFICIENTES", "O projeto precisa de pelo menos três vértices para exportar.")
+    const vs = vertices.map((v) => ({ nome: v.codigo, este: v.este, norte: v.norte, azimuteDms: v.azimuteDms ?? "", distanciaM: Number(v.distancia ?? 0), confrontacao: v.confrontacao ?? "" }))
+    const base = { projeto: projeto.name, municipio, areaM2: Number(projeto.area_m2 ?? 0), perimetroM: Number(projeto.perimeter_m ?? 0), datum: projeto.datum ?? "" }
+    if (formato === "csv") {
+      return new Response(gerarCsv(vs, { ...base, zona: 0, hemisferio: "S" }), {
+        headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${nomeArquivo(projeto.name, "csv")}"` },
+      })
+    }
+    const resolucao = resolveKmlCrs(projeto.datum, projeto.utm_zone, projeto.utm_hemisphere)
+    if (!resolucao.ok) return erroApi(422, "CRS_INDISPONIVEL", resolucao.message.replace("KML indisponível", "Exportação indisponível"))
+    const meta: MetaExport = { ...base, zona: resolucao.crs.zone, hemisferio: resolucao.crs.hemisphere }
+    if (formato === "geojson") {
+      return new Response(gerarGeoJson(vs, meta), {
+        headers: { "Content-Type": "application/geo+json", "Content-Disposition": `attachment; filename="${nomeArquivo(projeto.name, "geojson")}"` },
+      })
+    }
+    return new Response(new Uint8Array(criarZip(arquivosShapefile(vs, meta))), {
+      headers: { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${nomeArquivo(`${projeto.name}-shapefile`, "zip")}"` },
     })
   }
 

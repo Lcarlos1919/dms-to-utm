@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Download, Loader2 } from "lucide-react"
 
-type ExportFormat = "xlsx" | "dxf" | "kml" | "laudo"
+type ExportFormat = "xlsx" | "dxf" | "kml" | "laudo" | "geojson" | "csv" | "shp"
 
 function fileNameFrom(disposition: string | null, fallback: string) {
   const match = disposition?.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i)
@@ -28,7 +28,7 @@ export async function baixarExportacao(
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
     link.href = url
-    link.download = fileNameFrom(response.headers.get("Content-Disposition"), `projeto.${format === "laudo" ? "pdf" : format}`)
+    link.download = fileNameFrom(response.headers.get("Content-Disposition"), `projeto.${format === "laudo" ? "pdf" : format === "shp" ? "zip" : format}`)
     document.body.appendChild(link)
     link.click()
     link.remove()
@@ -54,7 +54,7 @@ export function ExportButton({
   onError: (message: string | null) => void
 }) {
   const [isLoading, setIsLoading] = useState(false)
-  const label = format === "laudo" ? "Laudo PDF" : `Exportar ${format.toUpperCase()}`
+  const label = format === "laudo" ? "Laudo PDF" : format === "shp" ? "Shapefile" : format === "geojson" ? "GeoJSON" : `Exportar ${format.toUpperCase()}`
   const title = disabled ? disabledReason ?? "Processe o memorial antes de exportar." : undefined
 
   async function download() {

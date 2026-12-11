@@ -58,8 +58,9 @@ export const CATALOGO = {
       `A partir de ${custoPorMemorial(PRECO_MAX_MES, LIMITE_MES_MAX)} por memorial usando o limite`,
       "Tudo do Pro",
       "Laudo de conferência em PDF: fechamento, área e divergências lado a lado",
+      "Exportação em Shapefile, GeoJSON e CSV de vértices",
     ],
     /** Ainda não existem no app: mostrar só como "Em breve", nunca como benefício atual. */
-    emBreve: ["Pastas por cliente e matrícula", "Exportar Shapefile, GeoJSON e CSV", "Memorial novo em DOCX a partir do existente"],
+    emBreve: ["Pastas por cliente e matrícula", "Memorial novo em DOCX a partir do existente"],
   },
 } as const
