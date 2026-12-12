@@ -44,8 +44,8 @@ export const CATALOGO = {
     descricao: "Para quem processa memoriais toda semana",
     recursos: [
       `Até ${LIMITE_MES_PRO} memoriais por mês (renova no dia 1º)`,
+      "Sem o teto de 3 do Grátis: o volume renova todo mês",
       `A partir de ${custoPorMemorial(PRECO_PRO_MES, LIMITE_MES_PRO)} por memorial usando o limite`,
-      "Tudo do Grátis, sem o teto de 3",
       "Reprocessar o mesmo memorial não gasta limite",
     ],
   },
@@ -54,9 +54,8 @@ export const CATALOGO = {
     publico: "Para volume alto",
     descricao: "Para escritórios com muitos memoriais",
     recursos: [
-      `Até ${LIMITE_MES_MAX} memoriais por mês (${LIMITE_MES_MAX / LIMITE_MES_PRO}× o Pro)`,
+      `Até ${LIMITE_MES_MAX} memoriais por mês (${LIMITE_MES_MAX / LIMITE_MES_PRO}× o volume do Pro)`,
       `A partir de ${custoPorMemorial(PRECO_MAX_MES, LIMITE_MES_MAX)} por memorial usando o limite`,
-      "Tudo do Pro",
       "Laudo de conferência em PDF: fechamento, área e divergências lado a lado",
       "Exportação em Shapefile, GeoJSON e CSV de vértices",
       "Organização por cliente e matrícula, com busca e filtro",

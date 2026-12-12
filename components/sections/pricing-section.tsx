@@ -24,29 +24,32 @@ export function PricingSection({
   headingLevel = "h2",
   compact = false,
   currentPlan,
+  publico = false,
 }: {
   headingLevel?: "h1" | "h2"
   compact?: boolean
   currentPlan?: Nivel
+  /** Página pública (visitante deslogado): todos os planos levam ao cadastro, sem tentar o checkout (que exige login). */
+  publico?: boolean
 }) {
   const Heading = headingLevel
   const atual = (id: Nivel) => compact && currentPlan === id
   const glowPlans: GlowPlan[] = [
     {
       id: "free", name: CATALOGO.gratis.nome, audience: CATALOGO.gratis.publico, description: CATALOGO.gratis.descricao,
-      price: "R$ 0", period: "", features: [...CATALOGO.gratis.recursos], checkout: false, nivel: "pro", periodo: "mensal",
-      cta: atual("free") ? "Plano atual" : compact ? "Ver projetos" : "Começar grátis",
-      href: atual("free") ? null : compact ? "/dashboard" : "/sign-up", featured: false,
+      price: "R$ 0", period: "", features: [...CATALOGO.gratis.recursos], featuresTitle: "Para testar o fluxo", checkout: false, nivel: "pro", periodo: "mensal",
+      cta: publico ? "Começar grátis" : atual("free") ? "Plano atual" : compact ? "Ver projetos" : "Começar grátis",
+      href: publico ? "/sign-up" : atual("free") ? null : compact ? "/dashboard" : "/sign-up", featured: false,
     },
     {
       id: "pro", name: CATALOGO.pro.nome, audience: CATALOGO.pro.publico, description: CATALOGO.pro.descricao,
-      price: brl(PERIODOS_PRO[0].preco), period: "/mês", features: [...CATALOGO.pro.recursos], checkout: !atual("max"), nivel: "pro", periodo: "mensal",
-      variantes, cta: currentPlan === "pro" ? "Renovar o Pro" : "Assinar o Pro", href: null, featured: true,
+      price: brl(PERIODOS_PRO[0].preco), period: "/mês", features: [...CATALOGO.pro.recursos], featuresTitle: "Tudo do Grátis, e mais:", checkout: publico ? false : !atual("max"), nivel: "pro", periodo: "mensal",
+      variantes, cta: publico ? "Assinar o Pro" : currentPlan === "pro" ? "Renovar o Pro" : "Assinar o Pro", href: publico ? "/sign-up" : null, featured: true,
     },
     {
       id: "max", name: CATALOGO.max.nome, audience: CATALOGO.max.publico, description: CATALOGO.max.descricao,
-      price: brl(149.99), period: "/mês", features: [...CATALOGO.max.recursos], checkout: true, nivel: "max", periodo: "mensal",
-      cta: currentPlan === "max" ? "Renovar o Max" : "Assinar o Max", href: null, featured: false,
+      price: brl(149.99), period: "/mês", features: [...CATALOGO.max.recursos], featuresTitle: "Tudo do Pro, e mais:", checkout: publico ? false : true, nivel: "max", periodo: "mensal",
+      cta: publico ? "Assinar o Max" : currentPlan === "max" ? "Renovar o Max" : "Assinar o Max", href: publico ? "/sign-up" : null, featured: false,
     },
   ]
 
