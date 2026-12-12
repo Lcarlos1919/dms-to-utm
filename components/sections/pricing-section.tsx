@@ -37,18 +37,18 @@ export function PricingSection({
   const glowPlans: GlowPlan[] = [
     {
       id: "free", name: CATALOGO.gratis.nome, audience: CATALOGO.gratis.publico, description: CATALOGO.gratis.descricao,
-      price: "R$ 0", period: "", features: [...CATALOGO.gratis.recursos], checkout: false, nivel: "pro", periodo: "mensal",
+      price: "R$ 0", period: "", features: [...CATALOGO.gratis.recursos], featuresTitle: "Para testar o fluxo", checkout: false, nivel: "pro", periodo: "mensal",
       cta: publico ? "Começar grátis" : atual("free") ? "Plano atual" : compact ? "Ver projetos" : "Começar grátis",
       href: publico ? "/sign-up" : atual("free") ? null : compact ? "/dashboard" : "/sign-up", featured: false,
     },
     {
       id: "pro", name: CATALOGO.pro.nome, audience: CATALOGO.pro.publico, description: CATALOGO.pro.descricao,
-      price: brl(PERIODOS_PRO[0].preco), period: "/mês", features: [...CATALOGO.pro.recursos], checkout: publico ? false : !atual("max"), nivel: "pro", periodo: "mensal",
+      price: brl(PERIODOS_PRO[0].preco), period: "/mês", features: [...CATALOGO.pro.recursos], featuresTitle: "Tudo do Grátis, e mais:", checkout: publico ? false : !atual("max"), nivel: "pro", periodo: "mensal",
       variantes, cta: publico ? "Assinar o Pro" : currentPlan === "pro" ? "Renovar o Pro" : "Assinar o Pro", href: publico ? "/sign-up" : null, featured: true,
     },
     {
       id: "max", name: CATALOGO.max.nome, audience: CATALOGO.max.publico, description: CATALOGO.max.descricao,
-      price: brl(149.99), period: "/mês", features: [...CATALOGO.max.recursos], checkout: publico ? false : true, nivel: "max", periodo: "mensal",
+      price: brl(149.99), period: "/mês", features: [...CATALOGO.max.recursos], featuresTitle: "Tudo do Pro, e mais:", checkout: publico ? false : true, nivel: "max", periodo: "mensal",
       cta: publico ? "Assinar o Max" : currentPlan === "max" ? "Renovar o Max" : "Assinar o Max", href: publico ? "/sign-up" : null, featured: false,
     },
   ]

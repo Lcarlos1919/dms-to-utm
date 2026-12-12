@@ -23,6 +23,7 @@ type UploadTarget = "memorial" | "planta"
 type PdfUploadFieldProps = {
   fieldId: string
   label: string
+  hint?: string
   title: string
   file: File | null
   inputRef: RefObject<HTMLInputElement | null>
@@ -38,6 +39,7 @@ type PdfUploadFieldProps = {
 function PdfUploadField({
   fieldId,
   label,
+  hint,
   title,
   file,
   inputRef,
@@ -52,6 +54,7 @@ function PdfUploadField({
   return (
     <Field className="gap-2">
       <FieldLabel htmlFor={fieldId} className="text-muted-foreground">{label}</FieldLabel>
+      {hint && <FieldDescription className="-mt-1 text-muted-foreground">{hint}</FieldDescription>}
       <DashboardCard>
         <button
           type="button"
@@ -392,7 +395,8 @@ export function UploadDropzone({
       <FieldGroup className={cn("gap-4", memorialType === "azimute" && "grid sm:grid-cols-2")}>
         <PdfUploadField
           fieldId="memorial-file"
-          label="Memorial descritivo (PDF)"
+          label={memorialType === "azimute" ? "1. Memorial descritivo (PDF)" : "Memorial descritivo (PDF)"}
+          hint={memorialType === "azimute" ? "Os vértices por azimute e distância." : undefined}
           title="Arraste o PDF do memorial aqui"
           file={memorialFile}
           inputRef={memorialInputRef}
@@ -407,7 +411,8 @@ export function UploadDropzone({
         {memorialType === "azimute" && (
           <PdfUploadField
             fieldId="planta-file"
-            label="Planta do lote (PDF)"
+            label="2. Planta do lote (PDF)"
+            hint="O desenho do lote, para o Vertix posicionar e conferir."
             title="Arraste a planta do lote aqui"
             file={plantaFile}
             inputRef={plantaInputRef}

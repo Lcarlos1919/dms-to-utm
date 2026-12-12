@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { auth } from "@clerk/nextjs/server"
 import { redirect } from "next/navigation"
-import { Check, FileText, ShieldCheck } from "lucide-react"
+import { Check, Crosshair, FileText, ScanLine, ShieldCheck } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
 import { PricingSection } from "@/components/sections/pricing-section"
 import { buttonVariants } from "@/components/ui/button"
@@ -18,6 +18,13 @@ const diferenciais: { icon: typeof Check; titulo: string; texto: string }[] = [
   { icon: FileText, titulo: "Do PDF ao DXF, sem redigitar", texto: "Envie o memorial descritivo, o Vertix lê os vértices, converte DMS para UTM e desenha o lote para você conferir." },
   { icon: Check, titulo: "Confira antes de exportar", texto: "O polígono aparece na tela com as coordenadas. Você revisa o fechamento e só então baixa DXF, XLSX ou KML." },
   { icon: ShieldCheck, titulo: "Seus arquivos são seus", texto: "Cada memorial fica na sua conta e não é compartilhado. Comece grátis e assine quando o volume justificar." },
+]
+
+const provaTecnica: { icon: typeof Check; titulo: string; texto: string; destaque?: boolean }[] = [
+  { icon: Crosshair, titulo: "UTM em SIRGAS 2000", texto: "Converte DMS para UTM no datum oficial, fusos 18S a 25S, e exporta em DXF, KML e planilha." },
+  { icon: ScanLine, titulo: "Lê memorial SIGEF e INCRA", texto: "Tabelas do SIGEF e formulários antigos do INCRA, inclusive escaneados (OCR)." },
+  { icon: Check, titulo: "Fechamento conferido antes de exportar", texto: "Calcula o erro de fechamento e compara a área com a declarada. Um dígito trocado vira alerta, não prejuízo." },
+  { icon: ShieldCheck, titulo: "Laudo de conferência (Max)", texto: "No plano Max, um PDF com fechamento, área e divergências lado a lado para anexar ao seu processo.", destaque: true },
 ]
 
 const faq: { pergunta: string; resposta: string }[] = [
@@ -49,6 +56,32 @@ export default async function PlanosPage() {
 
       <main className="flex-1">
         <PricingSection headingLevel="h1" publico />
+
+        <section aria-labelledby="prova-heading" className="px-6 pt-16 pb-4">
+          <div className="mx-auto max-w-6xl">
+            <header className="mb-10 max-w-2xl">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Confiança técnica</span>
+              <h2 id="prova-heading" className="mt-4 font-display text-3xl font-bold tracking-tight md:text-4xl">
+                Feito para quem não pode errar a coordenada
+              </h2>
+              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+                O Vertix não é só mais um conversor: ele confere o fechamento e a área antes de você exportar — no datum oficial.
+              </p>
+            </header>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {provaTecnica.map(({ icon: Icon, titulo, texto, destaque }) => (
+                <li
+                  key={titulo}
+                  className={cn("rounded-xl border p-6", destaque ? "border-primary/40 bg-primary/5" : "border-border bg-card/40")}
+                >
+                  <Icon className={cn("size-5", destaque ? "text-primary" : "text-primary/80")} aria-hidden="true" />
+                  <h3 className="mt-4 font-heading text-base font-semibold tracking-tight">{titulo}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{texto}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         <section aria-labelledby="diferenciais-heading" className="px-6 pb-8">
           <div className="mx-auto max-w-6xl">
