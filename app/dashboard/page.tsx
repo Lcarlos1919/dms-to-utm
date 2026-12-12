@@ -51,6 +51,13 @@ export default async function DashboardPage() {
     projects = (projectResult.data ?? []) as ProjectRow[]
   }
 
+  // Cliente e matrícula (plano Max): consulta separada para não quebrar a lista sem a migração 016.
+  if (projects.length > 0) {
+    const { data: pastas } = await supabase.from("projects").select("id, client_name, registration")
+    const porId = new Map((pastas ?? []).map((p) => [p.id, p]))
+    projects = projects.map((p) => ({ ...p, client_name: porId.get(p.id)?.client_name ?? null, registration: porId.get(p.id)?.registration ?? null }))
+  }
+
   const canStartProject = usage.canCreate
 
   return (

@@ -22,6 +22,8 @@ export type GlowPlan = {
   period?: string;
   note?: string;
   features: string[];
+  /** Ainda não disponível: aparece em cinza, marcado "Em breve". */
+  emBreve?: string[];
   featuresTitle?: string;
   cta: string;
   /** Link do botão. Sem link, o botão fica desabilitado. */
@@ -215,6 +217,12 @@ function PlanColumn({ plan }: { plan: GlowPlan }) {
                 strokeWidth={2.5}
               />
               {feature}
+            </li>
+          ))}
+          {plan.emBreve?.map((item) => (
+            <li key={item} className="flex items-start gap-3 text-[14px] text-muted-foreground">
+              <span aria-hidden="true" className="mt-0.5 w-4 shrink-0 text-center">·</span>
+              <span>{item} <span className="ml-1 rounded-full border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider">Em breve</span></span>
             </li>
           ))}
         </ul>

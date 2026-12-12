@@ -11,6 +11,8 @@ import { ProcessingRefresh } from "@/components/dashboard/processing-refresh"
 import { RetryProjectButton } from "@/components/dashboard/retry-project-button"
 import { SetupNotice } from "@/components/setup-notice"
 import { requireUser } from "@/lib/auth"
+import { situacaoDoPlano } from "@/lib/plano"
+import { ProjetoPasta } from "@/components/dashboard/projeto-pasta"
 import { getMemorialPermissions } from "@/lib/profiles"
 import { ProjectActions } from "@/components/dashboard/project-actions"
 import { ProjectDeleteButton } from "@/components/dashboard/project-delete-button"
@@ -51,6 +53,7 @@ export default async function ProjetoPage({
   }
 
   const podeExcluir = (await getMemorialPermissions(userId).catch(() => ({ canDeleteMemorials: false }))).canDeleteMemorials
+  const podeLaudo = (await situacaoDoPlano(userId).catch(() => null))?.nivel === "max"
   const botoes = (nome: string, pdf: boolean, planta?: string | null) => (
     <>
       <ProjectActions projectId={id} name={nome} pdfHref={pdf ? `/api/projects/${id}/export/pdf` : null} plantaHref={planta} />
@@ -102,6 +105,9 @@ export default async function ProjetoPage({
     project.error_message = STALE_PROCESSING_MESSAGE
   }
 
+  // Cliente e matrícula (Max): consulta separada para não quebrar sem a migração 016.
+  const pasta = podeLaudo ? (await supabase.from("projects").select("client_name,registration").eq("id", project.id).maybeSingle()).data : null
+
   if (project.memorial_type === "azimute") {
     const [memorialUrl, plantaUrl] = await Promise.all(
       [project.source_pdf_path, project.planta_path].map(async (path: string | null) => {
@@ -141,6 +147,7 @@ export default async function ProjetoPage({
               initialClosed={project.is_closed ?? null}
               initialClosureErrorM={project.closure_error_m === null ? null : Number(project.closure_error_m)}
               canExport
+              podeLaudo={podeLaudo}
             />
           )}
         </>
@@ -236,6 +243,7 @@ export default async function ProjetoPage({
           </div>
         </DashboardCard>
       )}
+      {podeLaudo && pasta && <ProjetoPasta projectId={project.id} cliente={pasta.client_name ?? ""} matricula={pasta.registration ?? ""} />}
       {partes && <ParteSeletor projectId={project.id} total={partes.total} escolhida={partes.escolhida} />}
       <ProjectView
         projectId={project.id}
@@ -246,6 +254,7 @@ export default async function ProjetoPage({
         initialClosed={project.is_closed ?? null}
         initialClosureErrorM={project.closure_error_m === null ? null : Number(project.closure_error_m)}
         canExport={project.status === "ready"}
+        podeLaudo={podeLaudo}
       />
     </div>
   )

@@ -1,64 +1,23 @@
 import { GlowEyebrow, GlowPricing, type GlowPlan, type GlowVariante } from "@/components/sections/glow-pricing"
 import { cn } from "@/lib/utils"
 
-type Plan = {
-  id: "free" | "pro" | "max"
-  name: string
-  description: string
-  price: string
-  period: string
-  features: string[]
-  cta: string
-  href: string | null
-  highlighted: boolean
-  audience: string
-  variantes?: GlowVariante[]
-}
+import { CATALOGO, PERIODOS_PRO, brl, economia } from "@/lib/vertix-core/catalogo-planos"
 
-const plans: Plan[] = [
-  {
-    id: "free",
-    name: "Grátis",
-    description: "Para conhecer a ferramenta e projetos ocasionais",
-    price: "R$ 0",
-    period: "",
-    features: ["3 memoriais no total, de qualquer tipo", "Exportação XLSX, DXF e KML", "Histórico de projetos"],
-    cta: "Começar grátis",
-    href: "/sign-up",
-    highlighted: false,
-    audience: "Para começar",
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    description: "Para quem processa memoriais todos os dias",
-    price: "R$ 69,99",
-    period: "/mês",
-    features: ["Até 100 memoriais por mês", "Todos os tipos, inclusive escaneados (OCR)", "Suporte pelo chat"],
-    cta: "Assinar o Pro",
-    href: null,
-    highlighted: true,
-    audience: "Para uso diário",
-    variantes: [
-      { periodo: "mensal", label: "Mensal", price: "R$ 69,99", period: "/mês", badge: "Recomendado" },
-      { periodo: "trimestral", label: "3 meses", price: "R$ 189,99", period: "/3 meses", note: "R$ 63,33 por mês · economia de R$ 19,98", badge: "Economize 9%" },
-      { periodo: "semestral", label: "6 meses", price: "R$ 349,99", period: "/6 meses", note: "R$ 58,33 por mês · economia de R$ 69,95", badge: "Economize 17%" },
-      { periodo: "anual", label: "12 meses", price: "R$ 629,99", period: "/12 meses", note: "R$ 52,50 por mês · economia de R$ 209,89", badge: "Economize 25%" },
-    ],
-  },
-  {
-    id: "max",
-    name: "Max",
-    description: "Para escritórios e volume alto de memoriais",
-    price: "R$ 149,99",
-    period: "/mês",
-    features: ["Até 500 memoriais por mês", "Tudo do Pro", "Processamento em lote (vários PDFs, saída em ZIP)", "IA de conferência: relê e valida o fechamento"],
-    cta: "Assinar o Max",
-    href: null,
-    highlighted: false,
-    audience: "Volume alto",
-  },
-]
+const variantes: GlowVariante[] = PERIODOS_PRO.map((p) => {
+  const e = economia(p)
+  return p.meses === 1
+    ? { periodo: p.periodo, label: p.label, price: brl(p.preco), period: p.sufixo, note: "Cancele quando quiser", badge: "Recomendado" }
+    : {
+        periodo: p.periodo,
+        label: p.label,
+        price: brl(p.preco),
+        period: p.sufixo,
+        note: `${brl(e.porMes)} por mês · você economiza ${brl(e.valor)}`,
+        badge: `Economize ${e.percentual}%`,
+      }
+})
+
+type Nivel = "free" | "pro" | "max"
 
 /** Planos Grátis, Pro e Max em tabela de colunas (mesmo visual da landing). */
 export function PricingSection({
@@ -69,33 +28,30 @@ export function PricingSection({
 }: {
   headingLevel?: "h1" | "h2"
   compact?: boolean
-  currentPlan?: "free" | "pro"
+  currentPlan?: Nivel
   /** Página pública (visitante deslogado): todos os planos levam ao cadastro, sem tentar o checkout (que exige login). */
   publico?: boolean
 }) {
   const Heading = headingLevel
-
-  const glowPlans: GlowPlan[] = plans.map((plan) => {
-    const ehPago = plan.id !== "free"
-    const isCurrentPlan = currentPlan === (ehPago ? "pro" : "free") && plan.id !== "max"
-    const showCurrent = compact && isCurrentPlan && !ehPago
-    return {
-      id: plan.id,
-      name: plan.name,
-      audience: plan.audience,
-      description: plan.description,
-      price: plan.price,
-      period: plan.period,
-      features: plan.features,
-      checkout: publico ? false : ehPago,
-      nivel: plan.id === "max" ? "max" : "pro",
-      periodo: "mensal",
-      variantes: plan.variantes,
-      cta: publico ? plan.cta : ehPago ? (currentPlan === "pro" && plan.id === "pro" ? "Renovar o Pro" : plan.cta) : showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
-      href: publico ? "/sign-up" : !ehPago && plan.href && !showCurrent ? (compact ? "/dashboard" : plan.href) : null,
-      featured: plan.highlighted,
-    }
-  })
+  const atual = (id: Nivel) => compact && currentPlan === id
+  const glowPlans: GlowPlan[] = [
+    {
+      id: "free", name: CATALOGO.gratis.nome, audience: CATALOGO.gratis.publico, description: CATALOGO.gratis.descricao,
+      price: "R$ 0", period: "", features: [...CATALOGO.gratis.recursos], checkout: false, nivel: "pro", periodo: "mensal",
+      cta: publico ? "Começar grátis" : atual("free") ? "Plano atual" : compact ? "Ver projetos" : "Começar grátis",
+      href: publico ? "/sign-up" : atual("free") ? null : compact ? "/dashboard" : "/sign-up", featured: false,
+    },
+    {
+      id: "pro", name: CATALOGO.pro.nome, audience: CATALOGO.pro.publico, description: CATALOGO.pro.descricao,
+      price: brl(PERIODOS_PRO[0].preco), period: "/mês", features: [...CATALOGO.pro.recursos], checkout: publico ? false : !atual("max"), nivel: "pro", periodo: "mensal",
+      variantes, cta: publico ? "Assinar o Pro" : currentPlan === "pro" ? "Renovar o Pro" : "Assinar o Pro", href: publico ? "/sign-up" : null, featured: true,
+    },
+    {
+      id: "max", name: CATALOGO.max.nome, audience: CATALOGO.max.publico, description: CATALOGO.max.descricao,
+      price: brl(149.99), period: "/mês", features: [...CATALOGO.max.recursos], checkout: publico ? false : true, nivel: "max", periodo: "mensal",
+      cta: publico ? "Assinar o Max" : currentPlan === "max" ? "Renovar o Max" : "Assinar o Max", href: publico ? "/sign-up" : null, featured: false,
+    },
+  ]
 
   return (
     <section id="precos" className={cn(compact ? "w-full" : "scroll-mt-20 px-6 py-24")}>
