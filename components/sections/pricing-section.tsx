@@ -65,10 +65,13 @@ export function PricingSection({
   headingLevel = "h2",
   compact = false,
   currentPlan,
+  publico = false,
 }: {
   headingLevel?: "h1" | "h2"
   compact?: boolean
   currentPlan?: "free" | "pro"
+  /** Página pública (visitante deslogado): todos os planos levam ao cadastro, sem tentar o checkout (que exige login). */
+  publico?: boolean
 }) {
   const Heading = headingLevel
 
@@ -84,12 +87,12 @@ export function PricingSection({
       price: plan.price,
       period: plan.period,
       features: plan.features,
-      checkout: ehPago,
+      checkout: publico ? false : ehPago,
       nivel: plan.id === "max" ? "max" : "pro",
       periodo: "mensal",
       variantes: plan.variantes,
-      cta: ehPago ? (currentPlan === "pro" && plan.id === "pro" ? "Renovar o Pro" : plan.cta) : showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
-      href: !ehPago && plan.href && !showCurrent ? (compact ? "/dashboard" : plan.href) : null,
+      cta: publico ? plan.cta : ehPago ? (currentPlan === "pro" && plan.id === "pro" ? "Renovar o Pro" : plan.cta) : showCurrent ? "Plano atual" : compact ? "Ver projetos" : plan.cta,
+      href: publico ? "/sign-up" : !ehPago && plan.href && !showCurrent ? (compact ? "/dashboard" : plan.href) : null,
       featured: plan.highlighted,
     }
   })
