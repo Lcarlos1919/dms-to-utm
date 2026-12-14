@@ -12,6 +12,7 @@ import { formatDate } from "@/lib/format"
 import { createAdminClient } from "@/lib/supabase/server"
 
 const PAGE_SIZE = 50
+const rotuloPlano = (p?: { plan: string; plan_tier?: string | null }) => (p?.plan === "pro" ? (p.plan_tier === "max" ? "Max" : "Pro") : "Grátis")
 const CLERK_BATCH_SIZE = 500
 
 type SearchParams = Promise<{ page?: string | string[]; email?: string | string[]; plan?: string | string[] }>
@@ -20,6 +21,7 @@ type UserProfile = {
   email: string | null
   full_name: string | null
   plan: string
+  plan_tier?: string | null
   plan_expires_at?: string | null
   role: string
   bonus_credits: number
@@ -38,7 +40,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
   const parsedPage = Number.parseInt(rawPage ?? "1", 10)
   const requestedPage = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1
   const emailSearch = rawEmail?.trim().slice(0, 120) ?? ""
-  const selectedPlan = rawPlan === "free" || rawPlan === "pro" ? rawPlan : "all"
+  const selectedPlan = rawPlan === "free" || rawPlan === "pro" || rawPlan === "max" ? rawPlan : "all"
   const clerk = await clerkClient()
   const supabase = createAdminClient()
   type ClerkUser = Awaited<ReturnType<typeof clerk.users.getUser>>
@@ -50,7 +52,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
       if (batch.length === 0) continue
       const { data, error } = await supabase
         .from("profiles")
-        .select("user_id,email,full_name,plan,plan_expires_at,role,bonus_credits,can_create_memorials,can_delete_memorials")
+        .select("user_id,email,full_name,plan,plan_tier,plan_expires_at,role,bonus_credits,can_create_memorials,can_delete_memorials")
         .in("user_id", batch)
       if (error) throw new Error("Falha ao carregar os dados dos usuários.")
       for (const profile of data ?? []) profiles.set(profile.user_id, profile as UserProfile)
@@ -98,7 +100,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
     await loadProfiles(matchingUsers.map((user) => user.id))
     const filteredUsers = matchingUsers.filter((user) => {
       const profile = profiles.get(user.id)
-      return (profile?.plan === "pro" ? "pro" : "free") === selectedPlan
+      return (profile?.plan === "pro" ? (profile.plan_tier === "max" ? "max" : "pro") : "free") === selectedPlan
     })
     totalCount = filteredUsers.length
     totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
@@ -142,6 +144,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
           <option value="all">Todos os planos</option>
           <option value="free">Grátis</option>
           <option value="pro">Pro</option>
+          <option value="max">Max</option>
         </FilterSelect>
         <FilterSubmit />
       </AdminFilters>
@@ -158,7 +161,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                 <Link href={`/admin/usuarios/${user.id}`} className="font-medium text-foreground hover:underline">{fullName || "Sem nome"}</Link>
               </AdminCell>
               <AdminCell className="text-muted-foreground">{email ?? "—"}</AdminCell>
-              <AdminCell><StatusPill tom={profile?.plan === "pro" ? "ok" : "neutro"}>{profile?.plan === "pro" ? "Pro" : "Grátis"}</StatusPill></AdminCell>
+              <AdminCell><StatusPill tom={profile?.plan === "pro" ? "ok" : "neutro"}>{rotuloPlano(profile)}</StatusPill></AdminCell>
               <AdminCell className="text-muted-foreground">
                 <span>{profile?.role === "admin" ? "Admin" : "Usuário"}</span>
                 {user.banned && <Badge variant="destructive" className="ml-2">Suspenso</Badge>}
@@ -170,6 +173,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
                     user_id: user.id,
                     email,
                     plan: profile?.plan ?? "free",
+                    plan_tier: profile?.plan_tier ?? null,
                     plan_expires_at: profile?.plan_expires_at ?? null,
                     role: profile?.role ?? "user",
                     can_create_memorials: profile?.can_create_memorials ?? true,

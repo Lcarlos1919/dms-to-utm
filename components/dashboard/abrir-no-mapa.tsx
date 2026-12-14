@@ -50,7 +50,7 @@ export function AbrirNoMapa({
           Abrir no mapa
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80">
+      <DropdownMenuContent align="end" sideOffset={8} collisionPadding={16} className="z-[70] w-80 max-w-[calc(100vw-2rem)]">
         <DropdownMenuLabel>GeoPortal SEDAM/RO (já no seu lote)</DropdownMenuLabel>
         {PREDEFINICOES_GEOPORTAL.map((p) => (
           <DropdownMenuItem key={p.id} onSelect={() => abrirGeoportal(p.camadas)}>
