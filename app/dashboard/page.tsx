@@ -59,6 +59,9 @@ export default async function DashboardPage() {
   }
 
   const canStartProject = usage.canCreate
+  // O card conta só o que foi convertido; erro, rascunho e processando aparecem à parte.
+  const prontos = projects.filter((p) => p.status === "ready").length
+  const outros = projects.length - prontos
 
   return (
     <div className="space-y-8">
@@ -85,7 +88,9 @@ export default async function DashboardPage() {
       />
 
       <AnimatedContent><div className="grid grid-cols-1 gap-3 sm:max-w-xs">
-        <StatTile icon={FolderOpen} label="Projetos"><CountUp to={projects.length} trigger="load" /></StatTile>
+        <StatTile icon={FolderOpen} label="Projetos prontos" hint={outros > 0 ? `${outros} com erro ou em andamento · ${projects.length} no total` : undefined}>
+          <CountUp to={prontos} trigger="load" />
+        </StatTile>
       </div></AnimatedContent>
 
       {error ? (
