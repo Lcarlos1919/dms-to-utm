@@ -33,7 +33,7 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
   const canReadProjects = access.permissions.includes(ADMIN_PERMISSIONS.projectsRead)
   const canReadAudit = access.permissions.includes(ADMIN_PERMISSIONS.auditRead)
   const [profileResult, usageResult, projectsResult, logsResult] = await Promise.all([
-    supabase.from("profiles").select("user_id,email,full_name,plan,plan_expires_at,role,bonus_credits,can_create_memorials,can_delete_memorials,created_at").eq("user_id", id).maybeSingle(),
+    supabase.from("profiles").select("user_id,email,full_name,plan,plan_tier,plan_expires_at,role,bonus_credits,can_create_memorials,can_delete_memorials,created_at").eq("user_id", id).maybeSingle(),
     canReadUsage
       ? supabase.from("usage").select("month,memorials_used").eq("user_id", id).order("month", { ascending: false }).limit(12)
       : Promise.resolve({ data: [], error: null }),
@@ -54,6 +54,7 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
     email: clerkUser.primaryEmailAddress?.emailAddress ?? clerkUser.emailAddresses[0]?.emailAddress ?? null,
     full_name: clerkUser.fullName || [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") || null,
     plan: "free",
+    plan_tier: null as string | null,
     plan_expires_at: null as string | null,
     role: "user",
     bonus_credits: 0,
@@ -65,14 +66,16 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
   const canManagePlan = access.permissions.includes(ADMIN_PERMISSIONS.plansManage)
   const canManageUsage = access.permissions.includes(ADMIN_PERMISSIONS.usageManage)
 
+  const rotulo = profile.plan === "pro" ? (profile.plan_tier === "max" ? "Max" : "Pro") : "Grátis"
+
   return (
-    <AdminPage title={profile.email ?? id} description={`${profile.full_name ?? "Usuário"} · ${profile.role} · plano ${profile.plan === "pro" ? "Pro" : "Grátis"}`}>
+    <AdminPage title={profile.email ?? id} description={`${profile.full_name ?? "Usuário"} · ${profile.role} · plano ${rotulo}`}>
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumo da conta">
         <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
           Perfil<strong className="mt-1 block text-foreground">{profile.role === "admin" ? "Admin" : "Usuário"}</strong>
         </div>
         <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
-          Plano<strong className="mt-1 block text-foreground">{profile.plan === "pro" ? "Pro" : "Grátis"}</strong>
+          Plano<strong className="mt-1 block text-foreground">{rotulo}</strong>
         </div>
         <div className="rounded-xl border border-border bg-card/60 p-4 text-sm text-muted-foreground">
           Status<strong className="mt-1 block">{clerkUser.banned ? <Badge variant="destructive">Suspenso</Badge> : <Badge variant="secondary">Ativo</Badge>}</strong>
@@ -87,6 +90,7 @@ export default async function AdminUserDetail({ params }: { params: Promise<{ id
           user_id: profile.user_id,
           email: profile.email,
           plan: profile.plan,
+          plan_tier: profile.plan_tier ?? null,
           plan_expires_at: profile.plan_expires_at ?? null,
           role: profile.role,
           can_create_memorials: profile.can_create_memorials ?? true,

@@ -7,6 +7,7 @@ type User = {
   user_id: string
   email: string | null
   plan: string
+  plan_tier?: string | null
   plan_expires_at?: string | null
   role: string
   can_create_memorials: boolean
@@ -32,7 +33,7 @@ export function UserPermissionControls({
 }) {
   const router = useRouter()
   const [value, setValue] = useState({
-    plan: user.plan === "pro" ? "pro" : "free",
+    plan: user.plan === "pro" ? (user.plan_tier === "max" ? "max" : "pro") : "free",
     create: user.can_create_memorials,
     remove: user.can_delete_memorials,
   })
@@ -40,7 +41,7 @@ export function UserPermissionControls({
   const [diasPersonalizados, setDiasPersonalizados] = useState("")
   const [pending, setPending] = useState(false)
   const [status, setStatus] = useState("")
-  const [pendingSelect, setPendingSelect] = useState(user.plan === "pro" ? "pro" : "free")
+  const [pendingSelect, setPendingSelect] = useState(user.plan === "pro" ? (user.plan_tier === "max" ? "max" : "pro") : "free")
 
   async function save(changes: Record<string, unknown>) {
     if (pending) return
@@ -77,7 +78,7 @@ export function UserPermissionControls({
   }
 
   async function updatePlan(next: string) {
-    if (next === "pro") return // o Pro só é aplicado com a duração escolhida, no botão "Aplicar"
+    if (next === "pro" || next === "max") return // o Pro/Max só é aplicado com a duração escolhida, no botão "Aplicar"
     const previous = value.plan
     setValue((current) => ({ ...current, plan: next }))
     const saved = await save({ plan: next })
@@ -95,8 +96,8 @@ export function UserPermissionControls({
       }
       planDays = n
     } else planDays = Number(duracao)
-    const saved = await save({ plan: "pro", planDays })
-    if (saved) setValue((current) => ({ ...current, plan: "pro" }))
+    const saved = await save({ plan: "pro", tier: pendingSelect === "max" ? "max" : "pro", planDays })
+    if (saved) setValue((current) => ({ ...current, plan: pendingSelect === "max" ? "max" : "pro" }))
   }
 
   return (
@@ -139,15 +140,16 @@ export function UserPermissionControls({
           >
             <option value="free">Grátis</option>
             <option value="pro">Pro</option>
+            <option value="max">Max</option>
           </select>
-          {pendingSelect === "pro" && (
+          {(pendingSelect === "pro" || pendingSelect === "max") && (
             <>
               <select
                 value={duracao}
                 disabled={pending}
                 onChange={(event) => setDuracao(event.target.value)}
                 className="h-8 rounded-md border border-input bg-transparent px-2 text-xs text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
-                aria-label="Duração do Pro"
+                aria-label="Duração do plano"
               >
                 <option value="30">30 dias</option>
                 <option value="180">6 meses</option>
@@ -175,14 +177,14 @@ export function UserPermissionControls({
                 onClick={() => void concederPro()}
                 className="h-8 rounded-md bg-primary px-3 font-medium transition-colors hover:bg-primary/90 text-primary-foreground disabled:opacity-50"
               >
-                {value.plan === "pro" ? "Aplicar nova duração" : "Conceder Pro"}
+                {value.plan === pendingSelect ? "Aplicar nova duração" : pendingSelect === "max" ? "Conceder Max" : "Conceder Pro"}
               </button>
             </>
           )}
-          {value.plan === "pro" && <span className="text-muted-foreground">{textoValidade(user.plan_expires_at)}</span>}
+          {value.plan !== "free" && <span className="text-muted-foreground">{textoValidade(user.plan_expires_at)}</span>}
         </>
       ) : (
-        <span className="text-muted-foreground">Plano: {value.plan === "pro" ? "Pro" : "Grátis"}</span>
+        <span className="text-muted-foreground">Plano: {value.plan === "max" ? "Max" : value.plan === "pro" ? "Pro" : "Grátis"}</span>
       )}
       <span className="text-muted-foreground" aria-live="polite">{status}</span>
     </div>

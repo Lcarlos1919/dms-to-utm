@@ -208,6 +208,8 @@ export default async function ProjetoPage({
   const ev = [...eventos].reverse().find((e) => e.etapa === "partes")
   if (ev?.dados?.total && ev.dados.total > 1) partes = { total: ev.dados.total, escolhida: ev.dados.escolhida ?? 1 }
 
+  const ehPlanta = /planta do Sigef/i.test(project.error_message ?? "")
+
   return (
     <div className="space-y-6">
       <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
@@ -231,12 +233,17 @@ export default async function ProjetoPage({
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
             <div>
               <p className="font-medium text-foreground">
-                {verticesError ? "Não foi possível carregar os vértices" : "Não foi possível processar este memorial"}
+                {verticesError ? "Não foi possível carregar os vértices" : ehPlanta ? "Este arquivo é uma planta, não um memorial" : "Não foi possível processar este memorial"}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {verticesError ? `Erro do banco: ${verticesError.message}` : project.error_message}
               </p>
-              {!verticesError && (project.status === "error" || project.status === "draft") && (
+              {ehPlanta && (
+                <Link href="/dashboard/novo" className="mt-3 inline-flex items-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+                  Enviar o memorial do lote
+                </Link>
+              )}
+              {!verticesError && !ehPlanta && (project.status === "error" || project.status === "draft") && (
                 <RetryProjectButton projectId={project.id} />
               )}
             </div>
