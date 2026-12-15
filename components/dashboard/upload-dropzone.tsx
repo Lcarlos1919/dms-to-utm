@@ -15,6 +15,8 @@ import { createProject } from "@/app/dashboard/novo/actions"
 import { useSupabase } from "@/lib/supabase/client"
 
 const MAX_SIZE = 50 * 1024 * 1024
+/** Envio pela Server Action (coordenadas): teto do corpo da função na Vercel. */
+const LIMITE_ENVIO_DIRETO = 4 * 1024 * 1024
 
 type Stage = "idle" | "creating" | "uploading" | "verifying" | "done" | "error"
 type MemorialType = "coordenadas" | "azimute"
@@ -216,6 +218,11 @@ export function UploadDropzone({
     setStage("creating")
 
     if (memorialType === "coordenadas") {
+      if (memorialFile.size > LIMITE_ENVIO_DIRETO) {
+        setStage("error")
+        setError(`O arquivo tem ${(memorialFile.size / 1024 / 1024).toFixed(1)} MB e este envio aceita até 4 MB. Reduza o PDF (por exemplo, salvando as páginas com menor resolução) e tente de novo.`)
+        return
+      }
       const formData = new FormData()
       formData.set("name", name)
       formData.set("file", memorialFile)
