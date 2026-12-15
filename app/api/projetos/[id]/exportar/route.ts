@@ -12,6 +12,7 @@ import { arquivosDocx } from "@/lib/export/memorial-docx"
 import { criarZip } from "@/lib/topocad/zip"
 import { gerarLaudoPdf } from "@/lib/laudo/pdf"
 import { azimuteDadosSchema } from "@/lib/azimute/tipos"
+import { CODIGO_CROQUI } from "@/lib/vertix-core/croqui-aviso"
 
 export const runtime = "nodejs"
 
@@ -36,7 +37,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const db = createAdminClient()
   const { data: projeto } = await db
     .from("projects")
-    .select("id,user_id,name,status,datum,utm_zone,utm_hemisphere,epsg,area_m2,perimeter_m")
+    .select("id,user_id,name,status,datum,utm_zone,utm_hemisphere,epsg,area_m2,perimeter_m,error_code")
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle()
@@ -45,6 +46,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (projeto.status !== "ready") {
     return erroApi(409, "PROJETO_NAO_PRONTO", "Processe o memorial antes de exportar.")
   }
+
+  // Croqui aproximado (planta do Sigef): o aviso vai no nome do projeto, que entra no arquivo e nos metadados de todos os formatos.
+  if (projeto.error_code === CODIGO_CROQUI) projeto.name = `${projeto.name} (croqui aproximado)`
 
   // Memorial por azimute: o cabeçalho lido do memorial traz município, lote e gleba.
   // Consulta separada para não quebrar a exportação em bancos sem a coluna (SQL 008 pendente).
@@ -176,6 +180,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const bytes = gerarXlsx(vertices, crs, [
     ["Projeto", projeto.name],
+    ...(projeto.error_code === CODIGO_CROQUI ? [["Observação", "CROQUI APROXIMADO da planta do Sigef (erro de alguns metros). Não é dado oficial."] as [string, string]] : []),
     ["Área (m²)", Number(projeto.area_m2 ?? 0)],
     ["Perímetro (m)", Number(projeto.perimeter_m ?? 0)],
     ...(municipio ? [["Município", municipio] as [string, string]] : []),

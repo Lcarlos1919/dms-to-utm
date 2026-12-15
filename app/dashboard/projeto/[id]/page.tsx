@@ -19,6 +19,7 @@ import { ProjectDeleteButton } from "@/components/dashboard/project-delete-butto
 import { formatDate, statusLabels, type ProjectStatus } from "@/lib/format"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/server"
+import { CODIGO_CROQUI } from "@/lib/vertix-core/croqui-aviso"
 import { STALE_PROCESSING_MESSAGE, isStaleProcessing, staleProcessingCutoff } from "@/lib/project-status"
 import { linhaParaVertice } from "@/lib/topocad-db/mapeamento"
 import { AzimuteRevisao } from "@/components/dashboard/azimute-revisao"
@@ -28,7 +29,7 @@ import { AzimutePerguntas } from "@/components/dashboard/azimute-perguntas"
 import { AzimuteResumo } from "@/components/dashboard/azimute-resumo"
 import { AZIMUTE_STATUS, azimuteDadosSchema, type AzimuteStatus } from "@/lib/azimute/tipos"
 
-const CAMPOS_BASE = "id,name,source_pdf_path,status,utm_zone,utm_hemisphere,datum,error_message,created_at,updated_at,is_closed,closure_error_m"
+const CAMPOS_BASE = "id,name,source_pdf_path,status,utm_zone,utm_hemisphere,datum,error_code,error_message,created_at,updated_at,is_closed,closure_error_m"
 const CAMPOS_AZIMUTE = "memorial_type,planta_path,azimute_status,azimute_dados"
 
 export const metadata: Metadata = { title: "Projeto — Vertix" }
@@ -209,6 +210,7 @@ export default async function ProjetoPage({
   if (ev?.dados?.total && ev.dados.total > 1) partes = { total: ev.dados.total, escolhida: ev.dados.escolhida ?? 1 }
 
   const ehPlanta = /planta do Sigef/i.test(project.error_message ?? "")
+  const ehCroquiAprox = project.status === "ready" && project.error_code === CODIGO_CROQUI
 
   return (
     <div className="space-y-6">
@@ -227,7 +229,21 @@ export default async function ProjetoPage({
           actions={botoes(project.name, Boolean(project.source_pdf_path))}
         />
       {project.status === "processing" && <ProcessingRefresh />}
-      {(project.error_message || verticesError) && (
+      {ehCroquiAprox && (
+        <DashboardCard>
+          <div role="status" className="flex items-start gap-3 rounded-2xl bg-amber-500/10 p-4">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+            <div>
+              <p className="font-medium text-foreground">Croqui aproximado (não oficial)</p>
+              <p className="mt-1 text-sm text-muted-foreground">{project.error_message}</p>
+              <Link href="/dashboard/novo" className="mt-3 inline-flex items-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+                Enviar o memorial do lote
+              </Link>
+            </div>
+          </div>
+        </DashboardCard>
+      )}
+      {!ehCroquiAprox && (project.error_message || verticesError) && (
         <DashboardCard>
           <div role="alert" className="flex items-start gap-3 rounded-2xl bg-amber-500/10 p-4">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
