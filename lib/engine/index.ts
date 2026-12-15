@@ -6,11 +6,12 @@ import { registrarUso, verificarCota } from "@/lib/plano"
 import { type CategoriaMemorial } from "@/lib/vertix-core/plano"
 import { mensagemParaUsuario } from "@/lib/vertix-core/mensagens"
 import { ErroApp, extrairItensComOcr } from "@/lib/pdf/extrair-itens"
-import { processarPaginas, reconstruirLinhas, type ResultadoMotor } from "@/lib/topocad"
+import { processarPaginas, processarVertices, reconstruirLinhas, type ResultadoMotor } from "@/lib/topocad"
 import { processarAzimute, type EtapaAzimute } from "@/lib/azimute/processar"
 import { lerMemorial } from "@/lib/vertix-core/memorial"
 import { ehPlantaSigef, lerRodapePlanta } from "@/lib/vertix-core/planta"
 import { lerCroquiDaPlanta } from "@/lib/pdf/croqui"
+import { avisoCroqui, CODIGO_CROQUI, type ResultadoCroquiServidor } from "@/lib/vertix-core/croqui-aviso"
 import { projetoDoResultado, verticeParaLinha } from "@/lib/topocad-db/mapeamento"
 import { contarPistas, criarDiagnostico, gravarDiagnostico, registrar, resumirPilha } from "@/lib/engine/diagnostico"
 
@@ -27,6 +28,20 @@ class MemorialProcessingError extends Error {
   ) {
     super(message)
     this.name = "MemorialProcessingError"
+  }
+}
+
+/** Preenche Cliente e Matrícula com o rodapé da planta, só onde estão vazios. Sem CPF. Ignora erro (colunas do SQL 016). */
+async function preencherPastaDaPlanta(db: ReturnType<typeof createAdminClient>, projectId: string, userId: string, rodape: { proprietario?: string; matricula?: string }) {
+  try {
+    const { data } = await db.from("projects").select("client_name,registration").eq("id", projectId).eq("user_id", userId).maybeSingle()
+    if (!data) return
+    const patch: Record<string, string> = {}
+    if (!data.client_name && rodape.proprietario) patch.client_name = rodape.proprietario.slice(0, 120)
+    if (!data.registration && rodape.matricula) patch.registration = rodape.matricula.slice(0, 60)
+    if (Object.keys(patch).length) await db.from("projects").update(patch).eq("id", projectId).eq("user_id", userId)
+  } catch {
+    // opcional
   }
 }
 
@@ -212,16 +227,47 @@ export async function processMemorial(projectId: string, userId: string, opcoes:
       if (ehPlantaSigef(textoPlanta)) {
         const rodape = lerRodapePlanta(textoPlanta)
         registrar(diagnostico, "planta_detectada", "aviso", "Documento é uma planta do Sigef (sem tabela de vértices): peça o memorial.", { rodape })
-        // Camada 1 do croqui aproximado: só mede e registra no diagnóstico (ainda não vira projeto). Sempre aproximado.
+        // Croqui aproximado: vértices lidos da imagem da planta (grade lat/long). Sempre rotulado como aproximado.
         const croqui = await lerCroquiDaPlanta(bytes, rodape)
         if (croqui) {
-          const c = croqui as { ok: boolean; motivo?: string; marcos?: { lon: number; lat: number }[]; erroAreaPct?: number; erroPerimetroPct?: number; metrosPorPixel?: number }
+          const c = croqui as ResultadoCroquiServidor
           registrar(diagnostico, "croqui_aproximado", c.ok ? "info" : "aviso", c.ok ? "Croqui aproximado calculado pela grade da planta (não oficial)." : `Croqui aproximado não gerado: ${c.motivo ?? "?"}`, {
             marcos: c.marcos?.map((m) => [Number(m.lon.toFixed(7)), Number(m.lat.toFixed(7))]),
+            vertices: c.vertices?.length ?? 0,
+            confiavel: c.confiavel ?? false,
             erroAreaPct: c.erroAreaPct != null ? Number(c.erroAreaPct.toFixed(2)) : null,
             erroPerimetroPct: c.erroPerimetroPct != null ? Number(c.erroPerimetroPct.toFixed(2)) : null,
             metrosPorPixel: c.metrosPorPixel != null ? Number(c.metrosPorPixel.toFixed(3)) : null,
           })
+          if (c.ok && c.confiavel && c.vertices && c.vertices.length >= 3) {
+            const entrada = c.vertices.map((v, i) => ({ codigo: `CQ-${String(i + 1).padStart(2, "0")}`, lon: v.lon, lat: v.lat }))
+            const croquiResultado = processarVertices(entrada, {})
+            if (croquiResultado.ok) {
+              const aviso = avisoCroqui(c.erroAreaPct, c.erroPerimetroPct)
+              const { error: delErr } = await db.from("project_vertices").delete().eq("project_id", projectId)
+              const { error: insErr } = delErr ? { error: delErr } : await db.from("project_vertices").insert(croquiResultado.vertices.map((v) => verticeParaLinha(projectId, v)))
+              if (insErr) throw new MemorialProcessingError("VERTEX_PERSISTENCE_FAILED", "Não foi possível salvar os vértices do croqui.", 500)
+              const { data: gravado, error: updErr } = await db
+                .from("projects")
+                .update({
+                  ...projetoDoResultado(croquiResultado),
+                  error_code: CODIGO_CROQUI,
+                  error_message: aviso,
+                  vertices: croquiResultado.vertices.map((v) => ({ id: String(v.seq), code: v.codigo, e: v.este, n: v.norte, azimuth: v.azimuteDms, distance: v.distancia })),
+                })
+                .eq("id", projectId)
+                .eq("user_id", userId)
+                .eq("status", "processing")
+                .eq("updated_at", claimedProject.updated_at)
+                .select("id")
+                .maybeSingle()
+              if (updErr || !gravado) throw new MemorialProcessingError("PROJECT_UPDATE_FAILED", "Não foi possível atualizar o projeto processado.", 500)
+              await preencherPastaDaPlanta(db, projectId, userId, rodape)
+              registrar(diagnostico, "concluido", "aviso", "Croqui aproximado gravado como projeto (não oficial). Memorial continua sendo pedido.", { vertices: croquiResultado.vertices.length })
+              await gravarDiagnostico(projectId, userId, diagnostico)
+              return { ok: true, result: croquiResultado }
+            }
+          }
         }
         throw new MemorialProcessingError("PLANTA_SEM_VERTICES", "Planta do Sigef sem vértices em texto.")
       }

@@ -3,7 +3,7 @@ import { num } from './angulos';
 /** O que dá para ler como TEXTO da planta: o rodapé (lote, gleba, área, perímetro).
  *  A tabela de lados da planta costuma ser desenho (vetor), não texto: por isso a conferência
  *  de segmentos é visual (planta ao lado da tabela) e a numérica usa só estes totais. */
-export interface RodapePlanta { lote?: string; gleba?: string; areaHa?: number; perimetroM?: number }
+export interface RodapePlanta { lote?: string; gleba?: string; areaHa?: number; perimetroM?: number; proprietario?: string; matricula?: string }
 
 // 6.953,942 / 209,3554 (vírgula) ou 209.3554 (ponto decimal, comum nas plantas do CEER).
 const NUM = '(?<![\\d.,])(?:\\d{1,3}(?:\\.\\d{3})+,\\d+|\\d{1,6},\\d+|\\d{1,4}\\.\\d{3,4}(?!\\d))';
@@ -24,6 +24,12 @@ export function lerRodapePlanta(textoBruto: string): RodapePlanta {
   if (gleba) out.gleba = gleba[1].toUpperCase();
   // O texto sai em ordens diferentes conforme o extrator: o valor pode vir antes ou depois do rótulo.
   // O OCR lê "ha" como "ho"/"h0" em plantas antigas.
+  // Proprietário e matrícula do cabeçalho. CPF/CNPJ nunca é lido nem guardado.
+  const plano = t.replace(/\s+/g, ' ');
+  const prop = /Propriet[áa]rio\(a\):\s*(?:CPF\/CNPJ:\s*)?([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'. -]{2,80}?)\s*(?:\d{2,3}\.\d{3}\.\d{3}|CPF\/CNPJ|Matr[íi]cula|$)/.exec(plano);
+  if (prop) out.proprietario = prop[1].trim().replace(/\s+/g, ' ').slice(0, 120);
+  const mat = /Matr[íi]cula:\s*(?:C[óo]digo INCRA\/SNCR:\s*)?([0-9][0-9.\-/A-Za-z]{0,30}?)(?=\s|$)/.exec(plano);
+  if (mat) out.matricula = mat[1].slice(0, 60);
   const area = new RegExp(`(${NUM})\\s*h[aoe0]\\b`, 'i').exec(t); if (area) out.areaHa = numPlanta(area[1]);
   // "Perímetro" também aparece na legenda do desenho: usamos TODAS as ocorrências do rótulo
   // e ficamos com o número em vírgula decimal mais próximo de qualquer uma delas.

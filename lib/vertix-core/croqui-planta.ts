@@ -16,10 +16,16 @@ export interface ResultadoCroqui {
   ok: boolean
   motivo?: string
   marcos: MarcoCroqui[]
+  /** Vértices do croqui (anel do contorno, cantos presos nos marcos), em ordem. */
+  vertices: MarcoCroqui[]
+  /** Passou na conferência com o rodapé: perímetro até 5% e área até 15% de diferença. */
+  confiavel: boolean
   areaContornoHa?: number
   perimetroContornoM?: number
   areaMarcosHa?: number
   perimetroMarcosM?: number
+  areaAnelHa?: number
+  perimetroAnelM?: number
   /** Erro relativo contra o rodapé da planta (área do contorno desenhado). */
   erroAreaPct?: number
   erroPerimetroPct?: number
@@ -203,7 +209,7 @@ function areaPerimetroM(pts: { x: number; y: number }[]) {
 }
 
 /** Área/perímetro do contorno verde (linha do imóvel), por linhas de varredura: robusto a rótulos e à "cauda" estreita. */
-export function medirContornoVerde(img: Imagem, c: Calibracao): { areaHa: number; perimetroM: number } | null {
+export function medirContornoVerde(img: Imagem, c: Calibracao): { areaHa: number; perimetroM: number; esquerda: PontoPx[]; direita: PontoPx[] } | null {
   const { largura: W, altura: H } = img
   const m = metrosPorGrau(c.lat0)
   const mx = Math.abs(c.grausPorPxLon) * m.lon, my = Math.abs(c.grausPorPxLat) * m.lat
@@ -216,12 +222,19 @@ export function medirContornoVerde(img: Imagem, c: Calibracao): { areaHa: number
   if (Y.length < 50) return null
   // Rótulos (halo branco) e a marca d'água vermelha escondem trechos da linha: troca os extremos
   // que fogem da tendência local (mediana de ±30 linhas) por essa tendência.
-  const mediana = (v: number[], i: number) => {
-    const w = v.slice(Math.max(0, i - 30), Math.min(v.length, i + 31)).sort((a, b) => a - b)
+  const mediana = (v: number[], i: number, j = 40) => {
+    const w = v.slice(Math.max(0, i - j), Math.min(v.length, i + j + 1)).sort((a, b) => a - b)
     return w[Math.floor(w.length / 2)]
   }
-  const L2 = L.map((v, i) => (Math.abs(v - mediana(L, i)) > 5 ? mediana(L, i) : v))
-  const R2 = R.map((v, i) => (Math.abs(v - mediana(R, i)) > 5 ? mediana(R, i) : v))
+  // Duas passadas: a segunda limpa o que a primeira deixou perto de trechos escondidos.
+  const limpar = (v: number[]) => {
+    let cur = v
+    // Cantos do topo e da base que a limpeza achata são recuperados depois, a partir dos marcos.
+    for (let k = 0; k < 2; k++) cur = cur.map((x, i) => (Math.abs(x - mediana(cur, i)) > 3 ? mediana(cur, i) : x))
+    return cur
+  }
+  const L2 = limpar(L)
+  const R2 = limpar(R)
   let areaPx = 0
   for (let i = 0; i < Y.length; i++) areaPx += Math.max(0, R2[i] - L2[i])
   let per = 0
@@ -234,12 +247,66 @@ export function medirContornoVerde(img: Imagem, c: Calibracao): { areaHa: number
     if (a === Y.length - 1) break
   }
   per += (R2[0] - L2[0]) * mx + (R2[R2.length - 1] - L2[L2.length - 1]) * mx
-  return { areaHa: (areaPx * mx * my) / 1e4, perimetroM: per }
+  return {
+    areaHa: (areaPx * mx * my) / 1e4,
+    perimetroM: per,
+    esquerda: L2.map((x, i) => ({ x, y: Y[i] })),
+    direita: R2.map((x, i) => ({ x, y: Y[i] })),
+  }
+}
+
+
+/** Douglas-Peucker em polilinha aberta (pixels). */
+export function simplificar(pts: PontoPx[], eps: number): PontoPx[] {
+  if (pts.length < 3) return pts
+  const manter = new Uint8Array(pts.length)
+  manter[0] = manter[pts.length - 1] = 1
+  const pilha: [number, number][] = [[0, pts.length - 1]]
+  while (pilha.length) {
+    const [a, b] = pilha.pop()!
+    const A = pts[a], B = pts[b]
+    const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1
+    let maxD = 0, idx = -1
+    for (let i = a + 1; i < b; i++) {
+      const d = Math.abs(dy * (pts[i].x - A.x) - dx * (pts[i].y - A.y)) / len
+      if (d > maxD) { maxD = d; idx = i }
+    }
+    if (idx >= 0 && maxD > eps) { manter[idx] = 1; pilha.push([a, idx], [idx, b]) }
+  }
+  return pts.filter((_, i) => manter[i])
+}
+
+/** Anel do imóvel: borda esquerda (de cima para baixo) + borda direita (de baixo para cima), com os cantos presos nos marcos. */
+export function poligonoDoContorno(esquerda: PontoPx[], direita: PontoPx[], marcos: PontoPx[], eps = 4, raioMarco = 10): PontoPx[] {
+  const anel = [...simplificar(esquerda, eps), ...simplificar(direita, eps).reverse()]
+  const naoPresos: PontoPx[] = []
+  for (const m of marcos) {
+    let melhor = -1, d = raioMarco
+    anel.forEach((p, i) => { const dd = Math.hypot(p.x - m.x, p.y - m.y); if (dd < d) { d = dd; melhor = i } })
+    if (melhor >= 0) anel[melhor] = { x: m.x, y: m.y }
+    else naoPresos.push(m)
+  }
+  // Marco que ficou fora dos cantos: entra na aresta mais próxima (até 30 px), se houver.
+  for (const m of naoPresos) {
+    let melhor = -1, d = 30
+    for (let i = 0; i < anel.length; i++) {
+      const a = anel[i], b = anel[(i + 1) % anel.length]
+      const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy || 1
+      const t = Math.max(0, Math.min(1, ((m.x - a.x) * dx + (m.y - a.y) * dy) / len2))
+      const dd = Math.hypot(m.x - (a.x + t * dx), m.y - (a.y + t * dy))
+      if (dd < d) { d = dd; melhor = i }
+    }
+    if (melhor >= 0) anel.splice(melhor + 1, 0, { x: m.x, y: m.y })
+  }
+  const out: PontoPx[] = []
+  for (const p of anel) if (!out.length || Math.hypot(p.x - out[out.length - 1].x, p.y - out[out.length - 1].y) > 1.5) out.push(p)
+  while (out.length > 1 && Math.hypot(out[0].x - out[out.length - 1].x, out[0].y - out[out.length - 1].y) <= 1.5) out.pop()
+  return out
 }
 
 /** Fluxo completo. `rotulos` vêm do OCR da imagem da grade; `rodape` da planta (área/perímetro oficiais). */
 export function gerarCroqui(img: Imagem, rotulos: { lons: number[]; lats: number[] }, rodape: { areaHa?: number; perimetroM?: number } = {}): ResultadoCroqui {
-  const falha = (motivo: string): ResultadoCroqui => ({ ok: false, motivo, marcos: [], aproximado: true })
+  const falha = (motivo: string): ResultadoCroqui => ({ ok: false, motivo, marcos: [], vertices: [], confiavel: false, aproximado: true })
   const cruzes = detectarCruzes(img)
   if (cruzes.length < 4) return falha("Grade lat/long não encontrada na imagem.")
   const cal = calibrar(cruzes, rotulos.lons, rotulos.lats)
@@ -257,6 +324,8 @@ export function gerarCroqui(img: Imagem, rotulos: { lons: number[]; lats: number
   const r: ResultadoCroqui = {
     ok: marcos.length >= 3 && !!contorno,
     marcos: ordenados,
+    vertices: contorno ? poligonoDoContorno(contorno.esquerda, contorno.direita, px).map((p) => ({ px: p, ...pixelParaGeo(cal, p) })) : [],
+    confiavel: false,
     metrosPorPixel: (mx + my) / 2,
     areaMarcosHa: mm.areaM2 / 1e4,
     perimetroMarcosM: mm.perimetroM,
@@ -265,7 +334,15 @@ export function gerarCroqui(img: Imagem, rotulos: { lons: number[]; lats: number
     aproximado: true,
   }
   if (!r.ok) r.motivo = marcos.length < 3 ? "Marcos não encontrados na imagem." : "Contorno do imóvel não encontrado."
-  if (contorno && rodape.areaHa) r.erroAreaPct = ((contorno.areaHa - rodape.areaHa) / rodape.areaHa) * 100
-  if (contorno && rodape.perimetroM) r.erroPerimetroPct = ((contorno.perimetroM - rodape.perimetroM) / rodape.perimetroM) * 100
+  if (r.vertices.length >= 3) {
+    // Conferência pelo anel final (é o que vira vértice do projeto).
+    const anel = areaPerimetroM(r.vertices.map((p) => ({ x: p.px.x * mx, y: p.px.y * my })))
+    r.areaAnelHa = anel.areaM2 / 1e4
+    r.perimetroAnelM = anel.perimetroM
+    if (rodape.areaHa) r.erroAreaPct = ((r.areaAnelHa - rodape.areaHa) / rodape.areaHa) * 100
+    if (rodape.perimetroM) r.erroPerimetroPct = ((r.perimetroAnelM - rodape.perimetroM) / rodape.perimetroM) * 100
+  }
+  r.confiavel = r.ok && r.vertices.length >= 3 && r.erroPerimetroPct != null && r.erroAreaPct != null
+    && Math.abs(r.erroPerimetroPct) <= 5 && Math.abs(r.erroAreaPct) <= 15
   return r
 }
