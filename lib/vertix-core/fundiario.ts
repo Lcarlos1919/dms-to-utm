@@ -8,7 +8,7 @@ import { lonLatParaUtm } from './utm';
 export const WFS_URL = 'https://geoportal.sedam.ro.gov.br/geoserver/ows';
 export const WFS_CAMADA = 'incra:fundiaria_siglo_publico';
 
-export interface Consulta { nomeGleba?: string; gleba?: string; lote: string }
+export interface Consulta { nomeGleba?: string; gleba?: string; lote: string; areaHa?: number }
 export type Anel = [number, number][]; // lon, lat (EPSG:4674)
 export interface LoteBase {
   fonte: 'banco' | 'geoportal';
@@ -65,6 +65,18 @@ function confere(q: Consulta, nome: string, gleba: string, lote: string) {
 }
 const pontos = (c: LoteBase['confere']) => (c.lote ? 4 : 0) + (c.gleba ? 2 : 0) + (c.nome ? 1 : 0);
 
+/** Diferença relativa entre a área do memorial e a da base (Infinity se faltar uma delas). */
+export const difAreaRel = (areaMemorialHa?: number, l?: { areaOficialHa?: number }) =>
+  areaMemorialHa && l?.areaOficialHa ? Math.abs(areaMemorialHa - l.areaOficialHa) / areaMemorialHa : Infinity;
+
+/** Ordena por casamento de lote/gleba/nome; no empate, pela área mais próxima da do memorial (estável). */
+export function ordenarCandidatos(lotes: LoteBase[], areaMemorialHa?: number): LoteBase[] {
+  return lotes
+    .map((l, i) => ({ l, i }))
+    .sort((a, b) => pontos(b.l.confere) - pontos(a.l.confere) || difAreaRel(areaMemorialHa, a.l) - difAreaRel(areaMemorialHa, b.l) || a.i - b.i)
+    .map((x) => x.l);
+}
+
 function aneisDeGeometria(g: { type: string; coordinates: any }): Anel[] {
   if (g.type === 'Polygon') return [g.coordinates[0]];
   if (g.type === 'MultiPolygon') return g.coordinates.map((p: any) => p[0]);
@@ -93,8 +105,7 @@ export async function buscarNoBanco(rpc: Rpc, q: Consulta, limite = 10): Promise
         confere: confere(q, nome, gleba, lote),
       });
     }
-    lotes.sort((x, y) => pontos(y.confere) - pontos(x.confere));
-    return { ok: true, lotes };
+    return { ok: true, lotes: ordenarCandidatos(lotes, q.areaHa) };
   } catch (e) { return { ok: false, erro: String(e), lotes: [] }; }
 }
 
@@ -141,8 +152,7 @@ export async function buscarNoGeoportal(q: Consulta, opt: { timeoutMs?: number; 
         aneis: aneisDeGeometria(ft.geometry), confere: c,
       });
     }
-    lotes.sort((a, b) => pontos(b.confere) - pontos(a.confere));
-    return { ok: true, lotes };
+    return { ok: true, lotes: ordenarCandidatos(lotes, q.areaHa) };
   } catch (e: any) {
     return { ok: false, erro: e?.name === 'AbortError' ? 'Geoportal demorou demais (tempo esgotado).' : String(e), lotes: [] };
   } finally { clearTimeout(timer); }
