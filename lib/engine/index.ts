@@ -13,7 +13,7 @@ import { ehPlantaSigef, lerRodapePlanta } from "@/lib/vertix-core/planta"
 import { lerCroquiDaPlanta } from "@/lib/pdf/croqui"
 import { avisoCroqui, CODIGO_CROQUI, type ResultadoCroquiServidor } from "@/lib/vertix-core/croqui-aviso"
 import { projetoDoResultado, verticeParaLinha } from "@/lib/topocad-db/mapeamento"
-import { contarPistas, criarDiagnostico, gravarDiagnostico, registrar, resumirPilha } from "@/lib/engine/diagnostico"
+import { anexarEventos, contarPistas, criarDiagnostico, gravarDiagnostico, registrar, resumirPilha } from "@/lib/engine/diagnostico"
 
 export type ProcessResult =
   | { ok: true; result: Extract<ResultadoMotor, { ok: true }> }
@@ -214,7 +214,8 @@ export async function processMemorial(projectId: string, userId: string, opcoes:
         if (convertido) {
           const r = await processarAzimute(projectId, userId, { reler: true })
           registrar(diagnostico, "azimute", r.ok ? "info" : "erro", r.mensagem, r.ok ? { etapa: r.etapa } : { codigo: r.codigo, status: r.status })
-          await gravarDiagnostico(projectId, userId, diagnostico)
+          // processarAzimute já gravou os próprios eventos: acrescenta os desta etapa em vez de sobrescrever.
+          await anexarEventos(projectId, userId, diagnostico.eventos)
           return r.ok
             ? { ok: true, azimute: true, etapa: r.etapa, message: r.mensagem }
             : { ok: false, error: r.codigo, message: r.mensagem, status: r.status }

@@ -54,7 +54,10 @@ export async function createProject(input: CreateProjectInput): Promise<CreatePr
   const storagePath = `${userId}/${projectId}/arquivo.pdf`
   if (file) {
     const { error } = await supabase.storage.from("memoriais").upload(storagePath, file, { contentType: "application/pdf", upsert: false })
-    if (error) return { ok: false, error: "Não foi possível enviar o PDF. Tente novamente." }
+    if (error) {
+      console.error("[novo] falha no upload", JSON.stringify({ projectId, erro: error.message }))
+      return { ok: false, error: /size|payload|too large|exceed/i.test(error.message) ? "O PDF é grande demais para o armazenamento. Reduza o arquivo (máx. 4 MB) e tente de novo." : "Não foi possível enviar o PDF para o armazenamento. Tente novamente em instantes; se repetir, avise o suporte." }
+    }
   }
   const { error: insertError } = await supabase.from("projects").insert({ id: projectId, user_id: userId, name: parsed.data.name, status: "draft", source_pdf_path: storagePath, original_filename: fileName })
   if (insertError) {
@@ -62,7 +65,8 @@ export async function createProject(input: CreateProjectInput): Promise<CreatePr
       const { error: storageCleanupError } = await supabase.storage.from("memoriais").remove([storagePath])
       if (storageCleanupError) return { ok: false, error: "Não foi possível criar o projeto nem limpar o arquivo enviado." }
     }
-    return { ok: false, error: "Não foi possível criar o projeto. Tente novamente." }
+    console.error("[novo] falha ao criar projeto", JSON.stringify({ projectId, codigo: insertError.code, erro: insertError.message }))
+    return { ok: false, error: `O PDF foi enviado, mas o banco recusou o cadastro do projeto${insertError.code ? ` (código ${insertError.code})` : ""}. Tente novamente; se repetir, avise o suporte.` }
   }
   const { error: fileRecordError } = await supabase.from("project_files").insert({ project_id: projectId, kind: "memorial_pdf", storage_path: storagePath, original_filename: fileName, mime_type: "application/pdf", size_bytes: file?.size ?? null })
   if (fileRecordError) {

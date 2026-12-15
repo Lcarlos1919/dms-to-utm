@@ -211,7 +211,7 @@ async function lerSemCache(bytes: Uint8Array, maxPaginas: number, ordem: Motor[]
         const transcritas = await transcreverPaginasComGemini(bytes, restantes)
         for (const n of restantes) {
           const t = transcritas.get(n)
-          if (t) {
+          if (t && temTexto(t)) {
             itens[n - 1] = itensDeTexto(t)
             textos[n - 1] = t
             lidas.push(n)
@@ -221,13 +221,17 @@ async function lerSemCache(bytes: Uint8Array, maxPaginas: number, ordem: Motor[]
         const r = motor === "azure" ? await analisarPaginasComOcr(bytes, restantes) : await analisarPaginasComVision(bytes, restantes)
         for (const n of restantes) {
           const it = r.get(n) ?? []
-          if (it.length) {
+          const texto = it.length ? reconstruirLinhas(it, 4).join("\n") : ""
+          // Motor que responde sem erro mas devolve (quase) nada não conta como leitura: a página segue para o próximo motor.
+          if (temTexto(texto)) {
             itens[n - 1] = it
-            textos[n - 1] = reconstruirLinhas(it, 4).join("\n")
+            textos[n - 1] = texto
             lidas.push(n)
           }
         }
       }
+      const vazias = restantes.filter((n) => !lidas.includes(n))
+      if (vazias.length) motivos.push(`${NOME_MOTOR[motor]} não devolveu texto ${listar(vazias)}.`)
     } catch (erro) {
       motivos.push(erro instanceof ErroOcr || erro instanceof ErroGemini || erro instanceof ErroVision ? erro.message : `Falha inesperada em ${NOME_MOTOR[motor]}.`)
     }
