@@ -10,6 +10,7 @@ import { processarPaginas, reconstruirLinhas, type ResultadoMotor } from "@/lib/
 import { processarAzimute, type EtapaAzimute } from "@/lib/azimute/processar"
 import { lerMemorial } from "@/lib/vertix-core/memorial"
 import { ehPlantaSigef, lerRodapePlanta } from "@/lib/vertix-core/planta"
+import { lerCroquiDaPlanta } from "@/lib/pdf/croqui"
 import { projetoDoResultado, verticeParaLinha } from "@/lib/topocad-db/mapeamento"
 import { contarPistas, criarDiagnostico, gravarDiagnostico, registrar, resumirPilha } from "@/lib/engine/diagnostico"
 
@@ -137,7 +138,8 @@ export async function processMemorial(projectId: string, userId: string, opcoes:
     }
     registrar(diagnostico, "download", "info", "PDF baixado.", { bytes: file.size })
 
-    const { paginas: pages, avisos: avisosOcr, paginasOcr } = await extrairItensComOcr(new Uint8Array(await file.arrayBuffer()))
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const { paginas: pages, avisos: avisosOcr, paginasOcr } = await extrairItensComOcr(bytes)
     // Categoria da cota: com OCR (digitalizado) ou comum. Memorial por azimute é contado à parte.
     const categoria: CategoriaMemorial = paginasOcr.length > 0 ? "ocr" : "comum"
     registrar(diagnostico, "ocr", "info", "Texto extraído (nativo e OCR).", {
@@ -210,6 +212,17 @@ export async function processMemorial(projectId: string, userId: string, opcoes:
       if (ehPlantaSigef(textoPlanta)) {
         const rodape = lerRodapePlanta(textoPlanta)
         registrar(diagnostico, "planta_detectada", "aviso", "Documento é uma planta do Sigef (sem tabela de vértices): peça o memorial.", { rodape })
+        // Camada 1 do croqui aproximado: só mede e registra no diagnóstico (ainda não vira projeto). Sempre aproximado.
+        const croqui = await lerCroquiDaPlanta(bytes, rodape)
+        if (croqui) {
+          const c = croqui as { ok: boolean; motivo?: string; marcos?: { lon: number; lat: number }[]; erroAreaPct?: number; erroPerimetroPct?: number; metrosPorPixel?: number }
+          registrar(diagnostico, "croqui_aproximado", c.ok ? "info" : "aviso", c.ok ? "Croqui aproximado calculado pela grade da planta (não oficial)." : `Croqui aproximado não gerado: ${c.motivo ?? "?"}`, {
+            marcos: c.marcos?.map((m) => [Number(m.lon.toFixed(7)), Number(m.lat.toFixed(7))]),
+            erroAreaPct: c.erroAreaPct != null ? Number(c.erroAreaPct.toFixed(2)) : null,
+            erroPerimetroPct: c.erroPerimetroPct != null ? Number(c.erroPerimetroPct.toFixed(2)) : null,
+            metrosPorPixel: c.metrosPorPixel != null ? Number(c.metrosPorPixel.toFixed(3)) : null,
+          })
+        }
         throw new MemorialProcessingError("PLANTA_SEM_VERTICES", "Planta do Sigef sem vértices em texto.")
       }
     }
