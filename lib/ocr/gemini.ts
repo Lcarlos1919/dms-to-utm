@@ -52,25 +52,23 @@ export async function transcreverPaginasComGemini(bytes: Uint8Array, paginas: nu
     "Não inclua comentários fora do texto transcrito."
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo()}:generateContent`
-  let resposta: Response
-  try {
-    resposta = await fetch(url, {
+  const pdfBase64 = Buffer.from(bytes).toString("base64")
+  const enviar = (comThinking: boolean) =>
+    fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-goog-api-key": chave },
       body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { inlineData: { mimeType: "application/pdf", data: Buffer.from(bytes).toString("base64") } },
-              { text: prompt },
-            ],
-          },
-        ],
+        contents: [{ parts: [{ inlineData: { mimeType: "application/pdf", data: pdfBase64 } }, { text: prompt }] }],
         // Transcrição não precisa de raciocínio: desligar o "thinking" corta o custo de tokens de saída.
-        generationConfig: { temperature: 0, maxOutputTokens: 8192, ...(process.env.GEMINI_THINKING === "on" ? {} : { thinkingConfig: { thinkingBudget: 0 } }) },
+        generationConfig: { temperature: 0, maxOutputTokens: 8192, ...(comThinking && process.env.GEMINI_THINKING !== "on" ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
       }),
       signal: AbortSignal.timeout(TEMPO_MS),
     })
+  let resposta: Response
+  try {
+    resposta = await enviar(true)
+    // 400 "invalid argument": alguns modelos (o alias "-latest" muda) recusam thinkingBudget 0. Tenta de novo sem esse campo.
+    if (resposta.status === 400) resposta = await enviar(false)
   } catch {
     throw new ErroGemini("Não foi possível conectar à segunda via (Gemini).")
   }
