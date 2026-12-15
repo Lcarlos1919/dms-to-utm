@@ -65,6 +65,9 @@ const nextConfig = {
     ]
   },
   experimental: {
+    // Server Action padrão aceita só 1 MB: PDF escaneado (1 a 4 MB) falhava com "Não foi possível criar o projeto".
+    // A Vercel limita o corpo da função a 4,5 MB, então 4 MB é o teto real deste envio.
+    serverActions: { bodySizeLimit: "4mb" },
     // Isola o compilador Webpack para evitar que o processo principal
     // acumule todos os módulos até atingir o limite de memória da Vercel.
     webpackBuildWorker: true,
