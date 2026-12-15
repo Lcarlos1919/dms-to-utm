@@ -8,7 +8,7 @@ import { lonLatParaUtm } from './utm';
 export const WFS_URL = 'https://geoportal.sedam.ro.gov.br/geoserver/ows';
 export const WFS_CAMADA = 'incra:fundiaria_siglo_publico';
 
-export interface Consulta { nomeGleba?: string; gleba?: string; lote: string }
+export interface Consulta { nomeGleba?: string; gleba?: string; lote: string; /** Área do memorial (ha): desempata lotes de mesmo número. */ areaHa?: number }
 export type Anel = [number, number][]; // lon, lat (EPSG:4674)
 export interface LoteBase {
   fonte: 'banco' | 'geoportal';
@@ -18,6 +18,8 @@ export interface LoteBase {
   aneis: Anel[];                 // anel externo de cada parte do polígono
   baseData?: string;             // só no banco
   confere: { nome: boolean; gleba: boolean; lote: boolean };
+  /** Pontos extras do desempate por área (+3 casa, 0 sem dado, -2 muito diferente). */
+  pontosArea?: number;
 }
 export interface Resultado { ok: boolean; erro?: string; lotes: LoteBase[] }
 export interface Escolha {
@@ -63,7 +65,20 @@ function confere(q: Consulta, nome: string, gleba: string, lote: string) {
     lote: l === ql || (!!numeroInicial(ql) && numeroInicial(ql) === numeroInicial(l)),
   };
 }
-const pontos = (c: LoteBase['confere']) => (c.lote ? 4 : 0) + (c.gleba ? 2 : 0) + (c.nome ? 1 : 0);
+const pontosConfere = (c: LoteBase['confere']) => (c.lote ? 4 : 0) + (c.gleba ? 2 : 0) + (c.nome ? 1 : 0);
+const pontos = (c: LoteBase['confere'], l?: { pontosArea?: number }) => pontosConfere(c) + (l?.pontosArea ?? 0);
+
+/** Camada de desempate por área: lotes de mesmo número em glebas diferentes disputam a busca; a área do memorial separa. */
+export function pontosPorArea(areaMemorialHa: number | undefined, areaBaseHa: number | undefined): number {
+  if (!areaMemorialHa || !areaBaseHa) return 0;
+  const dif = (Math.abs(areaMemorialHa - areaBaseHa) / areaMemorialHa) * 100;
+  return dif <= 1.5 ? 3 : dif <= 10 ? 1 : -2;
+}
+/** Aplica o desempate por área e ordena os candidatos (mais pontos primeiro; estável). */
+export function ordenarCandidatos(lotes: LoteBase[], q: Consulta): LoteBase[] {
+  for (const l of lotes) l.pontosArea = pontosPorArea(q.areaHa, l.areaOficialHa);
+  return lotes.map((l, i) => ({ l, i })).sort((a, b) => pontos(b.l.confere, b.l) - pontos(a.l.confere, a.l) || a.i - b.i).map((x) => x.l);
+}
 
 function aneisDeGeometria(g: { type: string; coordinates: any }): Anel[] {
   if (g.type === 'Polygon') return [g.coordinates[0]];
@@ -93,8 +108,7 @@ export async function buscarNoBanco(rpc: Rpc, q: Consulta, limite = 10): Promise
         confere: confere(q, nome, gleba, lote),
       });
     }
-    lotes.sort((x, y) => pontos(y.confere) - pontos(x.confere));
-    return { ok: true, lotes };
+    return { ok: true, lotes: ordenarCandidatos(lotes, q) };
   } catch (e) { return { ok: false, erro: String(e), lotes: [] }; }
 }
 
@@ -141,8 +155,7 @@ export async function buscarNoGeoportal(q: Consulta, opt: { timeoutMs?: number; 
         aneis: aneisDeGeometria(ft.geometry), confere: c,
       });
     }
-    lotes.sort((a, b) => pontos(b.confere) - pontos(a.confere));
-    return { ok: true, lotes };
+    return { ok: true, lotes: ordenarCandidatos(lotes, q) };
   } catch (e: any) {
     return { ok: false, erro: e?.name === 'AbortError' ? 'Geoportal demorou demais (tempo esgotado).' : String(e), lotes: [] };
   } finally { clearTimeout(timer); }
@@ -185,7 +198,7 @@ export function escolherFonte(banco: Resultado, vivo: Resultado, preferencia: 'a
     return pronto(v, banco.ok ? 'Só o GeoPortal tem o lote.' : 'Base no Supabase indisponível: usado o GeoPortal.', vivo);
   }
   // as duas têm
-  const pb = pontos(b!.confere), pv = pontos(v!.confere);
+  const pb = pontos(b!.confere, b!), pv = pontos(v!.confere, v!);
   const d = Math.max(...b!.aneis.map(x => Math.min(...v!.aneis.map(y => distanciaEntreAneis(x, y)))));
   const divergenciaM = Number.isFinite(d) ? Math.round(d * 100) / 100 : undefined;
   if (divergenciaM !== undefined && divergenciaM > toleranciaM)
