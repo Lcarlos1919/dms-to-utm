@@ -60,7 +60,7 @@ export async function localizarNaBase(consulta: Consulta, segmentos: Segmento[],
   const config = await lerConfig()
   const db = createAdminClient()
   const rpc = (fn: string, args: Record<string, unknown>) => db.rpc(fn, args)
-  const { escolha } = await localizarLote(consulta, { rpc, preferencia: config.preferencia, timeoutMs: config.timeoutMs })
+  const { escolha } = await localizarLote({ ...consulta, areaHa: consulta.areaHa ?? opcoes.areaHa }, { rpc, preferencia: config.preferencia, timeoutMs: config.timeoutMs })
   const avisos = [...escolha.avisos]
   let lote = escolha.escolhido
   // Coador SIGEF: entre os candidatos do SIGLO, fica o que não corta parcela certificada.
