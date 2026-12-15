@@ -26,6 +26,7 @@ export function PlanoCard({ usage }: { usage: UsageStatus }) {
             {usage.proAte ? ` · até ${dataCurta(usage.proAte)}` : ""}
           </p>
         )}
+        {usage.ilimitado && <p className="text-xs text-white/70">Uso ilimitado de memoriais · {usage.usoMes} neste mês</p>}
         {limiteMes > 0 && (
           <div className="space-y-2">
             <p className="text-xs text-white/70">{usage.usoMes} de {limiteMes} memoriais neste mês</p>
