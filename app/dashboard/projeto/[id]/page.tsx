@@ -117,6 +117,8 @@ export default async function ProjetoPage({
         return data?.signedUrl ?? null
       }),
     )
+    // Sem planta enviada: mostra a página 1 do próprio PDF do memorial (planta e memorial costumam vir juntos).
+    const plantaUrlFinal = plantaUrl ?? (memorialUrl ? `${memorialUrl}#page=1` : null)
     const plantaDownload = project.planta_path
       ? ((await supabase.storage.from("memoriais").createSignedUrl(project.planta_path, 3600, { download: true })).data?.signedUrl ?? null)
       : null
@@ -163,7 +165,7 @@ export default async function ProjetoPage({
           initialStatus={status}
           initialDados={dados.success ? dados.data : null}
           memorialUrl={memorialUrl}
-          plantaUrl={plantaUrl}
+          plantaUrl={plantaUrlFinal}
           pronto={pronto}
         />
       )

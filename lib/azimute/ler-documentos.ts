@@ -188,6 +188,13 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
       registrar(diag, "ocr_planta", "erro", "Falha ao ler a planta.", { erro: e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300), pilha: resumirPilha(e), ms: ms() })
       avisos.push("Não foi possível ler o texto da planta; confira visualmente.")
     }
+  } else if (porPaginaMemorial.length > 1 && porPaginaMemorial[0].trim()) {
+    // Sem planta enviada: em memorial INCRA/CEER escaneado a página 1 costuma ser a planta. Reaproveita o texto já lido (sem novo OCR).
+    const rodape = lerRodapePlanta(porPaginaMemorial[0])
+    if (rodape.areaHa || rodape.perimetroM || rodape.lote || rodape.gleba) {
+      registrar(diag, "ocr_planta", "info", "Planta lida da página 1 do próprio PDF do memorial.", { pagina: 1, rodape, ms: ms() })
+      planta = { lote: rodape.lote, gleba: rodape.gleba, areaHa: rodape.areaHa, perimetroM: rodape.perimetroM }
+    }
   }
 
   const antesGemini = avisos.length
