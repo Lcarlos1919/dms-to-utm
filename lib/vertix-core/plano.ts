@@ -9,6 +9,12 @@ export const FIM_VITALICIO = "2999-12-31T23:59:59.000Z"
 export const TOTAL_GRATIS = 3
 /** Uso justo por mês (memoriais novos; reprocessar o mesmo projeto não conta de novo). */
 export const LIMITE_MES_PRO = 100
+/** Limite mensal do Pro conforme o período contratado (meses): quanto maior o compromisso, maior o limite. */
+export const LIMITE_MES_PRO_POR_PERIODO = { 1: 100, 3: 120, 6: 160, 12: 240 } as const
+export type PeriodoMeses = keyof typeof LIMITE_MES_PRO_POR_PERIODO
+export const limiteProDoPeriodo = (meses: number): number => LIMITE_MES_PRO_POR_PERIODO[meses as PeriodoMeses] ?? LIMITE_MES_PRO
+/** Dias do pedido (30/90/180/365) → período em meses. */
+export const mesesDoPedido = (dias: number): PeriodoMeses => (dias >= 300 ? 12 : dias >= 150 ? 6 : dias >= 75 ? 3 : 1)
 export const LIMITE_MES_MAX = 500
 export type NivelPlano = "gratis" | "pro" | "max"
 export const LIMITE_GRATIS_POR_CATEGORIA = { azimute: 3, ocr: 3, comum: 3 } as const
@@ -28,6 +34,8 @@ export interface PerfilPlano {
   bonus_credits?: number | null
   /** "max" libera o plano superior; qualquer outro valor (ou vazio) é Pro. */
   plan_tier?: string | null
+  /** Período contratado do Pro em meses (1, 3, 6 ou 12). Vazio: deduzido das datas de início e fim. */
+  plan_period_months?: number | null
 }
 
 export interface SituacaoPlano {
@@ -46,9 +54,11 @@ export interface SituacaoPlano {
   /** Grátis: uso e limite por categoria. Pro: limite null (ilimitado). */
   porCategoria: Record<CategoriaMemorial, { usado: number; limite: number | null }>
   nivel: NivelPlano
-  /** Pro/Max: memoriais novos neste mês e o limite mensal. Grátis: limiteMes null. */
+  /** Pro/Max: memoriais novos neste mês e o limite mensal. Grátis e vitalício: limiteMes null. */
   usoMes: number
   limiteMes: number | null
+  /** Vitalício: uso sem limite. */
+  ilimitado: boolean
   /** Pode começar um memorial novo (ainda há cota, ou Pro ativo). */
   podeCriar: boolean
 }
@@ -77,6 +87,14 @@ export function nomeDoPlano(perfil: PerfilPlano, vitalicio: boolean): string {
   return "Pro"
 }
 
+/** Período do Pro em meses: o gravado na compra ou, em contas antigas, deduzido da duração início → fim. */
+export function periodoDoPerfil(perfil: PerfilPlano): PeriodoMeses {
+  const gravado = Number(perfil.plan_period_months)
+  if (gravado in LIMITE_MES_PRO_POR_PERIODO) return gravado as PeriodoMeses
+  const nome = nomeDoPlano(perfil, false)
+  return nome === "Anual" ? 12 : nome === "Semestral" ? 6 : nome === "Trimestral" ? 3 : 1
+}
+
 /** Situação da conta a partir do perfil e das categorias dos memoriais já contados (uma entrada por memorial). */
 export function calcularSituacao(perfil: PerfilPlano, usos: CategoriaMemorial[], agora: Date, usoMes = 0): SituacaoPlano {
   const pro = proAtivo(perfil, agora)
@@ -87,10 +105,12 @@ export function calcularSituacao(perfil: PerfilPlano, usos: CategoriaMemorial[],
   }
   const totalUsado = usos.length
   const nivel: NivelPlano = !pro ? "gratis" : perfil.plan_tier === "max" ? "max" : "pro"
-  const limiteMes = nivel === "max" ? LIMITE_MES_MAX : nivel === "pro" ? LIMITE_MES_PRO : null
   const totalLimite = pro ? null : TOTAL_GRATIS + Math.max(0, Math.floor(Number(perfil.bonus_credits ?? 0)))
   const semDataFim = pro && !perfil.plan_expires_at
   const vitalicio = pro && !semDataFim && new Date(perfil.plan_expires_at as string).getUTCFullYear() >= ANO_VITALICIO
+  // Vitalício (ou Pro antigo sem data de fim, que já valia como vitalício) não tem limite de uso.
+  const semLimite = vitalicio || semDataFim
+  const limiteMes = !pro || semLimite ? null : nivel === "max" ? LIMITE_MES_MAX : limiteProDoPeriodo(periodoDoPerfil(perfil))
   const diasRestantes = pro && !vitalicio && !semDataFim ? Math.max(0, Math.ceil((Date.parse(perfil.plan_expires_at ?? "") - agora.getTime()) / MS_DIA)) : null
   return {
     plano: pro ? "pro" : "gratis",
@@ -102,10 +122,11 @@ export function calcularSituacao(perfil: PerfilPlano, usos: CategoriaMemorial[],
     nivel,
     usoMes,
     limiteMes,
+    ilimitado: pro && semLimite,
     totalUsado,
     totalLimite,
     porCategoria,
-    podeCriar: pro ? usoMes < (limiteMes ?? 0) : totalUsado < (totalLimite ?? 0),
+    podeCriar: pro ? limiteMes === null || usoMes < limiteMes : totalUsado < (totalLimite ?? 0),
   }
 }
 
@@ -119,7 +140,7 @@ export function motivoBloqueio(situacao: SituacaoPlano, categoria: CategoriaMemo
     if (situacao.limiteMes !== null && situacao.usoMes >= situacao.limiteMes) {
       return situacao.nivel === "max"
         ? `Você chegou ao limite de ${situacao.limiteMes} memoriais deste mês. Ele renova no dia 1º.`
-        : `Você chegou ao limite de ${situacao.limiteMes} memoriais do Pro neste mês. Ele renova no dia 1º; para mais, assine o Max.`
+        : `Você chegou ao limite de ${situacao.limiteMes} memoriais do Pro neste mês. Ele renova no dia 1º; para mais, assine um período maior ou o Max.`
     }
     return null
   }

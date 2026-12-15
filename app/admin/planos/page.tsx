@@ -1,7 +1,7 @@
 import { AdminPage } from "@/components/admin/admin-page"
 import { Forbidden } from "@/components/admin/forbidden"
 import { ADMIN_PERMISSIONS, ForbiddenError, requirePermission } from "@/lib/admin-auth"
-import { brl, PERIODOS_PRO, PRECO_MAX_MES, PRECO_PRO_MES } from "@/lib/vertix-core/catalogo-planos"
+import { brl, limiteDoPeriodo, PERIODOS_PRO, PRECO_MAX_MES, PRECO_PRO_MES } from "@/lib/vertix-core/catalogo-planos"
 import { LIMITE_GRATIS_POR_CATEGORIA, LIMITE_MES_MAX, LIMITE_MES_PRO, TOTAL_GRATIS } from "@/lib/vertix-core/plano"
 
 // Fonte única: catálogo e limites do app (não mais app_settings, que ficava desatualizado).
@@ -17,7 +17,7 @@ const PLANOS = [
     chave: "pro",
     nome: "Pro",
     preco: `${brl(PRECO_PRO_MES)}/mês`,
-    limite: `${LIMITE_MES_PRO} memoriais por mês`,
+    limite: `${LIMITE_MES_PRO} memoriais por mês no mensal; ${PERIODOS_PRO.slice(1).map((p) => `${limiteDoPeriodo(p)} no ${p.label}`).join(", ")}`,
     extra: `Períodos: ${PERIODOS_PRO.slice(1).map((p) => `${p.label} ${brl(p.preco)}`).join(", ")}`,
   },
   {

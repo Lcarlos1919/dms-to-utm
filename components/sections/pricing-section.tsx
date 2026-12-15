@@ -1,12 +1,12 @@
 import { GlowEyebrow, GlowPricing, type GlowPlan, type GlowVariante } from "@/components/sections/glow-pricing"
 import { cn } from "@/lib/utils"
 
-import { CATALOGO, PERIODOS_PRO, brl, economia } from "@/lib/vertix-core/catalogo-planos"
+import { CATALOGO, PERIODOS_PRO, brl, economia, recursosPro } from "@/lib/vertix-core/catalogo-planos"
 
 const variantes: GlowVariante[] = PERIODOS_PRO.map((p) => {
   const e = economia(p)
   return p.meses === 1
-    ? { periodo: p.periodo, label: p.label, price: brl(p.preco), period: p.sufixo, note: "Cancele quando quiser", badge: "Recomendado" }
+    ? { periodo: p.periodo, label: p.label, price: brl(p.preco), period: p.sufixo, note: "Cancele quando quiser", badge: "Recomendado", features: recursosPro(p) }
     : {
         periodo: p.periodo,
         label: p.label,
@@ -14,6 +14,7 @@ const variantes: GlowVariante[] = PERIODOS_PRO.map((p) => {
         period: p.sufixo,
         note: `${brl(e.porMes)} por mês · você economiza ${brl(e.valor)}`,
         badge: `Economize ${e.percentual}%`,
+        features: recursosPro(p),
       }
 })
 

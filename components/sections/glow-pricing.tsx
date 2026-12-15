@@ -48,6 +48,8 @@ export type GlowVariante = {
   period: string;
   note?: string;
   badge?: string;
+  /** Recursos desta opção de período (substituem os do card). */
+  features?: string[];
 };
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -209,7 +211,7 @@ function PlanColumn({ plan }: { plan: GlowPlan }) {
           {plan.featuresTitle ?? "O que está incluso"}
         </p>
         <ul className="flex flex-col gap-3">
-          {plan.features.map((feature) => (
+          {(variante?.features ?? plan.features).map((feature) => (
             <li key={feature} className="flex items-start gap-3 text-[15px] text-foreground/85">
               <Check
                 aria-hidden="true"

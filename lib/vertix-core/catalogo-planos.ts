@@ -1,20 +1,33 @@
 // Fonte única dos planos (limites, recursos e preços exibidos). A landing espelha este arquivo
 // em content/plans.ts do repo landingpage-vertix. Limites reais: lib/vertix-core/plano.ts.
 // Regra: só entra aqui o que o app realmente entrega hoje.
-import { LIMITE_MES_MAX, LIMITE_MES_PRO, TOTAL_GRATIS } from "./plano"
+import { LIMITE_MES_MAX, LIMITE_MES_PRO, TOTAL_GRATIS, limiteProDoPeriodo } from "./plano"
 
 export const PRECO_PRO_MES = 69.99
 export const PRECO_MAX_MES = 149.99
 
 export const brl = (v: number) => `R$ ${v.toFixed(2).replace(".", ",")}`
 
-/** Períodos do Pro: o limite mensal é o mesmo; o ganho é o desconto. */
+/** Períodos do Pro: quanto maior o período, maior o limite mensal (limiteProDoPeriodo) e o desconto. */
 export const PERIODOS_PRO = [
   { periodo: "mensal", label: "Mensal", meses: 1, preco: 69.99, sufixo: "/mês" },
   { periodo: "trimestral", label: "3 meses", meses: 3, preco: 189.99, sufixo: "/3 meses" },
   { periodo: "semestral", label: "6 meses", meses: 6, preco: 349.99, sufixo: "/6 meses" },
   { periodo: "anual", label: "12 meses", meses: 12, preco: 629.99, sufixo: "/12 meses" },
 ] as const
+
+/** Limite mensal do Pro no período escolhido. */
+export const limiteDoPeriodo = (p: (typeof PERIODOS_PRO)[number]) => limiteProDoPeriodo(p.meses)
+
+/** Recursos do Pro para o período escolhido (limite e custo por memorial mudam com o período). */
+export function recursosPro(p: (typeof PERIODOS_PRO)[number]): string[] {
+  const limite = limiteDoPeriodo(p)
+  return [
+    `Até ${limite} memoriais por mês (renova no dia 1º)`,
+    `A partir de ${custoPorMemorial(p.preco / p.meses, limite)} por memorial usando o limite`,
+    ...CATALOGO.pro.recursos.slice(2),
+  ]
+}
 
 /** Economia calculada contra pagar o mensal todos os meses. */
 export function economia(p: (typeof PERIODOS_PRO)[number]) {

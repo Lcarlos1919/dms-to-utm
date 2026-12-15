@@ -7,7 +7,7 @@ import { writeAdminAuditLog } from "@/lib/audit"
 import { ensureProfile } from "@/lib/profiles"
 import { currentMonth } from "@/lib/usage"
 import { createAdminClient } from "@/lib/supabase/server"
-import { FIM_VITALICIO } from "@/lib/vertix-core/plano"
+import { FIM_VITALICIO, mesesDoPedido } from "@/lib/vertix-core/plano"
 
 export async function GET() {
   const authorization = await requireStaffApiPermission(ADMIN_PERMISSIONS.usersRead)
@@ -65,6 +65,7 @@ export async function PATCH(request: Request) {
         plan_expires_at: planDays === "vitalicio" ? FIM_VITALICIO : new Date(agora.getTime() + (planDays ?? 30) * 86_400_000).toISOString(),
         plan_started_at: agora.toISOString(),
         plan_tier: tier ?? "pro",
+        plan_period_months: planDays === "vitalicio" ? null : mesesDoPedido(planDays ?? 30),
       }
     : changes.plan === "free"
       ? { plan_expires_at: agora.toISOString(), plan_tier: null }

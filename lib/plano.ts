@@ -5,6 +5,7 @@ import {
   DIAS_PRO,
   calcularSituacao,
   fimDoProApos,
+  mesesDoPedido,
   motivoBloqueio,
   type CategoriaMemorial,
   type PerfilPlano,
@@ -18,7 +19,7 @@ export type { CategoriaMemorial, SituacaoPlano } from "@/lib/vertix-core/plano"
 async function lerPerfil(userId: string): Promise<PerfilPlano> {
   const { data, error } = await createAdminClient()
     .from("profiles")
-    .select("plan,plan_expires_at,plan_started_at,bonus_credits,plan_tier")
+    .select("plan,plan_expires_at,plan_started_at,bonus_credits,plan_tier,plan_period_months")
     .eq("user_id", userId)
     .maybeSingle()
   if (error) throw new Error("Não foi possível consultar o plano da conta.")
@@ -78,7 +79,7 @@ export async function ativarPro(userId: string, agora = new Date(), dias: number
   const fim = fimDoProApos(perfil.plan_expires_at, agora, dias).toISOString()
   const { error } = await db
     .from("profiles")
-    .update({ plan: "pro", plan_tier: nivel, plan_expires_at: fim, plan_started_at: perfil.plan === "pro" ? undefined : agora.toISOString(), updated_at: agora.toISOString() })
+    .update({ plan: "pro", plan_tier: nivel, plan_period_months: mesesDoPedido(dias), plan_expires_at: fim, plan_started_at: perfil.plan === "pro" ? undefined : agora.toISOString(), updated_at: agora.toISOString() })
     .eq("user_id", userId)
   if (error) throw new Error("Não foi possível ativar o Pro.")
   return fim
@@ -118,9 +119,11 @@ export async function resgatarCompraPendente(userId: string, email: string | nul
   const revogadosIds = new Set((revogados ?? []).map((r) => String(r.payload?.id ?? "")))
 
   let fimMax = 0
+  let maiorDias = DIAS_PRO
   for (const ev of eventos) {
     if (revogadosIds.has(String(ev.payload?.id ?? ""))) continue
     const dias = Number(ev.payload?.dias) > 0 ? Number(ev.payload.dias) : DIAS_PRO
+    maiorDias = Math.max(maiorDias, dias)
     fimMax = Math.max(fimMax, Date.parse(ev.created_at) + dias * 24 * 60 * 60 * 1000)
   }
   await db.from("billing_events").update({ user_id: userId, status: "vinculado" }).in("id", eventos.map((e) => e.id))
@@ -128,7 +131,7 @@ export async function resgatarCompraPendente(userId: string, email: string | nul
 
   const { error: updateError } = await db
     .from("profiles")
-    .update({ plan: "pro", plan_expires_at: new Date(fimMax).toISOString(), plan_started_at: agora.toISOString(), updated_at: agora.toISOString() })
+    .update({ plan: "pro", plan_expires_at: new Date(fimMax).toISOString(), plan_started_at: agora.toISOString(), plan_period_months: mesesDoPedido(maiorDias), updated_at: agora.toISOString() })
     .eq("user_id", userId)
   if (updateError) throw new Error("Não foi possível liberar o Pro da compra.")
   return true
