@@ -252,7 +252,7 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
     hemisferio: coord?.hemisferio ?? (coord?.lat !== undefined && coord.lat > 0 ? "N" : "S"),
     datum: "SIRGAS 2000",
     segmentos,
-    avisosLeitura: avisos.slice(0, 50),
+    avisosLeitura: avisos.slice(0, 50).map((a) => a.slice(0, 800)),
     lidoEm: new Date().toISOString(),
     revisadoEm: null,
     fusoDeclarado,

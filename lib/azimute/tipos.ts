@@ -97,7 +97,8 @@ export const azimuteDadosSchema = z.object({
   hemisferio: z.enum(["S", "N"]),
   datum: z.literal("SIRGAS 2000"),
   segmentos: z.array(segmentoSchema).max(500),
-  avisosLeitura: z.array(z.string().max(300)).max(50),
+  // Avisos longos (ex.: datum não declarado, ~450 caracteres) já são gerados pelo leitor: 300 invalidava o projeto inteiro.
+  avisosLeitura: z.array(z.string().max(800)).max(50),
   lidoEm: z.string().nullable(),
   revisadoEm: z.string().nullable(),
   // Etapas D2–D5 (opcionais: dados gravados pela D1 continuam válidos)
