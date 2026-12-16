@@ -3,6 +3,7 @@ import "server-only"
 import { createAdminClient } from "@/lib/supabase/server"
 import { buscarAncoras } from "@/lib/vertix-core/ancora"
 import { baseCobreUf, motivoSemBase } from "@/lib/vertix-core/regioes"
+import { detectarEmpate, validarGeometriaBase } from "@/lib/vertix-core/conferencia-base"
 import { aneilParaUtm, conferirLoteComMemorial, localizarLote, type Anel, type Consulta } from "@/lib/vertix-core/fundiario"
 import type { Segmento } from "@/lib/vertix-core/memorial"
 import { decidirAncora, type DecisaoAncora } from "@/lib/vertix-core/montagem"
@@ -50,6 +51,8 @@ export interface ResultadoBase {
  * D2: localiza o lote na base fundiária (Supabase + GeoPortal) e testa onde a poligonal
  * do memorial se encaixa nele. Não grava nada.
  */
+const perimetroMemorialM = (segs: Segmento[]) => segs.reduce((a, s) => a + s.distancia, 0)
+
 export async function localizarNaBase(consulta: Consulta, segmentos: Segmento[], opcoes: { areaHa?: number; uf?: string } = {}): Promise<ResultadoBase> {
   if (!consulta.lote?.trim()) {
     return { base: null, candidatas: [], decisao: null, motivo: "O memorial não informa o número do lote.", avisos: [] }
@@ -84,6 +87,10 @@ export async function localizarNaBase(consulta: Consulta, segmentos: Segmento[],
     return { base: null, candidatas: [], decisao: null, motivo: escolha.motivo, avisos }
   }
 
+  // Empate real entre lotes (mesma pontuação, não dá para separar por gleba/nome/área): não escolhe sozinho.
+  const emp = detectarEmpate([lote, ...escolha.alternativas.filter((a) => a !== lote)], opcoes.areaHa)
+  if (emp.empate) return { base: null, candidatas: [], decisao: null, motivo: emp.texto ?? "Mais de um lote serve para este memorial.", avisos }
+
   // Mesmo número de lote existe em várias glebas: só segue se gleba/nome/área do memorial casam com o lote achado.
   const conf = conferirLoteComMemorial(consulta, lote, opcoes.areaHa)
   if (conf.bloqueia) return { base: null, candidatas: [], decisao: null, motivo: conf.motivo ?? "O lote encontrado não confere com o memorial.", avisos: [...avisos, ...conf.avisos] }
@@ -96,6 +103,7 @@ export async function localizarNaBase(consulta: Consulta, segmentos: Segmento[],
   const fuso = Math.floor((lonMedia + 180) / 6) + 1
   const hemisferio: "S" | "N" = latMedia < 0 ? "S" : "N"
   const anelUtm = aneilParaUtm(anel, fuso)
+  if (anelUtm.length >= 3) avisos.push(...validarGeometriaBase(anelUtm, opcoes.areaHa, perimetroMemorialM(segmentos)).avisos)
 
   const base: BaseFundiaria = {
     fonte: lote.fonte,
