@@ -11,6 +11,7 @@ import { compararLeituras } from "@/lib/vertix-core/auditoria-llm"
 import { geminiConfigurado, transcreverPaginasComGemini } from "@/lib/ocr/gemini"
 import { avisosDeFuso, fusoSugerido } from "@/lib/vertix-core/regioes"
 import { escolherMelhor } from "@/lib/vertix-core/candidatos"
+import { candidatosDePaginas } from "@/lib/vertix-core/janelas"
 import { detectarAmbiguidades } from "@/lib/vertix-core/ambiguidades"
 import { FUSO_PADRAO, type AzimuteDados } from "@/lib/azimute/tipos"
 import { contarPistas, criarDiagnostico, registrar, resumirPilha, type Diagnostico } from "@/lib/engine/diagnostico"
@@ -113,7 +114,7 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
     avisos.push(...leitura.avisos)
     tentouGemini = leitura.motores.includes("gemini")
     memorialLido = memorialTexto.trim() ? lerMemorial(memorialTexto) : null
-    const fecha = memorialLido?.conferencia?.valido === true
+    let fecha = memorialLido?.conferencia?.valido === true
     registrar(diag, "ocr_memorial", memorialTexto.trim() ? "info" : "erro", memorialTexto.trim() ? "Texto do memorial extraído." : "Nenhum texto extraído do memorial.", {
       motores: leitura.motores,
       paginas: leitura.porPagina.length,
@@ -132,6 +133,25 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
       gleba: memorialLido?.gleba ?? null,
       municipio: memorialLido?.municipio ?? null,
     })
+    // Camada de páginas (sem custo): PDF de 2+ páginas que não fechou é relido só com as páginas úteis (sem capa/ART/ruído),
+    // por trecho e por página. Vence quem fecha (mesma pontuação dos motores); nada é trocado por leitura pior.
+    if (!fecha && leitura.porPagina.length >= 2) {
+      const janelas = candidatosDePaginas(leitura.porPagina)
+      if (janelas.length) {
+        const lidas = janelas.map((j) => lerMemorial(j.texto))
+        const k = escolherMelhor([memorialLido, ...lidas])
+        registrar(diag, "camada_paginas", k > 0 ? "info" : "aviso", k > 0 ? `Leitura só com ${janelas[k - 1].rotulo} (págs. ${janelas[k - 1].paginas.join(", ")}) venceu a do PDF inteiro.` : "Leituras por página não superaram a do PDF inteiro.", {
+          candidatos: janelas.map((j, i) => ({ rotulo: j.rotulo, paginas: j.paginas, segmentos: lidas[i].segmentos.length, fecha: lidas[i].conferencia?.valido ?? false })),
+          ms: ms(),
+        })
+        if (k > 0) {
+          memorialTexto = janelas[k - 1].texto
+          memorialLido = lidas[k - 1]
+          fecha = memorialLido.conferencia?.valido === true
+          avisos.push(`Leitura feita só com ${janelas[k - 1].rotulo} do PDF (as outras páginas foram ignoradas).`)
+        }
+      }
+    }
     const segundoMotor = motoresDisponiveis(ORDEM_PRECISA)[0]
     if (!fecha && leitura.motores.length > 0 && segundoMotor && segundoMotor !== leitura.motores[0]) {
       // Não fechou: escala para o OCR dedicado (mais caro) e fica com a leitura que fechar.
