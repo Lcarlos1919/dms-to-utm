@@ -207,9 +207,17 @@ export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): Resulta
     hemisferioDeclarado: opcoes.hemisferioDeclarado ?? parametros.parametros.hemisferioDeclarado,
   };
   const { vertices, avisos } = extrairVertices(texto);
+  const datumOrigem = parametros.parametros.datumOrigem;
+  const recusaDatum = (): ResultadoMotor => ({
+    ok: false,
+    avisos: parametros.avisos.filter((a) => a.codigo !== "DATUM_CONVERTIDO"),
+    erro: { codigo: "DATUM_NAO_SUPORTADO", mensagem: `O arquivo declara ${datumOrigem}. A conversão de coordenadas geográficas ou tabelas desse datum precisa de uma transformação geodésica validada para SIRGAS 2000; este arquivo não foi convertido para evitar deslocamento dos vértices.` },
+  });
+  if (datumOrigem && vertices.length > 0) return recusaDatum();
   // Sem tabela: tenta o memorial em texto corrido (coordenadas escritas em cada vértice).
   if (vertices.length === 0) {
     const prosa = verticesDeProsa(texto);
+    if (prosa.vertices.length && datumOrigem) return recusaDatum();
     if (prosa.vertices.length) {
       return processarVertices(prosa.vertices, opcoesFuso, [...parametros.avisos, ...avisos, ...prosa.avisos]);
     }
@@ -241,7 +249,7 @@ export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): Resulta
     if (r.lacunas.length) {
       avisosFuso.push({ codigo: "SEQUENCIA_MARCOS_LACUNA", mensagem: `Faltam marcos na sequência: ${r.lacunas.slice(0, 8).join(", ")}${r.lacunas.length > 8 ? "..." : ""}. Parte do texto pode não ter sido lida.` });
     }
-    const utm = verticesDeProsaUtm(texto, fusoUtm, opcoesFuso.hemisferioDeclarado, correl.partes);
+    const utm = verticesDeProsaUtm(texto, fusoUtm, opcoesFuso.hemisferioDeclarado, correl.partes, datumOrigem);
     if (utm.length) {
       const res = processarEntradaComPartes(utm, opcoes, opcoesFuso, [
         ...parametros.avisos,
@@ -250,7 +258,17 @@ export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): Resulta
         { codigo: "COORDENADAS_UTM_LIDAS", mensagem: "Coordenadas UTM lidas do texto do memorial e convertidas para o sistema geográfico. Confira com o original." },
       ]);
       if (res.ok) {
-        const msgs = conferirTotais(texto, { areaHa: res.geometria.areaHa, perimetroM: res.geometria.perimetroGradeM, fechado: res.geometria.poligonoFechado });
+        // Correlação fechamento × passo típico: o último lado lido volta ao início por uma perna muito maior que os demais =
+        // o memorial continua em outra página (ou foi cortado). O polígono "fecha" só porque o motor liga o último ao primeiro.
+        const vs = res.vertices;
+        const passos = vs.slice(0, -1).map((v, i) => Math.hypot(v.este - vs[i + 1]!.este, v.norte - vs[i + 1]!.norte)).sort((a, b) => a - b);
+        const mediana = passos[Math.floor(passos.length / 2)] ?? 0;
+        const ult = vs[vs.length - 1], prim = vs[0];
+        const volta = ult && prim ? Math.hypot(ult.este - prim.este, ult.norte - prim.norte) : 0;
+        if (vs.length >= 10 && mediana > 0 && volta > 1000 && volta > 15 * mediana && !res.partes) {
+          res.avisos.push({ codigo: "LEITURA_PARCIAL", mensagem: `O último marco lido (${ult!.codigo}) está a ${Math.round(volta).toLocaleString("pt-BR")} m do primeiro (${prim!.codigo}), muito mais que o espaçamento típico (${Math.round(mediana)} m): o memorial parece continuar em outra página. O polígono foi fechado só para exibição; envie o memorial completo.` });
+        }
+        const msgs = res.partes ? [] : conferirTotais(texto, { areaHa: res.geometria.areaHa, perimetroM: res.geometria.perimetroGradeM, fechado: res.geometria.poligonoFechado });
         if (msgs.length) return { ...res, avisos: [...res.avisos, { codigo: "CORRELACAO_DIVERGENTE", mensagem: `Totais do memorial não batem com as coordenadas: ${msgs.join("; ")}.` }] };
       }
       return res;

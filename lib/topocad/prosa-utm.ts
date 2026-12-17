@@ -1,5 +1,7 @@
 import type { EntradaVertice } from "./motor";
 import { utmParaGeograficas } from "./utm";
+import { removerMobiliarioDePagina } from "./texto";
+import { utmParaSirgas, type DatumOrigem } from "../vertix-core/datum";
 
 /**
  * Memorial em texto corrido com coordenadas UTM planas em cada vértice, sem tabela:
@@ -11,14 +13,27 @@ import { utmParaGeograficas } from "./utm";
  */
 
 const NUM = String.raw`\d[\d.,]*`;
-const PADRAO = new RegExp(
-  String.raw`(?:v[eé]rtice|marco|ponto)\s+([A-Za-z0-9][A-Za-z0-9_.\-]*?)\s*,?\s*(?:de\s+)?coordenadas?(?:\s+planas?)?(?:\s+UTM)?\s*:?\s*N\s*[=:]?\s*(${NUM}?)\s*m?\s*(?:,|e)?\s*E\s*[=:]?\s*(${NUM}?)\s*m`,
+// Valor de coordenada UTM: 5+ caracteres (nunca "2"), com no máximo um número de página solto (1-3 dígitos) antes, que cai entre "E" e o valor na quebra de página.
+const VAL = String.raw`(?:\d{1,3}\s+)?(\d[\d.,]{4,})`;
+// Identificador do marco: "M-308", "Pt0", "Pt 1432", "MC-001", "2", "“14”". Sem inventar: palavras comuns ("de", "inicial") não valem.
+const ID_MARCO = String.raw`[A-Za-z]{1,4}[ \t]?[-.]?[ \t]?\d{1,5}[A-Za-z]?(?:-\d+)?|\d{1,5}[A-Za-z]?|[A-Za-z][A-Za-z0-9]*-[A-Za-z0-9]+`;
+const RE_ID = new RegExp(
+  String.raw`(?:v[eé]rtice|marco|ponto)\s+(?:denominado\s+)?[“"”'‘’′]?(${ID_MARCO})[“"”'‘’′]?\s*(?:\([^()]{0,40}\)\s*)?[,;(]?\s*(?:(?:de|com)\s+)?(?:coordenadas?|\(?\s*[NE]\s*[=:]?\s*\d)`,
   "gi",
 );
+// Sem a palavra "vértice": "até o Pt 1568, de coordenadas N ..." (só rótulo letras+número).
+const RE_ID_SOLTO = new RegExp(String.raw`(?<![A-Za-z0-9])([A-Za-z]{1,4}[ \t]?[-.]?[ \t]?\d{1,5}[A-Za-z]?)\s*[,;]?\s*(?:de\s+)?coordenadas?`, "gi");
+// Par de coordenadas, em qualquer ordem: "N 7979122.96 m e E 572408.20 m", "E = 236.057,9699 e N = 7.489.009,1357", "(N=8.170.914,665;E=685.172,398)".
+const PAR = new RegExp(
+  String.raw`(?<![A-Za-z])(?:N\s*[=:]?\s*${VAL}\s*m?\s*[,;]?\s*(?:e\s*)?E\s*[=:]?\s*${VAL}|E\s*[=:]?\s*${VAL}\s*m?\s*[,;]?\s*(?:e\s*)?N\s*[=:]?\s*${VAL})`,
+  "gi",
+);
+const INICIO_PARTE = /inicia-se\s+a\s+descri[cç][aã]o|inicia(?:-se)?\s+no\s+v[eé]rtice|tem\s+(?:como\s+|o\s+)?ponto\s+inicial/gi;
 
 /** "9.732.416,60" (BR) ou "7806629.94" (ponto decimal) → número. */
 export function numeroUtm(txt: string): number {
-  let t = txt.replace(/[.,]+$/, "");
+  // Ponto/vírgula sobrando por erro de digitação ou OCR ("7.480.306,.0150"): vale a vírgula decimal.
+  let t = txt.replace(/[.,]+$/, "").replace(/,\.(?=\d)/g, ",").replace(/\.,(?=\d)/g, ",");
   const temPonto = t.includes(".");
   const temVirgula = t.includes(",");
   if (temPonto && temVirgula) {
@@ -31,6 +46,20 @@ export function numeroUtm(txt: string): number {
   return Number(t);
 }
 
+/**
+ * Formato de milhar válido: depois do primeiro grupo, cada grupo de milhar tem exatamente 3 dígitos ("7.487.427,39" sim;
+ * "7.487.42,7390" não: dígito perdido no original ou no OCR). Número malformado não entra: um vértice a milhares de
+ * metros do lugar é pior que um vértice ausente, que a sequência dos marcos acusa.
+ */
+export function formatoUtmValido(txt: string): boolean {
+  const t = txt.replace(/[.,]+$/, "").replace(/,\.(?=\d)/g, ",").replace(/\.,(?=\d)/g, ",");
+  const ehBr = /^\d{1,3}(\.\d{3})*(,\d+)?$/.test(t);
+  const ehPontoDecimal = /^\d+(\.\d+)?$/.test(t) && !/^\d{1,3}(\.\d{3}){2,}$/.test(t);
+  const ehVirgulaDecimal = /^\d+,\d+$/.test(t);
+  const ehMilharVirgula = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t);
+  return ehBr || ehPontoDecimal || ehVirgulaDecimal || ehMilharVirgula;
+}
+
 export interface ParteUtm {
   codigo: string;
   este: number;
@@ -38,19 +67,35 @@ export interface ParteUtm {
 }
 
 export function coordenadasUtmDoTexto(texto: string): ParteUtm[][] {
-  const t = texto.replace(/[‐‑‒–—]/g, "-").replace(/\s+/g, " ");
-  const inicios = [...t.matchAll(/inicia-se\s+a\s+descri[cç][aã]o/gi)].map((m) => m.index!);
+  const t = removerMobiliarioDePagina(texto).replace(/[‐‑‒–—]/g, "-").replace(/\s+/g, " ");
+  const inicios = [...t.matchAll(INICIO_PARTE)].map((m) => m.index!);
   const cortes = inicios.length > 0 ? inicios : [0];
   const partes: ParteUtm[][] = [];
   cortes.forEach((ini, i) => {
     const fim = cortes[i + 1] ?? t.length;
-    const trecho = t.slice(i === 0 && inicios.length > 0 ? ini : ini, fim);
+    const trecho = t.slice(ini, fim);
     const lista: ParteUtm[] = [];
-    for (const m of trecho.matchAll(PADRAO)) {
-      const norte = numeroUtm(m[2]!);
-      const este = numeroUtm(m[3]!);
+    let fimAnterior = 0;
+    for (const m of trecho.matchAll(PAR)) {
+      if (!formatoUtmValido((m[1] ?? m[4])!) || !formatoUtmValido((m[2] ?? m[3])!)) continue;
+      const norte = numeroUtm((m[1] ?? m[4])!);
+      const este = numeroUtm((m[2] ?? m[3])!);
+      // Correlação valor × faixa UTM: E fora de 100–900 km ou N fora de 0–10.000 km não é coordenada (número de página, área...).
+      if (este < 100000 || este > 900000 || norte < 0 || norte > 10_000_000) continue;
+      const posIni = m.index!;
+      const ant = trecho.slice(Math.max(fimAnterior, posIni - 220), posIni + 4);
+      fimAnterior = posIni + m[0].length;
       if (!Number.isFinite(norte) || !Number.isFinite(este)) continue;
-      lista.push({ codigo: m[1]!.replace(/[.,]+$/, ""), este, norte });
+      // Correlação texto × coordenada: o rótulo do marco é o último "vértice/marco/ponto X" antes do par; sem rótulo, ordem de leitura.
+      let codigo: string | undefined;
+      let melhor = -1;
+      for (const re of [RE_ID, RE_ID_SOLTO]) {
+        for (const r of ant.matchAll(re)) {
+          if (r.index! >= melhor) { melhor = r.index!; codigo = r[1]!.replace(/\s+/g, "").replace(/[.,]+$/, ""); }
+        }
+      }
+      if (!codigo) codigo = `P${lista.length + 1}`;
+      lista.push({ codigo, este, norte });
     }
     // fechamento repete o vértice inicial: não duplica
     const ult = lista[lista.length - 1];
@@ -74,6 +119,7 @@ export function verticesDeProsaUtm(
   fuso: number | undefined,
   hemisferio: "S" | "N" | undefined,
   partesPreparadas?: ParteUtm[][],
+  datumOrigem?: DatumOrigem,
 ): (EntradaVertice & { vante: string })[] {
   if (!fuso) return [];
   const partes = partesPreparadas ?? coordenadasUtmDoTexto(texto);
@@ -85,7 +131,7 @@ export function verticesDeProsaUtm(
       const hem = hemisferio ?? (parte[0]!.norte > 1_000_000 ? "S" : "N");
       const cod = (v: ParteUtm) => (multiplas ? `P${pi + 1}-${v.codigo}` : v.codigo);
       parte.forEach((v, i) => {
-        const { lon, lat } = utmParaGeograficas(v.este, v.norte, fuso, hem);
+        const { lon, lat } = datumOrigem ? utmParaSirgas(v.este, v.norte, fuso, hem, datumOrigem) : utmParaGeograficas(v.este, v.norte, fuso, hem);
         saida.push({ codigo: cod(v), lon, lat, vante: cod(parte[(i + 1) % parte.length]!) });
       });
     });
