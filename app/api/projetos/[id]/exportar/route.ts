@@ -12,6 +12,7 @@ import { arquivosShapefile, gerarCsv, gerarGeoJson, type MetaExport } from "@/li
 import { arquivosDocx } from "@/lib/export/memorial-docx"
 import { criarZip } from "@/lib/topocad/zip"
 import { gerarLaudoPdf } from "@/lib/laudo/pdf"
+import { calcularSelo, dmsParaGraus } from "@/lib/laudo/selo"
 import { azimuteDadosSchema } from "@/lib/azimute/tipos"
 import type { Vertice } from "@/lib/topocad/tipos"
 import { CODIGO_CROQUI } from "@/lib/vertix-core/croqui-aviso"
@@ -32,7 +33,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     return erroApi(403, "RECURSO_INDISPONIVEL", "A exportação KML não está disponível para o seu plano.")
   }
 
-  if ((formato === "laudo" || formato === "geojson" || formato === "csv" || formato === "shp" || formato === "docx") && (await situacaoDoPlano(userId)).nivel !== "max") {
+  if (formato === "laudo" && (await situacaoDoPlano(userId)).nivel === "gratis") {
+    return erroApi(403, "RECURSO_INDISPONIVEL", "O laudo em PDF faz parte dos planos Pro e Max.")
+  }
+
+  if ((formato === "geojson" || formato === "csv" || formato === "shp" || formato === "docx") && (await situacaoDoPlano(userId)).nivel !== "max") {
     return erroApi(403, "RECURSO_INDISPONIVEL", "Este formato faz parte do plano Max.")
   }
 
@@ -111,17 +116,17 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   if (formato === "laudo") {
     if (verticesError || vertices.length < 3) return erroApi(409, "VERTICES_INSUFICIENTES", "O projeto precisa de pelo menos três vértices para o laudo.")
-    const dmsParaGraus = (t: string) => {
-      const m = t.match(/(\d+)\D+(\d+)\D+(\d+(?:[.,]\d+)?)/)
-      return m ? Number(m[1]) + Number(m[2]) / 60 + Number(m[3].replace(",", ".")) / 3600 : null
-    }
     const resultado = conferir(
       vertices.map((v) => ({
         codigo: v.codigo, vante: v.vante, este: v.este, norte: v.norte,
         azimuteMemorial: dmsParaGraus(v.azimuteDms ?? ""), distanciaMemorial: Number(v.distancia ?? 0), editado: Boolean(v.editado),
       })),
     )
+    const areaDeclaradaHa = cab?.areaHa ?? null
+    const avisos = azimuteDadosSchema.safeParse(extra?.azimute_dados).data?.avisosLeitura ?? []
+    const selo = calcularSelo({ resultado, areaDeclaradaHa, avisos })
     const pdf = await gerarLaudoPdf({
+      selo, areaDeclaradaHa, resumido: (await situacaoDoPlano(userId)).nivel !== "max",
       projeto: projeto.name, municipio, datum: projeto.datum ?? "Datum não informado",
       fuso: projeto.utm_zone ? `Fuso ${projeto.utm_zone}${projeto.utm_hemisphere ?? ""}` : "Fuso não informado",
       emitidoEm: new Date(), resultado,

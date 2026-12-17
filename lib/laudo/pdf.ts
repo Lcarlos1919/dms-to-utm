@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib"
 import type { ResultadoConferencia } from "./conferencia"
+import type { Selo } from "./selo"
 
 export interface DadosLaudo {
   projeto: string
@@ -8,6 +9,10 @@ export interface DadosLaudo {
   fuso: string
   emitidoEm: Date
   resultado: ResultadoConferencia
+  selo?: Selo
+  areaDeclaradaHa?: number | null
+  /** Pro: uma página só, com os lados divergentes. Max: todos os lados. */
+  resumido?: boolean
 }
 
 const fmt = (v: number, d = 2) => v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d })
@@ -45,10 +50,19 @@ export async function gerarLaudoPdf(d: DadosLaudo): Promise<Uint8Array> {
   texto(ok ? "Resultado: conferido, sem divergências acima das tolerâncias." : `Resultado: requer atenção (${r.divergencias} lado(s) divergente(s)${r.editados ? `, ${r.editados} vértice(s) editado(s)` : ""}).`, M, 10, negrito, ok ? rgb(0.1, 0.45, 0.2) : rgb(0.7, 0.35, 0))
   linha(20)
 
+  if (d.selo) {
+    const cor = d.selo.nivel === "alta" ? rgb(0.1, 0.45, 0.2) : d.selo.nivel === "media" ? rgb(0.7, 0.45, 0) : rgb(0.75, 0.2, 0.1)
+    texto(`Selo Vertix: ${d.selo.rotulo}`, M, 12, negrito, cor)
+    linha(14)
+    for (const m of d.selo.motivos.slice(0, 5)) { texto(`- ${m}`, M + 6, 8.5); linha(11) }
+    linha(8)
+  }
+
   const resumo: [string, string][] = [
     ["Área calculada pelas coordenadas", `${fmt(r.areaM2)} m² (${fmt(r.areaHa, 4)} ha)`],
     ["Perímetro do memorial / das coordenadas", `${fmt(r.perimetroMemorial)} m / ${fmt(r.perimetroCalculado)} m`],
     ["Erro de fechamento linear", `${fmt(r.erroFechamento, 3)} m${r.precisao ? ` (1:${Math.round(r.precisao).toLocaleString("pt-BR")})` : ""}`],
+    ...(d.areaDeclaradaHa ? [["Área declarada no memorial", `${fmt(d.areaDeclaradaHa * 10000)} m² (${fmt(d.areaDeclaradaHa, 4)} ha)${d.selo?.difAreaPct != null ? ` · diferença ${fmt(d.selo.difAreaPct)}%` : ""}`] as [string, string]] : []),
     ["Lados / divergentes", `${r.lados.length} / ${r.divergencias}`],
   ]
   for (const [k, v] of resumo) { texto(k, M, 9, fonte, rgb(0.4, 0.4, 0.4)); texto(v, M + 250, 9, negrito); linha() }
@@ -58,7 +72,9 @@ export async function gerarLaudoPdf(d: DadosLaudo): Promise<Uint8Array> {
   const cab = ["De", "Para", "Dist. memorial", "Dist. calculada", "Azim. memorial", "Azim. calculado", "Situação"]
   cab.forEach((c, i) => texto(c, cols[i], 8, negrito))
   linha(12)
-  for (const l of r.lados) {
+  const lista = d.resumido ? r.lados.filter((l) => l.divergente).slice(0, 14) : r.lados
+  if (d.resumido && lista.length === 0) { texto("Nenhum lado divergente. Laudo completo, lado a lado, no plano Max.", M, 8.5, fonte, rgb(0.4, 0.4, 0.4)); linha(12) }
+  for (const l of lista) {
     const cor = l.divergente ? rgb(0.75, 0.25, 0) : rgb(0.1, 0.1, 0.1)
     const cel = [
       l.de, l.para, fmt(l.distanciaMemorial), fmt(l.distanciaCalculada),
@@ -74,5 +90,6 @@ export async function gerarLaudoPdf(d: DadosLaudo): Promise<Uint8Array> {
     "coordenadas UTM resultam. Conferência automática: não substitui a análise do responsável técnico nem a certificação.",
   ]
   for (const a of aviso) { texto(a, M, 7.5, fonte, rgb(0.4, 0.4, 0.4)); linha(10) }
+  texto("Gerado com Vertix · vertix.app", M, 7.5, fonte, rgb(0.55, 0.55, 0.55))
   return doc.save()
 }
