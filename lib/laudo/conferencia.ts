@@ -19,6 +19,8 @@ export interface LadoConf {
   distanciaMemorial: number
   distanciaCalculada: number
   difDistancia: number
+  /** Diferença de distância em % da distância do memorial (null se a distância escrita for 0). */
+  difDistanciaPct: number | null
   azimuteMemorial: number | null
   azimuteCalculado: number
   /** Diferença de azimute em segundos de arco (módulo, menor arco). */
@@ -89,6 +91,7 @@ export function conferir(vertices: VerticeConf[]): ResultadoConferencia {
       distanciaMemorial: a.distanciaMemorial,
       distanciaCalculada: distCalc,
       difDistancia: difDist,
+      difDistanciaPct: a.distanciaMemorial > 0 ? (Math.abs(difDist) / a.distanciaMemorial) * 100 : null,
       azimuteMemorial: a.azimuteMemorial,
       azimuteCalculado: azCalc,
       difAzimuteSeg: difAz,
@@ -111,4 +114,10 @@ export function conferir(vertices: VerticeConf[]): ResultadoConferencia {
     editados,
     veredito: divergencias === 0 && erro <= TOL_FECHAMENTO_M && editados === 0 ? "conferido" : "atencao",
   }
+}
+
+/** Azimute "123°45'06,7"" (ou "123 45 06") em graus decimais; null se não der para ler. */
+export function dmsParaGraus(t: string): number | null {
+  const m = t.match(/(\d+)\D+(\d+)\D+(\d+(?:[.,]\d+)?)/)
+  return m ? Number(m[1]) + Number(m[2]) / 60 + Number(m[3].replace(",", ".")) / 3600 : null
 }
