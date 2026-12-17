@@ -61,6 +61,13 @@ function localizarFusos(textoNormalizado: string) {
   ]
   const encontrados: { fuso: number; hemisferio?: "S" | "N" }[] = []
   const vistos = new Set<string>()
+  const adicionar = (fuso: number, hemisferio?: "S" | "N") => {
+    const chave = `${fuso}:${hemisferio ?? ""}`
+    if (!vistos.has(chave)) {
+      vistos.add(chave)
+      encontrados.push({ fuso, hemisferio })
+    }
+  }
 
   for (const linha of linhas) {
     for (const padrao of padroes) {
@@ -80,6 +87,15 @@ function localizarFusos(textoNormalizado: string) {
     }
   }
 
+  // Meridiano central ("Meridiano Central 45° W", "MC -45"): fuso = (MC + 183) / 6.
+  const mcs = new Set<number>()
+  for (const m of textoNormalizado.matchAll(/\b(?:MERIDIANO\s+CENTRAL|MC)\s*(?:DE\s*)?[:=]?\s*(-?\s*\d{2})(?:\s*[°º]?\s*(?:'|′)?\s*(W|O|WGR|OESTE)?)?/g)) {
+    const graus = Math.abs(Number(m[1]!.replace(/\s/g, "")))
+    const fuso = (183 - graus) / 6
+    if (Number.isInteger(fuso) && fuso >= 18 && fuso <= 25) mcs.add(fuso)
+  }
+  for (const fuso of mcs) adicionar(fuso)
+
   return encontrados
 }
 
@@ -95,7 +111,16 @@ function falha(codigo: CodigoErro, mensagem: string, avisos: Aviso[] = []): Resu
 export function detectarParametrosMemorial(texto: string): ResultadoDeteccaoParametros {
   const normalizado = normalizarCabecalho(texto)
   const avisos: Aviso[] = []
-  const datumsDeclarados = detectarDatums(normalizado)
+  let datumsDeclarados = detectarDatums(normalizado)
+  // Memorial que cita SIRGAS 2000 e WGS 84 juntos: os dois diferem em menos de 1 m no Brasil.
+  // Segue como SIRGAS 2000 (datum oficial do SIGEF) e avisa para conferir.
+  if (datumsDeclarados.length === 2 && datumsDeclarados.includes("SIRGAS 2000") && datumsDeclarados.includes("WGS 84")) {
+    avisos.push({
+      codigo: "DATUM_MISTO",
+      mensagem: "O memorial cita SIRGAS 2000 e WGS 84. Os dois diferem em menos de 1 m no Brasil; foi adotado SIRGAS 2000. Confira com o original.",
+    })
+    datumsDeclarados = ["SIRGAS 2000"]
+  }
   if (datumsDeclarados.length > 1) {
     return falha(
       "PARAMETROS_INCOMPATIVEIS",
@@ -244,7 +269,7 @@ export const CODIGOS_ERRO_PARAMETROS: CodigoErro[] = [
   "COORDENADA_INVALIDA",
 ]
 
-export const AVISOS_PARAMETROS: Aviso["codigo"][] = ["DATUM_NAO_IDENTIFICADO", "FUSO_DECLARADO_DIFERENTE"]
+export const AVISOS_PARAMETROS: Aviso["codigo"][] = ["DATUM_NAO_IDENTIFICADO", "FUSO_DECLARADO_DIFERENTE", "DATUM_MISTO"]
 
 export const normalizarTextoParametros = normalizarCabecalho
 

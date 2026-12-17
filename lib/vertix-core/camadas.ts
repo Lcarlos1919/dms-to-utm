@@ -19,6 +19,7 @@ import type { MemorialLido } from './memorial';
 export type FormatoMemorial =
   | 'sigef_tabela'        // memorial gerado pelo SIGEF: tabela de vértices com coordenadas, azimute e distância
   | 'tabela_lados'        // tabela LADOS / AZIMUTES / COMPRIMENTOS (INCRA/CEER)
+  | 'prosa_coordenadas_utm' // texto corrido com N/E UTM em cada vértice ("vértice 2, de coordenadas N ... m e E ... m"), uma ou várias glebas
   | 'prosa_azimute'       // texto corrido "com azimute de ... por uma distância de ... até o vértice ..."
   | 'prosa_rumo'          // texto corrido com rumos (N 45° E)
   | 'tabela_de_para'      // tabela De/Para
@@ -53,6 +54,8 @@ export function classificarDocumento(textoBruto: string): { formato: FormatoMemo
 
   if (codigoSigef >= 3 && /GERADO\s+AUTOMATICAMENTE\s+PELO\s+SIGEF|DESCRICAO\s+DA\s+PARCELA|CODIGO\s+LONGITUDE/.test(T)) { pistas.push(`${codigoSigef} códigos de vértice no padrão SIGEF`); return { formato: 'sigef_tabela', datum, pistas }; }
   if (/DADOS\s+DO\s+PERIMETRO|LADOS\s+AZIMUTES/.test(T)) { pistas.push('cabeçalho LADOS / AZIMUTES'); return { formato: 'tabela_lados', datum, pistas }; }
+  const nUtmPontos = (T.match(/(?:VERTICE|MARCO|PONTO)\s+[A-Z0-9][A-Z0-9_.-]*\s*,?\s*(?:DE\s+)?COORDENADAS?\s*(?:PLANAS?\s*)?:?\s*N\s*[=:]?\s*\d/g) ?? []).length;
+  if (nUtmPontos >= 3) { pistas.push(`${nUtmPontos} vértices com coordenadas UTM N/E no texto`); return { formato: 'prosa_coordenadas_utm', datum, pistas }; }
   if (nAz >= 2 && nDist >= 2 || /\bCOM\s+AZIMUTE\s+DE\b/.test(T)) { pistas.push(`${nAz} menções a azimute`); return { formato: 'prosa_azimute', datum, pistas }; }
   if (nRumo >= 2 || /\b[NS]\s*\d{1,2}\s*[°º]\s*\d{1,2}\s*['′’]\s*(?:\d{1,2}(?:[.,]\d+)?\s*(?:"|''|″)?\s*)?[EWLO]\b/.test(T)) { pistas.push('rumos'); return { formato: 'prosa_rumo', datum, pistas }; }
   if (/\bDE\b.{0,12}\bPARA\b/.test(T) && /\d+[,.]\d{2}/.test(T)) { pistas.push('colunas De/Para'); return { formato: 'tabela_de_para', datum, pistas }; }
