@@ -15,6 +15,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { recalcularGeometria, type Vertice } from "@/lib/topocad"
 import { formatArea, formatLength } from "@/lib/format"
+import { conferir } from "@/lib/laudo/conferencia"
+import { calcularSelo, dmsParaGraus } from "@/lib/laudo/selo"
+import { SeloConfianca } from "@/components/dashboard/selo-confianca"
 
 export type Vertex = Vertice
 
@@ -63,6 +66,10 @@ export function ProjectView({
   initialClosureErrorM = null,
   canExport = true,
   podeLaudo = false,
+  podeLaudoResumido = false,
+  marca = false,
+  areaDeclaradaHa = null,
+  avisosLeitura = [],
   partes = null,
 }: {
   projectId: string
@@ -75,6 +82,12 @@ export function ProjectView({
   canExport?: boolean
   /** Plano Max: libera o laudo de conferência em PDF. */
   podeLaudo?: boolean
+  /** Planos Pro e Max: laudo de 1 página (Pro) ou completo (Max). */
+  podeLaudoResumido?: boolean
+  /** Plano Grátis: mostra "Gerado com Vertix" no selo. */
+  marca?: boolean
+  areaDeclaradaHa?: number | null
+  avisosLeitura?: string[]
   /** Memorial com várias partes; `todas` indica que as demais partes estão guardadas para exportar. */
   partes?: { total: number; escolhida: number; todas: boolean } | null
 }) {
@@ -92,6 +105,14 @@ export function ProjectView({
   const [isPending, startTransition] = useTransition()
   const metrics = useMemo(() => computeMetrics(vertices), [vertices])
   const [dirty, setDirty] = useState(false)
+  const selo = useMemo(() => {
+    if (vertices.length < 3) return null
+    const resultado = conferir(vertices.map((v) => ({
+      codigo: v.codigo, vante: v.vante, este: v.este, norte: v.norte,
+      azimuteMemorial: dmsParaGraus(v.azimuteDms ?? ""), distanciaMemorial: Number(v.distancia ?? 0), editado: Boolean(v.editado),
+    })))
+    return calcularSelo({ resultado, areaDeclaradaHa, avisos: avisosLeitura })
+  }, [vertices, areaDeclaradaHa, avisosLeitura])
 
   useEffect(() => {
     if (!dirty) return
@@ -212,9 +233,11 @@ export function ProjectView({
         )}
           <ExportButton parte={parteExport} projectId={projectId} format="xlsx" disabled={!canExport} onError={setExportError} />
           <ExportButton parte={parteExport} projectId={projectId} format="dxf" disabled={!canExport} onError={setExportError} />
+          {(podeLaudo || podeLaudoResumido) && (
+            <ExportButton parte={parteExport} projectId={projectId} format="laudo" disabled={!canExport} onError={setExportError} />
+          )}
           {podeLaudo ? (
             <>
-              <ExportButton parte={parteExport} projectId={projectId} format="laudo" disabled={!canExport} onError={setExportError} />
               <ExportButton parte={parteExport} projectId={projectId} format="shp" disabled={!canExport} onError={setExportError} />
               <ExportButton parte={parteExport} projectId={projectId} format="geojson" disabled={!canExport} onError={setExportError} />
               <ExportButton parte={parteExport} projectId={projectId} format="csv" disabled={!canExport} onError={setExportError} />
@@ -222,7 +245,7 @@ export function ProjectView({
             </>
           ) : (
             <a href="/dashboard/planos" className="inline-flex items-center gap-2 rounded-full border border-dashed border-border px-4 py-2 text-sm text-muted-foreground hover:bg-accent">
-              Laudo, Shapefile, GeoJSON, CSV e DOCX · plano Max
+              Shapefile, GeoJSON, CSV e DOCX · plano Max (laudo PDF a partir do Pro)
             </a>
           )}
           <ExportButton
@@ -255,6 +278,7 @@ export function ProjectView({
         <ConferenciaTela vertices={vertices} />
       </TabsContent>
 
+      {selo && <SeloConfianca selo={selo} marca={marca} />}
       <TabsContent value="dados" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px]">
         <DashboardCard>
           <div data-lenis-prevent className="max-h-[28rem] w-full overflow-auto overscroll-contain [&_[data-slot=table-container]]:overflow-visible">

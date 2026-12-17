@@ -54,7 +54,10 @@ export default async function ProjetoPage({
   }
 
   const podeExcluir = (await getMemorialPermissions(userId).catch(() => ({ canDeleteMemorials: false }))).canDeleteMemorials
-  const podeLaudo = (await situacaoDoPlano(userId).catch(() => null))?.nivel === "max"
+  const nivelPlano = (await situacaoDoPlano(userId).catch(() => null))?.nivel ?? "gratis"
+  const podeLaudo = nivelPlano === "max"
+  const podeLaudoResumido = nivelPlano !== "gratis"
+  const marca = nivelPlano === "gratis"
   const botoes = (nome: string, pdf: boolean, planta?: string | null) => (
     <>
       <ProjectActions projectId={id} name={nome} pdfHref={pdf ? `/api/projects/${id}/export/pdf` : null} plantaHref={planta} />
@@ -106,6 +109,10 @@ export default async function ProjetoPage({
     project.error_message = STALE_PROCESSING_MESSAGE
   }
 
+  const dadosSelo = azimuteDadosSchema.safeParse(project.azimute_dados).data
+  const areaDeclaradaHa = dadosSelo?.cabecalho.areaHa ?? null
+  const avisosLeitura = dadosSelo?.avisosLeitura ?? []
+
   // Cliente e matrícula (Max): consulta separada para não quebrar sem a migração 016.
   const pasta = podeLaudo ? (await supabase.from("projects").select("client_name,registration").eq("id", project.id).maybeSingle()).data : null
 
@@ -152,6 +159,10 @@ export default async function ProjetoPage({
               initialClosureErrorM={project.closure_error_m === null ? null : Number(project.closure_error_m)}
               canExport
               podeLaudo={podeLaudo}
+              podeLaudoResumido={podeLaudoResumido}
+              marca={marca}
+              areaDeclaradaHa={areaDeclaradaHa}
+              avisosLeitura={avisosLeitura}
             />
           )}
         </>
@@ -282,6 +293,10 @@ export default async function ProjetoPage({
         initialClosureErrorM={project.closure_error_m === null ? null : Number(project.closure_error_m)}
         canExport={project.status === "ready"}
         podeLaudo={podeLaudo}
+        podeLaudoResumido={podeLaudoResumido}
+        marca={marca}
+        areaDeclaradaHa={areaDeclaradaHa}
+        avisosLeitura={avisosLeitura}
         partes={partes}
       />
     </div>
