@@ -1,6 +1,7 @@
 import type { Aviso, ItemTexto, OpcoesMotor, ResultadoMotor, Geometria, Vertice, VerticeBruto } from "./tipos";
 import { extrairVertices } from "./parser";
 import { verticesDeProsa } from "./prosa";
+import { verticesDeProsaUtm } from "./prosa-utm";
 import { reconstruirLinhas } from "./texto";
 import { arredondar3, descobrirEpsgUtm, fusoUtm, geograficasParaUtm, montarCrs } from "./utm";
 import { calcularGeometria } from "./geometria";
@@ -149,6 +150,38 @@ export function processarVertices(
   return { ok: true, crs: montarCrs(fuso, hemisferio, epsg), vertices, geometria, avisos: [...avisos, ...avisosGeo] };
 }
 
+/** Separa perímetros de um memorial multiparte, processa o escolhido e resume os demais. */
+function processarEntradaComPartes<T extends EntradaVertice & { vante: string }>(
+  vertices: T[],
+  opcoes: OpcoesMotor,
+  opcoesFuso: OpcoesMotor,
+  avisosBase: Aviso[],
+): ResultadoMotor {
+  const partes = separarPartes(vertices);
+  if (partes.length > 1) {
+    const escolhida = Math.min(Math.max(opcoes.parte ?? 1, 1), partes.length);
+    const resultado = processarVertices(partes[escolhida - 1]!, opcoesFuso, avisosBase);
+    const resumo = partes
+      .map((p, i) => {
+        const r = processarVertices(p, opcoesFuso);
+        return `parte ${i + 1}: ${p.length} vértices${r.ok ? `, ${r.geometria.areaHa.toFixed(4).replace(".", ",")} ha` : ""}`;
+      })
+      .join("; ");
+    return {
+      ...resultado,
+      ...(resultado.ok ? { partes: { total: partes.length, escolhida } } : {}),
+      avisos: [
+        {
+          codigo: "MEMORIAL_MULTIPARTE",
+          mensagem: `O memorial tem ${partes.length} partes (${resumo}). Foi processada a parte ${escolhida}; escolha outra parte no projeto ou envie as demais como projetos separados.`,
+        },
+        ...resultado.avisos,
+      ],
+    };
+  }
+  return processarVertices(vertices, opcoesFuso, avisosBase);
+}
+
 /** Pipeline completo a partir do texto do memorial (todas as páginas, com \n entre linhas). */
 export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): ResultadoMotor {
   if (texto.trim() === "") {
@@ -176,29 +209,18 @@ export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): Resulta
       return processarVertices(prosa.vertices, opcoesFuso, [...parametros.avisos, ...avisos, ...prosa.avisos]);
     }
   }
-  const partes = separarPartes(vertices);
-  if (partes.length > 1) {
-    const escolhida = Math.min(Math.max(opcoes.parte ?? 1, 1), partes.length);
-    const resultado = processarVertices(partes[escolhida - 1]!, opcoesFuso, [...parametros.avisos, ...avisos]);
-    const resumo = partes
-      .map((p, i) => {
-        const r = processarVertices(p, opcoesFuso);
-        return `parte ${i + 1}: ${p.length} vértices${r.ok ? `, ${r.geometria.areaHa.toFixed(4).replace(".", ",")} ha` : ""}`;
-      })
-      .join("; ");
-    return {
-      ...resultado,
-      ...(resultado.ok ? { partes: { total: partes.length, escolhida } } : {}),
-      avisos: [
-        {
-          codigo: "MEMORIAL_MULTIPARTE",
-          mensagem: `O memorial tem ${partes.length} partes (${resumo}). Foi processada a parte ${escolhida}; escolha outra parte no projeto ou envie as demais como projetos separados.`,
-        },
-        ...resultado.avisos,
-      ],
-    };
+  // Coordenadas UTM planas em texto corrido (sem lon/lat): converte pelo fuso do memorial.
+  if (vertices.length === 0) {
+    const utm = verticesDeProsaUtm(texto, opcoesFuso.fusoDeclarado, opcoesFuso.hemisferioDeclarado);
+    if (utm.length) {
+      return processarEntradaComPartes(utm, opcoes, opcoesFuso, [
+        ...parametros.avisos,
+        ...avisos,
+        { codigo: "COORDENADAS_UTM_LIDAS", mensagem: "Coordenadas UTM lidas do texto do memorial e convertidas para o sistema geográfico. Confira com o original." },
+      ]);
+    }
   }
-  return processarVertices(vertices, opcoesFuso, [...parametros.avisos, ...avisos]);
+  return processarEntradaComPartes(vertices, opcoes, opcoesFuso, [...parametros.avisos, ...avisos]);
 }
 
 /** Pipeline a partir dos itens de texto de cada página (unpdf / pdfjs-dist). */

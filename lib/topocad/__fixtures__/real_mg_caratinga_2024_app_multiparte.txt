@@ -1,0 +1,1117 @@
+EMPRESA CONTRATADA:
+VERSAURB GEOINFORMACAO ENGENHARIA E ARQUITETURA LTDA
+CNPJ: 17.200.610/0001-31
+Rua José Pereira Timóteo, 30, Dário Grossi. Caratinga – MG. CEP 35304-428
+Telefone: (33) 3321-6183. https://www.versaurb.com.br
+RESPONSÁVEL TÉCNICO
+BRUNO REIS ALCÂNTARA
+Coordenador Geral l Arquiteto Urbanista CAU A – 40.191-9
+EQUIPE TÉCNICA
+LUCAS SAMPAIO LOPES
+Analista Ambiental | Engenheiro Ambiental CREA– 197270D
+CLÁUDIO MONTEIRO
+Analista de Geoprocessamento | Cientista da Computação
+JÚLIA SILVA MARCO
+Assistente de Geoinformação | Geógrafa
+GABRIELLE SANCHES LIMA MESQUISTA
+Assistente Ambiental | Engenheira Urbanística
+MARCIO VINICIUS MARQUES GUERRA
+Assistente de Urbanismo | Engenheiro Civil
+SUMÁRIO
+1 ÁREAS DE PRESERVAÇÃO PERMANENTE ...................................................................................... 1
+1.1 Córrego A .................................................................................................................................................. 1
+1.2 Córrego B – Rancho Liberdade ................................................................................................................. 5
+1.3 Córrego C – Bairro Santa Zita – Trecho I ............................................................................................... 17
+1.4 Córrego C – Bairro Santa Zita – Trecho II .............................................................................................. 18
+1.5 Córrego C – Bairro Santa Zita – Trecho III............................................................................................. 19
+1.6 Córrego C – Bairro Santa Zita – Trecho IV ............................................................................................ 20
+1.7 Córrego D – Bairro Belvedere ................................................................................................................ 20
+1.8 Córrego das Chaves................................................................................................................................. 22
+1.9 Córrego das Palmeiras............................................................................................................................. 26
+1.10 Córrego do Bertoldo ................................................................................................................................ 30
+1.11 Córrego do Calisto .................................................................................................................................. 33
+1.12 Córrego do Cavaco – Trecho I ................................................................................................................ 36
+1.13 Córrego do Cavaco – Trecho II ............................................................................................................... 37
+1.14 Córrego do Cavaco – Trecho III .............................................................................................................. 38
+1.15 Córrego do Ciminis – Trecho I ................................................................................................................ 39
+1.16 Córrego do Ciminis – Trecho II .............................................................................................................. 40
+1.17 Córrego do Ciminis – Trecho III ............................................................................................................. 40
+1.18 Córrego do Ciminis – Trecho IV ............................................................................................................. 43
+1.19 Córrego E – Condomínio Morada do Lago – Trecho I............................................................................ 48
+1.20 Córrego E – Condomínio Morada do Lago – Trecho II .......................................................................... 55
+1.21 Córrego Esperança – Trecho I ................................................................................................................. 56
+1.22 Córrego Esperança – Trecho II................................................................................................................ 63
+1.23 Córrego F – Condomínio Alphaville ....................................................................................................... 70
+1.24 Córrego G – Bairro das Graças ............................................................................................................... 76
+1.25 Córrego H – Bairro Rua Niterói .............................................................................................................. 78
+1.26 Córrego I – Trecho I ................................................................................................................................ 85
+1.27 Córrego I – Trecho II............................................................................................................................... 89
+1.28 Córrego Lamartine –Trecho I .................................................................................................................. 92
+1.29 Córrego Lamartine –Trecho II ................................................................................................................ 92
+1.30 Córrego Lamartine –Trecho III ............................................................................................................... 93
+1.31 Córrego Lamartine –Trecho IV ............................................................................................................... 94
+1.32 Córrego Lamartine –Trecho V ................................................................................................................ 96
+1.33 Córrego Paster – Trecho I ..................................................................................................................... 103
+1.34 Córrego Paster – Trecho II .................................................................................................................... 120
+1.35 Córrego Paster – Trecho III ................................................................................................................... 121
+1.36 Córrego Salim ....................................................................................................................................... 122
+1.37 Córrego São João – Trecho I ................................................................................................................. 125
+1.38 Córrego São João – Trecho II................................................................................................................ 126
+1.39 Córrego Santa Cruz – Trecho I .............................................................................................................. 127
+1.40 Córrego Santa Cruz – Trecho II ............................................................................................................ 128
+1.41 Córrego Santa Cruz – Trecho III ........................................................................................................... 129
+1.42 Córrego Santa Cruz – Trecho IV ........................................................................................................... 130
+1.43 Córrego Seco ......................................................................................................................................... 133
+1.44 Córrego Seminário – Trecho I ............................................................................................................... 153
+1.45 Córrego Seminário – Trecho II.............................................................................................................. 164
+1.46 Córrego Zacarias ................................................................................................................................... 164
+1.47 Ribeirão do Laje .................................................................................................................................... 171
+1.48 Rio Caratinga ........................................................................................................................................ 177
+1
+1 ÁREAS DE PRESERVAÇÃO PERMANENTE
+1.1 Córrego A
+Área: 42.674,86 m²
+Perímetro: 1.528,74 m
+Inicia-se a descrição deste perímetro no vértice 1 , de coordenadas N 7806637.91 m e E 800783.23 m;
+deste segue confrontando com Município de Caratinga , com azimute 37º08'35.56" e distância de 10,00 m até o
+vértice 2 , de coordenadas N 7806629.94 m e E 800789.27 m; deste segue com azimute 24º03'13.52" e distância
+de 5,88 m até o vértice 3 , de coordenadas N 7806624.57 m e E 800791.67 m; deste segue com azimute
+12º48'13.52" e distância de 5,88 m até o vértice 4 , de coordenadas N 7806618.83 m e E 800792.97 m; deste segue
+com azimute 1º33'13.52" e distância de 5,88 m até o vértice 5 , de coordenadas N 7806612.95 m e E 800793.13
+m; deste segue com azimute 350º18'13.52" e distância de 5,88 m até o vértice 6 , de coordenadas N 7806607.15
+m e E 800792.14 m; deste segue com azimute 339º03'13.52" e distância de 5,88 m até o vértice 7 , de coordenadas
+N 7806601.66 m e E 800790.04 m; deste segue com azimute 327º48'13.52" e distância de 5,88 m até o vértice 8 ,
+de coordenadas N 7806596.69 m e E 800786.90 m; deste segue com azimute 316º33'13.52" e distância de 5,88 m
+até o vértice 9 , de coordenadas N 7806592.42 m e E 800782.86 m; deste segue com azimute 305º18'13.52" e
+distância de 5,88 m até o vértice 10 , de coordenadas N 7806589.02 m e E 800778.06 m; deste segue com azimute
+293º45'57.28" e distância de 6,20 m até o vértice 11 , de coordenadas N 7806586.52 m e E 800772.39 m; deste
+segue com azimute 282º54'44.05" e distância de 5,77 m até o vértice 12 , de coordenadas N 7806585.23 m e E
+800766.77 m; deste segue com azimute 280º12'33.76" e distância de 6,78 m até o vértice 13 , de coordenadas N
+7806584.03 m e E 800760.09 m; deste segue com azimute 279º04'28.53" e distância de 6,27 m até o vértice 14 ,
+de coordenadas N 7806583.04 m e E 800753.91 m; deste segue com azimute 276º09'47.33" e distância de 11,36
+m até o vértice 15 , de coordenadas N 7806581.82 m e E 800742.61 m; deste segue com azimute 276º58'57.40" e
+distância de 4,08 m até o vértice 16 , de coordenadas N 7806581.33 m e E 800738.57 m; deste segue com azimute
+282º18'35.66" e distância de 6,47 m até o vértice 17 , de coordenadas N 7806579.95 m e E 800732.25 m; deste
+segue com azimute 318º50'47.65" e distância de 9,79 m até o vértice 18 , de coordenadas N 7806572.57 m e E
+800725.81 m; deste segue com azimute 311º51'46.67" e distância de 6,73 m até o vértice 19 , de coordenadas N
+7806568.08 m e E 800720.79 m; deste segue com azimute 300º49'03.63" e distância de 5,49 m até o vértice 20 ,
+de coordenadas N 7806565.27 m e E 800716.07 m; deste segue com azimute 283º58'13.52" e distância de 14,27
+m até o vértice 21 , de coordenadas N 7806561.82 m e E 800702.23 m; deste segue com azimute 278º57'17.93" e
+distância de 6,85 m até o vértice 22 , de coordenadas N 7806560.75 m e E 800695.46 m; deste segue com azimute
+280º57'31.73" e distância de 5,22 m até o vértice 23 , de coordenadas N 7806559.76 m e E 800690.34 m; deste
+segue com azimute 274º39'09.86" e distância de 6,59 m até o vértice 24 , de coordenadas N 7806559.23 m e E
+800683.77 m; deste segue com azimute 262º02'26.13" e distância de 6,59 m até o vértice 25 , de coordenadas N
+7806560.14 m e E 800677.24 m; deste segue com azimute 243º07'20.52" e distância de 13,10 m até o vértice 26 ,
+de coordenadas N 7806566.06 m e E 800665.56 m; deste segue com azimute 230º30'36.78" e distância de 4,91 m
+até o vértice 27 , de coordenadas N 7806569.19 m e E 800661.76 m; deste segue com azimute 228º54'35.03" e
+distância de 8,23 m até o vértice 28 , de coordenadas N 7806574.59 m e E 800655.57 m; deste segue com azimute
+229º30'09.62" e distância de 4,12 m até o vértice 29 , de coordenadas N 7806577.27 m e E 800652.43 m; deste
+segue com azimute 246º52'59.93" e distância de 7,35 m até o vértice 30 , de coordenadas N 7806580.16 m e E
+800645.67 m; deste segue com azimute 276º17'42.43" e distância de 7,84 m até o vértice 31 , de coordenadas N
+7806579.30 m e E 800637.88 m; deste segue com azimute 301º21'52.26" e distância de 8,31 m até o vértice 32 ,
+de coordenadas N 7806574.97 m e E 800630.78 m; deste segue com azimute 303º38'36.40" e distância de 8,38 m
+até o vértice 33 , de coordenadas N 7806570.33 m e E 800623.81 m; deste segue com azimute 292º36'24.37" e
+distância de 6,72 m até o vértice 34 , de coordenadas N 7806567.75 m e E 800617.61 m; deste segue com azimute
+282º25'41.71" e distância de 4,60 m até o vértice 35 , de coordenadas N 7806566.76 m e E 800613.12 m; deste
+segue com azimute 278º01'57.82" e distância de 7,08 m até o vértice 36 , de coordenadas N 7806565.77 m e E
+800606.11 m; deste segue com azimute 272º08'17.39" e distância de 6,16 m até o vértice 37 , de coordenadas N
+7806565.54 m e E 800599.95 m; deste segue com azimute 261º55'35.42" e distância de 8,56 m até o vértice 38 ,
+de coordenadas N 7806566.74 m e E 800591.47 m; deste segue com azimute 278º39'51.78" e distância de 6,96 m
+até o vértice 39 , de coordenadas N 7806565.69 m e E 800584.59 m; deste segue com azimute 277º59'32.14" e
+distância de 11,49 m até o vértice 40 , de coordenadas N 7806564.10 m e E 800573.21 m; deste segue com azimute
+268º18'19.74" e distância de 5,07 m até o vértice 41 , de coordenadas N 7806564.25 m e E 800568.15 m; deste
+segue com azimute 265º23'25.60" e distância de 7,61 m até o vértice 42 , de coordenadas N 7806564.86 m e E
+2
+800560.57 m; deste segue com azimute 253º40'12.99" e distância de 3,39 m até o vértice 43 , de coordenadas N
+7806565.81 m e E 800557.31 m; deste segue com azimute 292º04'14.70" e distância de 11,03 m até o vértice 44 ,
+de coordenadas N 7806561.67 m e E 800547.09 m; deste segue com azimute 279º28'36.42" e distância de 15,01
+m até o vértice 45 , de coordenadas N 7806559.19 m e E 800532.28 m; deste segue com azimute 259º01'07.14" e
+distância de 5,89 m até o vértice 46 , de coordenadas N 7806560.32 m e E 800526.50 m; deste segue com azimute
+288º25'22.12" e distância de 6,70 m até o vértice 47 , de coordenadas N 7806558.20 m e E 800520.14 m; deste
+segue com azimute 305º31'12.49" e distância de 6,68 m até o vértice 48 , de coordenadas N 7806554.32 m e E
+800514.70 m; deste segue com azimute 293º17'32.21" e distância de 9,11 m até o vértice 49 , de coordenadas N
+7806550.72 m e E 800506.34 m; deste segue com azimute 279º26'12.56" e distância de 9,58 m até o vértice 50 ,
+de coordenadas N 7806549.15 m e E 800496.89 m; deste segue com azimute 261º37'07.34" e distância de 14,33
+m até o vértice 51 , de coordenadas N 7806551.24 m e E 800482.71 m; deste segue com azimute 248º53'21.02" e
+distância de 8,26 m até o vértice 52 , de coordenadas N 7806554.21 m e E 800475.00 m; deste segue com azimute
+248º03'12.19" e distância de 12,63 m até o vértice 53 , de coordenadas N 7806558.93 m e E 800463.29 m; deste
+segue com azimute 269º27'56.42" e distância de 12,09 m até o vértice 54 , de coordenadas N 7806559.04 m e E
+800451.20 m; deste segue com azimute 251º23'03.44" e distância de 7,98 m até o vértice 55 , de coordenadas N
+7806561.59 m e E 800443.63 m; deste segue com azimute 235º17'14.01" e distância de 15,25 m até o vértice 56 ,
+de coordenadas N 7806570.28 m e E 800431.10 m; deste segue com azimute 241º02'49.06" e distância de 12,35
+m até o vértice 57 , de coordenadas N 7806576.26 m e E 800420.29 m; deste segue com azimute 229º47'42.21" e
+distância de 21,47 m até o vértice 58 , de coordenadas N 7806590.12 m e E 800403.89 m; deste segue com azimute
+214º51'18.30" e distância de 12,59 m até o vértice 59 , de coordenadas N 7806600.45 m e E 800396.69 m; deste
+segue com azimute 213º56'09.32" e distância de 10,39 m até o vértice 60 , de coordenadas N 7806609.07 m e E
+800390.89 m; deste segue com azimute 212º16'44.78" e distância de 16,26 m até o vértice 61 , de coordenadas N
+7806622.82 m e E 800382.21 m; deste segue com azimute 228º35'20.59" e distância de 7,44 m até o vértice 62 ,
+de coordenadas N 7806627.74 m e E 800376.63 m; deste segue com azimute 274º33'39.20" e distância de 11,85
+m até o vértice 63 , de coordenadas N 7806626.80 m e E 800364.81 m; deste segue com azimute 280º38'23.36" e
+distância de 6,88 m até o vértice 64 , de coordenadas N 7806625.53 m e E 800358.06 m; deste segue com azimute
+271º05'19.26" e distância de 10,32 m até o vértice 65 , de coordenadas N 7806625.33 m e E 800347.74 m; deste
+segue com azimute 276º07'18.78" e distância de 10,44 m até o vértice 66 , de coordenadas N 7806624.22 m e E
+800337.36 m; deste segue com azimute 276º30'17.63" e distância de 5,61 m até o vértice 67 , de coordenadas N
+7806623.59 m e E 800331.79 m; deste segue com azimute 261º33'38.74" e distância de 11,19 m até o vértice 68 ,
+de coordenadas N 7806625.23 m e E 800320.72 m; deste segue com azimute 249º00'40.22" e distância de 6,22 m
+até o vértice 69 , de coordenadas N 7806627.46 m e E 800314.91 m; deste segue com azimute 234º54'16.26" e
+distância de 12,68 m até o vértice 70 , de coordenadas N 7806634.75 m e E 800304.53 m; deste segue com azimute
+231º52'40.70" e distância de 8,97 m até o vértice 71 , de coordenadas N 7806640.29 m e E 800297.47 m; deste
+segue com azimute 236º20'42.17" e distância de 11,99 m até o vértice 72 , de coordenadas N 7806646.94 m e E
+800287.49 m; deste segue com azimute 233º35'46.41" e distância de 13,41 m até o vértice 73 , de coordenadas N
+7806654.89 m e E 800276.70 m; deste segue com azimute 221º31'20.49" e distância de 9,00 m até o vértice 74 ,
+de coordenadas N 7806661.63 m e E 800270.73 m; deste segue com azimute 217º43'41.52" e distância de 6,65 m
+até o vértice 75 , de coordenadas N 7806666.89 m e E 800266.66 m; deste segue com azimute 210º12'52.15" e
+distância de 12,18 m até o vértice 76 , de coordenadas N 7806677.42 m e E 800260.53 m; deste segue com azimute
+202º38'50.55" e distância de 8,44 m até o vértice 77 , de coordenadas N 7806685.21 m e E 800257.28 m; deste
+segue com azimute 187º19'42.78" e distância de 13,96 m até o vértice 78 , de coordenadas N 7806699.06 m e E
+800255.50 m; deste segue com azimute 184º59'29.80" e distância de 8,42 m até o vértice 79 , de coordenadas N
+7806707.45 m e E 800254.76 m; deste segue com azimute 180º48'12.18" e distância de 9,14 m até o vértice 80 ,
+de coordenadas N 7806716.59 m e E 800254.64 m; deste segue com azimute 312º02'14.96" e distância de 10,08
+m até o vértice 81 , de coordenadas N 7806709.84 m e E 800247.15 m; deste segue com azimute 309º49'02.37" e
+distância de 5,04 m até o vértice 82 , de coordenadas N 7806706.62 m e E 800243.28 m; deste segue com azimute
+311º19'48.81" e distância de 6,47 m até o vértice 83 , de coordenadas N 7806702.34 m e E 800238.42 m; deste
+segue com azimute 316º36'31.51" e distância de 6,57 m até o vértice 84 , de coordenadas N 7806697.57 m e E
+800233.91 m; deste segue com azimute 310º33'24.48" e distância de 5,81 m até o vértice 85 , de coordenadas N
+7806693.79 m e E 800229.50 m; deste segue com azimute 307º46'11.18" e distância de 5,99 m até o vértice 86 ,
+de coordenadas N 7806690.13 m e E 800224.76 m; deste segue com azimute 311º21'19.06" e distância de 5,67 m
+até o vértice 87 , de coordenadas N 7806686.38 m e E 800220.51 m; deste segue com azimute 174º27'34.86" e
+distância de 3,67 m até o vértice 88 , de coordenadas N 7806690.03 m e E 800220.86 m; deste segue com azimute
+164º36'12.95" e distância de 5,35 m até o vértice 89 , de coordenadas N 7806695.19 m e E 800222.28 m; deste
+segue com azimute 174º50'05.84" e distância de 5,35 m até o vértice 90 , de coordenadas N 7806700.52 m e E
+800222.77 m; deste segue com azimute 156º28'48.95" e distância de 2,46 m até o vértice 91 , de coordenadas N
+7806702.77 m e E 800223.75 m; deste segue com azimute 153º21'30.98" e distância de 6,65 m até o vértice 92 ,
+3
+de coordenadas N 7806708.71 m e E 800226.73 m; deste segue com azimute 166º04'56.52" e distância de 6,65 m
+até o vértice 93 , de coordenadas N 7806715.16 m e E 800228.33 m; deste segue com azimute 174º29'10.13" e
+distância de 4,30 m até o vértice 94 , de coordenadas N 7806719.44 m e E 800228.74 m; deste segue com azimute
+177º19'25.93" e distância de 3,30 m até o vértice 95 , de coordenadas N 7806722.74 m e E 800228.89 m; deste
+segue com azimute 187º04'59.21" e distância de 5,10 m até o vértice 96 , de coordenadas N 7806727.81 m e E
+800228.26 m; deste segue com azimute 149º53'38.23" e distância de 8,29 m até o vértice 97 , de coordenadas N
+7806734.98 m e E 800232.42 m; deste segue com azimute 153º18'53.01" e distância de 5,10 m até o vértice 98 ,
+de coordenadas N 7806739.54 m e E 800234.72 m; deste segue com azimute 155º25'45.20" e distância de 5,54 m
+até o vértice 99 , de coordenadas N 7806744.58 m e E 800237.02 m; deste segue com azimute 158º58'29.63" e
+distância de 2,22 m até o vértice 100 , de coordenadas N 7806746.65 m e E 800237.81 m; deste segue com azimute
+155º54'22.69" e distância de 7,15 m até o vértice 101 , de coordenadas N 7806753.18 m e E 800240.73 m; deste
+segue com azimute 168º23'12.74" e distância de 6,06 m até o vértice 102 , de coordenadas N 7806759.11 m e E
+800241.95 m; deste segue com azimute 179º06'25.12" e distância de 5,44 m até o vértice 103 , de coordenadas N
+7806764.55 m e E 800242.04 m; deste segue com azimute 182º25'48.11" e distância de 4,55 m até o vértice 104 ,
+de coordenadas N 7806769.11 m e E 800241.85 m; deste segue com azimute 185º33'10.13" e distância de 1,98 m
+até o vértice 105 , de coordenadas N 7806771.07 m e E 800241.65 m; deste segue com azimute 192º09'46.60" e
+distância de 8,39 m até o vértice 106 , de coordenadas N 7806779.27 m e E 800239.89 m; deste segue com azimute
+205º55'08.20" e distância de 3,40 m até o vértice 107 , de coordenadas N 7806782.33 m e E 800238.40 m; deste
+segue com azimute 157º59'12.61" e distância de 2,51 m até o vértice 108 , de coordenadas N 7806784.66 m e E
+800239.34 m; deste segue com azimute 169º07'49.98" e distância de 5,83 m até o vértice 109 , de coordenadas N
+7806790.38 m e E 800240.44 m; deste segue com azimute 180º16'27.35" e distância de 5,83 m até o vértice 110 ,
+de coordenadas N 7806796.21 m e E 800240.41 m; deste segue com azimute 191º25'04.73" e distância de 5,83 m
+até o vértice 111 , de coordenadas N 7806801.92 m e E 800239.26 m; deste segue com azimute 185º10'53.90" e
+distância de 2,95 m até o vértice 112 , de coordenadas N 7806804.85 m e E 800238.99 m; deste segue com azimute
+96º55'46.70" e distância de 5,21 m até o vértice 113 , de coordenadas N 7806805.48 m e E 800244.17 m; deste
+segue com azimute 100º20'29.65" e distância de 8,61 m até o vértice 114 , de coordenadas N 7806807.02 m e E
+800252.64 m; deste segue com azimute 94º41'04.96" e distância de 5,91 m até o vértice 115 , de coordenadas N
+7806807.51 m e E 800258.53 m; deste segue com azimute 89º01'40.27" e distância de 3,20 m até o vértice 116 ,
+de coordenadas N 7806807.45 m e E 800261.73 m; deste segue com azimute 82º43'58.11" e distância de 6,58 m
+até o vértice 117 , de coordenadas N 7806806.62 m e E 800268.25 m; deste segue com azimute 70º08'33.79" e
+distância de 6,58 m até o vértice 118 , de coordenadas N 7806804.39 m e E 800274.44 m; deste segue com azimute
+57º33'09.48" e distância de 6,58 m até o vértice 119 , de coordenadas N 7806800.86 m e E 800279.99 m; deste
+segue com azimute 51º15'27.32" e distância de 6,63 m até o vértice 120 , de coordenadas N 7806796.70 m e E
+800285.16 m; deste segue com azimute 44º52'28.29" e distância de 7,42 m até o vértice 121 , de coordenadas N
+7806791.44 m e E 800290.40 m; deste segue com azimute 36º41'47.33" e distância de 5,10 m até o vértice 122 ,
+de coordenadas N 7806787.36 m e E 800293.45 m; deste segue com azimute 26º56'45.42" e distância de 5,10 m
+até o vértice 123 , de coordenadas N 7806782.81 m e E 800295.76 m; deste segue com azimute 23º59'38.96" e
+distância de 10,62 m até o vértice 124 , de coordenadas N 7806773.11 m e E 800300.08 m; deste segue com azimute
+27º21'30.36" e distância de 10,03 m até o vértice 125 , de coordenadas N 7806764.20 m e E 800304.69 m; deste
+segue com azimute 22º31'45.10" e distância de 10,31 m até o vértice 126 , de coordenadas N 7806754.68 m e E
+800308.64 m; deste segue com azimute 23º48'32.51" e distância de 9,20 m até o vértice 127 , de coordenadas N
+7806746.27 m e E 800312.35 m; deste segue com azimute 15º32'17.98" e distância de 9,00 m até o vértice 128 ,
+de coordenadas N 7806737.59 m e E 800314.76 m; deste segue com azimute 5º18'41.54" e distância de 4,96 m
+até o vértice 129 , de coordenadas N 7806732.65 m e E 800315.22 m; deste segue com azimute 0º34'09.62" e
+distância de 11,04 m até o vértice 130 , de coordenadas N 7806721.62 m e E 800315.33 m; deste segue com azimute
+0º56'27.17" e distância de 3,82 m até o vértice 131 , de coordenadas N 7806717.80 m e E 800315.39 m; deste
+segue com azimute 3º07'43.43" e distância de 11,21 m até o vértice 132 , de coordenadas N 7806706.61 m e E
+800316.00 m; deste segue com azimute 9º35'52.96" e distância de 5,49 m até o vértice 133 , de coordenadas N
+7806701.20 m e E 800316.92 m; deste segue com azimute 51º14'18.99" e distância de 7,52 m até o vértice 134 ,
+de coordenadas N 7806696.49 m e E 800322.78 m; deste segue com azimute 58º13'36.58" e distância de 7,52 m
+até o vértice 135 , de coordenadas N 7806692.53 m e E 800329.17 m; deste segue com azimute 56º28'01.01" e
+distância de 7,33 m até o vértice 136 , de coordenadas N 7806688.48 m e E 800335.28 m; deste segue com azimute
+56º56'52.14" e distância de 3,05 m até o vértice 137 , de coordenadas N 7806686.82 m e E 800337.83 m; deste
+segue com azimute 94º07'23.74" e distância de 6,15 m até o vértice 138 , de coordenadas N 7806687.26 m e E
+800343.96 m; deste segue com azimute 87º29'43.78" e distância de 6,39 m até o vértice 139 , de coordenadas N
+7806686.99 m e E 800350.35 m; deste segue com azimute 102º07'32.28" e distância de 4,16 m até o vértice 140 ,
+de coordenadas N 7806687.86 m e E 800354.42 m; deste segue com azimute 108º06'37.79" e distância de 4,34 m
+até o vértice 141 , de coordenadas N 7806689.21 m e E 800358.54 m; deste segue com azimute 100º50'01.95" e
+4
+distância de 7,29 m até o vértice 142 , de coordenadas N 7806690.58 m e E 800365.70 m; deste segue com azimute
+93º22'12.78" e distância de 5,07 m até o vértice 143 , de coordenadas N 7806690.88 m e E 800370.76 m; deste
+segue com azimute 89º50'36.63" e distância de 7,83 m até o vértice 144 , de coordenadas N 7806690.85 m e E
+800378.58 m; deste segue com azimute 83º36'47.03" e distância de 9,95 m até o vértice 145 , de coordenadas N
+7806689.75 m e E 800388.47 m; deste segue com azimute 77º38'30.73" e distância de 6,03 m até o vértice 146 ,
+de coordenadas N 7806688.46 m e E 800394.37 m; deste segue com azimute 70º33'26.41" e distância de 5,82 m
+até o vértice 147 , de coordenadas N 7806686.52 m e E 800399.85 m; deste segue com azimute 58º21'46.34" e
+distância de 7,35 m até o vértice 148 , de coordenadas N 7806682.67 m e E 800406.11 m; deste segue com azimute
+60º12'17.05" e distância de 4,15 m até o vértice 149 , de coordenadas N 7806680.60 m e E 800409.71 m; deste
+segue com azimute 57º59'40.78" e distância de 6,75 m até o vértice 150 , de coordenadas N 7806677.02 m e E
+800415.44 m; deste segue com azimute 57º23'07.03" e distância de 4,94 m até o vértice 151 , de coordenadas N
+7806674.36 m e E 800419.60 m; deste segue com azimute 52º36'00.49" e distância de 5,72 m até o vértice 152 ,
+de coordenadas N 7806670.89 m e E 800424.14 m; deste segue com azimute 45º06'05.43" e distância de 5,78 m
+até o vértice 153 , de coordenadas N 7806666.81 m e E 800428.23 m; deste segue com azimute 34º02'27.57" e
+distância de 5,78 m até o vértice 154 , de coordenadas N 7806662.02 m e E 800431.47 m; deste segue com azimute
+28º16'27.69" e distância de 6,64 m até o vértice 155 , de coordenadas N 7806656.17 m e E 800434.62 m; deste
+segue com azimute 31º27'42.24" e distância de 4,17 m até o vértice 156 , de coordenadas N 7806652.61 m e E
+800436.79 m; deste segue com azimute 29º49'03.39" e distância de 4,68 m até o vértice 157 , de coordenadas N
+7806648.55 m e E 800439.12 m; deste segue com azimute 33º30'29.48" e distância de 6,55 m até o vértice 158 ,
+de coordenadas N 7806643.09 m e E 800442.74 m; deste segue com azimute 31º03'38.89" e distância de 5,73 m
+até o vértice 159 , de coordenadas N 7806638.19 m e E 800445.69 m; deste segue com azimute 31º33'24.35" e
+distância de 3,02 m até o vértice 160 , de coordenadas N 7806635.61 m e E 800447.27 m; deste segue com azimute
+38º47'31.24" e distância de 4,02 m até o vértice 161 , de coordenadas N 7806632.48 m e E 800449.79 m; deste
+segue com azimute 37º26'52.54" e distância de 2,91 m até o vértice 162 , de coordenadas N 7806630.18 m e E
+800451.55 m; deste segue com azimute 65º22'44.59" e distância de 9,11 m até o vértice 163 , de coordenadas N
+7806626.38 m e E 800459.84 m; deste segue com azimute 56º44'03.72" e distância de 2,18 m até o vértice 164 ,
+de coordenadas N 7806625.18 m e E 800461.66 m; deste segue com azimute 55º25'45.44" e distância de 2,03 m
+até o vértice 165 , de coordenadas N 7806624.03 m e E 800463.34 m; deste segue com azimute 56º20'01.34" e
+distância de 6,40 m até o vértice 166 , de coordenadas N 7806620.48 m e E 800468.66 m; deste segue com azimute
+84º05'24.03" e distância de 11,62 m até o vértice 167 , de coordenadas N 7806619.28 m e E 800480.22 m; deste
+segue com azimute 76º37'03.58" e distância de 6,98 m até o vértice 168 , de coordenadas N 7806617.67 m e E
+800487.02 m; deste segue com azimute 71º57'07.73" e distância de 3,21 m até o vértice 169 , de coordenadas N
+7806616.67 m e E 800490.07 m; deste segue com azimute 65º55'06.37" e distância de 6,22 m até o vértice 170 ,
+de coordenadas N 7806614.13 m e E 800495.75 m; deste segue com azimute 108º01'50.19" e distância de 1,11 m
+até o vértice 171 , de coordenadas N 7806614.48 m e E 800496.81 m; deste segue com azimute 115º43'36.72" e
+distância de 3,53 m até o vértice 172 , de coordenadas N 7806616.01 m e E 800499.99 m; deste segue com azimute
+114º08'02.00" e distância de 7,71 m até o vértice 173 , de coordenadas N 7806619.17 m e E 800507.03 m; deste
+segue com azimute 109º01'32.02" e distância de 6,73 m até o vértice 174 , de coordenadas N 7806621.36 m e E
+800513.39 m; deste segue com azimute 92º54'15.50" e distância de 10,74 m até o vértice 175 , de coordenadas N
+7806621.90 m e E 800524.12 m; deste segue com azimute 84º35'10.46" e distância de 3,24 m até o vértice 176 ,
+de coordenadas N 7806621.60 m e E 800527.34 m; deste segue com azimute 90º46'02.77" e distância de 4,81 m
+até o vértice 177 , de coordenadas N 7806621.66 m e E 800532.15 m; deste segue com azimute 123º15'59.37" e
+distância de 2,40 m até o vértice 178 , de coordenadas N 7806622.98 m e E 800534.16 m; deste segue com azimute
+113º08'40.14" e distância de 5,29 m até o vértice 179 , de coordenadas N 7806625.06 m e E 800539.03 m; deste
+segue com azimute 107º40'44.00" e distância de 6,30 m até o vértice 180 , de coordenadas N 7806626.98 m e E
+800545.04 m; deste segue com azimute 100º57'36.04" e distância de 6,63 m até o vértice 181 , de coordenadas N
+7806628.24 m e E 800551.54 m; deste segue com azimute 88º16'49.97" e distância de 6,63 m até o vértice 182 ,
+de coordenadas N 7806628.04 m e E 800558.16 m; deste segue com azimute 85º50'16.62" e distância de 11,35 m
+até o vértice 183 , de coordenadas N 7806627.21 m e E 800569.48 m; deste segue com azimute 95º03'16.65" e
+distância de 11,04 m até o vértice 184 , de coordenadas N 7806628.19 m e E 800580.47 m; deste segue com azimute
+106º05'14.68" e distância de 5,39 m até o vértice 185 , de coordenadas N 7806629.68 m e E 800585.65 m; deste
+segue com azimute 98º51'09.41" e distância de 6,12 m até o vértice 186 , de coordenadas N 7806630.62 m e E
+800591.69 m; deste segue com azimute 87º09'10.63" e distância de 6,12 m até o vértice 187 , de coordenadas N
+7806630.32 m e E 800597.80 m; deste segue com azimute 75º27'11.84" e distância de 2,51 m até o vértice 188 ,
+de coordenadas N 7806629.69 m e E 800600.23 m; deste segue com azimute 126º56'11.45" e distância de 0,76 m
+até o vértice 189 , de coordenadas N 7806630.14 m e E 800600.84 m; deste segue com azimute 119º06'30.73" e
+distância de 10,05 m até o vértice 190 , de coordenadas N 7806635.03 m e E 800609.63 m; deste segue com azimute
+109º47'53.98" e distância de 4,17 m até o vértice 191 , de coordenadas N 7806636.44 m e E 800613.55 m; deste
+5
+segue com azimute 105º20'33.58" e distância de 4,66 m até o vértice 192 , de coordenadas N 7806637.68 m e E
+800618.04 m; deste segue com azimute 100º53'13.19" e distância de 8,21 m até o vértice 193 , de coordenadas N
+7806639.23 m e E 800626.11 m; deste segue com azimute 100º50'39.38" e distância de 5,17 m até o vértice 194 ,
+de coordenadas N 7806640.20 m e E 800631.19 m; deste segue com azimute 94º12'46.66" e distância de 11,59 m
+até o vértice 195 , de coordenadas N 7806641.06 m e E 800642.75 m; deste segue com azimute 90º36'51.53" e
+distância de 7,64 m até o vértice 196 , de coordenadas N 7806641.14 m e E 800650.40 m; deste segue com azimute
+89º11'21.96" e distância de 3,18 m até o vértice 197 , de coordenadas N 7806641.09 m e E 800653.58 m; deste
+segue com azimute 79º34'36.45" e distância de 9,85 m até o vértice 198 , de coordenadas N 7806639.31 m e E
+800663.27 m; deste segue com azimute 63º04'49.24" e distância de 10,79 m até o vértice 199 , de coordenadas N
+7806634.42 m e E 800672.89 m; deste segue com azimute 69º24'55.28" e distância de 3,59 m até o vértice 200 ,
+de coordenadas N 7806633.16 m e E 800676.25 m; deste segue com azimute 63º30'58.81" e distância de 10,75 m
+até o vértice 201 , de coordenadas N 7806628.37 m e E 800685.87 m; deste segue com azimute 50º20'57.26" e
+distância de 6,45 m até o vértice 202 , de coordenadas N 7806624.25 m e E 800690.84 m; deste segue com azimute
+132º51'59.10" e distância de 2,05 m até o vértice 203 , de coordenadas N 7806625.64 m e E 800692.35 m; deste
+segue com azimute 132º19'19.10" e distância de 4,79 m até o vértice 204 , de coordenadas N 7806628.87 m e E
+800695.89 m; deste segue com azimute 134º35'23.53" e distância de 3,51 m até o vértice 205 , de coordenadas N
+7806631.33 m e E 800698.39 m; deste segue com azimute 130º15'36.85" e distância de 4,61 m até o vértice 206 ,
+de coordenadas N 7806634.31 m e E 800701.90 m; deste segue com azimute 121º31'35.67" e distância de 5,65 m
+até o vértice 207 , de coordenadas N 7806637.26 m e E 800706.72 m; deste segue com azimute 110º43'16.23" e
+distância de 5,65 m até o vértice 208 , de coordenadas N 7806639.26 m e E 800712.00 m; deste segue com azimute
+98º43'25.19" e distância de 7,24 m até o vértice 209 , de coordenadas N 7806640.36 m e E 800719.16 m; deste
+segue com azimute 95º46'31.27" e distância de 2,57 m até o vértice 210 , de coordenadas N 7806640.62 m e E
+800721.72 m; deste segue com azimute 96º32'33.24" e distância de 5,87 m até o vértice 211 , de coordenadas N
+7806641.29 m e E 800727.55 m; deste segue com azimute 94º50'28.92" e distância de 3,68 m até o vértice 212 ,
+de coordenadas N 7806641.60 m e E 800731.22 m; deste segue com azimute 96º26'16.06" e distância de 11,83 m
+até o vértice 213 , de coordenadas N 7806642.93 m e E 800742.97 m; deste segue com azimute 100º02'50.47" e
+distância de 3,26 m até o vértice 214 , de coordenadas N 7806643.50 m e E 800746.18 m; deste segue com azimute
+101º09'24.95" e distância de 6,89 m até o vértice 215 , de coordenadas N 7806644.83 m e E 800752.95 m; deste
+segue com azimute 97º41'22.54" e distância de 2,99 m até o vértice 216 , de coordenadas N 7806645.23 m e E
+800755.91 m; deste segue com azimute 97º29'43.86" e distância de 5,88 m até o vértice 217 , de coordenadas N
+7806646.00 m e E 800761.74 m; deste segue com azimute 86º14'43.86" e distância de 5,88 m até o vértice 218 ,
+de coordenadas N 7806645.61 m e E 800767.61 m; deste segue com azimute 74º59'43.86" e distância de 5,88 m
+até o vértice 219 , de coordenadas N 7806644.09 m e E 800773.29 m; deste segue com azimute 58º07'13.86" e
+distância de 11,71 m até o vértice 1 , de coordenadas N 7806637.91 m e E 800783.23 m, ponto inicial desta
+descrição.
+Todas as coordenadas aqui descritas estão georreferenciadas ao Sistema Geodésico Brasileiro, no Sistema
+de Coordenadas SIRGAS 2000 / UTM zone 23S. Todos os azimutes, distâncias, área e perímetro foram calculados
+no plano de projeção UTM.
+1.2 Córrego B – Rancho Liberdade
+Área: 58.337,75 m²
+Perímetro: 1.980,01 m
+Inicia-se a descrição deste perímetro no vértice 1 , de coordenadas N 7807355.11 m e E 801107.82 m;
+deste segue confrontando com Município de Caratinga , com azimute 346º01'43.37" e distância de 5,88 m até o
+vértice 2 , de coordenadas N 7807349.40 m e E 801106.40 m; deste segue com azimute 334º46'43.37" e distância
+de 5,88 m até o vértice 3 , de coordenadas N 7807344.08 m e E 801103.89 m; deste segue com azimute
+323º31'43.37" e distância de 5,88 m até o vértice 4 , de coordenadas N 7807339.35 m e E 801100.39 m; deste
+segue com azimute 312º16'43.37" e distância de 5,88 m até o vértice 5 , de coordenadas N 7807335.40 m e E
+801096.04 m; deste segue com azimute 301º01'43.37" e distância de 5,88 m até o vértice 6 , de coordenadas N
+7807332.37 m e E 801091.00 m; deste segue com azimute 289º46'43.37" e distância de 5,88 m até o vértice 7 , de
+coordenadas N 7807330.38 m e E 801085.47 m; deste segue com azimute 278º31'43.37" e distância de 5,88 m
+até o vértice 8 , de coordenadas N 7807329.50 m e E 801079.65 m; deste segue com azimute 267º16'43.37" e
+distância de 5,88 m até o vértice 9 , de coordenadas N 7807329.78 m e E 801073.78 m; deste segue com azimute
+261º39'13.37" e distância de 3,82 m até o vértice 10 , de coordenadas N 7807330.34 m e E 801070.00 m; deste
+segue com azimute 264º53'36.20" e distância de 4,69 m até o vértice 11 , de coordenadas N 7807330.76 m e E
+801065.33 m; deste segue com azimute 263º38'41.20" e distância de 1,31 m até o vértice 12 , de coordenadas N
+6
+7807330.90 m e E 801064.03 m; deste segue com azimute 262º23'46.21" e distância de 4,52 m até o vértice 13 ,
+de coordenadas N 7807331.50 m e E 801059.55 m; deste segue com azimute 263º16'45.94" e distância de 2,76 m
+até o vértice 14 , de coordenadas N 7807331.82 m e E 801056.81 m; deste segue com azimute 258º36'14.44" e
+distância de 4,89 m até o vértice 15 , de coordenadas N 7807332.79 m e E 801052.01 m; deste segue com azimute
+253º55'42.94" e distância de 4,60 m até o vértice 16 , de coordenadas N 7807334.06 m e E 801047.59 m; deste
+segue com azimute 251º07'12.77" e distância de 2,94 m até o vértice 17 , de coordenadas N 7807335.01 m e E
+801044.81 m; deste segue com azimute 248º18'42.59" e distância de 4,75 m até o vértice 18 , de coordenadas N
+7807336.77 m e E 801040.39 m; deste segue com azimute 248º28'25.96" e distância de 3,08 m até o vértice 19 ,
+de coordenadas N 7807337.90 m e E 801037.52 m; deste segue com azimute 243º29'07.68" e distância de 5,22 m
+até o vértice 20 , de coordenadas N 7807340.23 m e E 801032.85 m; deste segue com azimute 238º29'49.40" e
+distância de 2,36 m até o vértice 21 , de coordenadas N 7807341.46 m e E 801030.84 m; deste segue com azimute
+238º09'14.92" e distância de 3,10 m até o vértice 22 , de coordenadas N 7807343.10 m e E 801028.21 m; deste
+segue com azimute 234º19'54.99" e distância de 3,99 m até o vértice 23 , de coordenadas N 7807345.42 m e E
+801024.97 m; deste segue com azimute 230º31'13.02" e distância de 7,57 m até o vértice 24 , de coordenadas N
+7807350.24 m e E 801019.12 m; deste segue com azimute 224º19'32.58" e distância de 6,47 m até o vértice 25 ,
+de coordenadas N 7807354.87 m e E 801014.60 m; deste segue com azimute 218º07'52.13" e distância de 2,73 m
+até o vértice 26 , de coordenadas N 7807357.02 m e E 801012.91 m; deste segue com azimute 212º35'05.67" e
+distância de 6,12 m até o vértice 27 , de coordenadas N 7807362.18 m e E 801009.61 m; deste segue com azimute
+205º42'35.38" e distância de 3,57 m até o vértice 28 , de coordenadas N 7807365.39 m e E 801008.07 m; deste
+segue com azimute 202º18'12.05" e distância de 1,49 m até o vértice 29 , de coordenadas N 7807366.78 m e E
+801007.50 m; deste segue com azimute 197º07'32.65" e distância de 5,41 m até o vértice 30 , de coordenadas N
+7807371.95 m e E 801005.91 m; deste segue com azimute 191º56'53.25" e distância de 1,59 m até o vértice 31 ,
+de coordenadas N 7807373.50 m e E 801005.58 m; deste segue com azimute 256º20'09.80" e distância de 1,80 m
+até o vértice 32 , de coordenadas N 7807373.93 m e E 801003.82 m; deste segue com azimute 262º42'31.70" e
+distância de 3,24 m até o vértice 33 , de coordenadas N 7807374.34 m e E 801000.61 m; deste segue com azimute
+259º36'30.78" e distância de 1,81 m até o vértice 34 , de coordenadas N 7807374.67 m e E 800998.83 m; deste
+segue com azimute 260º34'28.35" e distância de 0,51 m até o vértice 35 , de coordenadas N 7807374.75 m e E
+800998.33 m; deste segue com azimute 259º04'13.62" e distância de 1,57 m até o vértice 36 , de coordenadas N
+7807375.05 m e E 800996.78 m; deste segue com azimute 257º33'58.88" e distância de 2,07 m até o vértice 37 ,
+de coordenadas N 7807375.50 m e E 800994.76 m; deste segue com azimute 252º23'09.02" e distância de 5,42 m
+até o vértice 38 , de coordenadas N 7807377.14 m e E 800989.59 m; deste segue com azimute 247º12'19.16" e
+distância de 1,21 m até o vértice 39 , de coordenadas N 7807377.60 m e E 800988.48 m; deste segue com azimute
+239º35'40.98" e distância de 2,04 m até o vértice 40 , de coordenadas N 7807378.64 m e E 800986.72 m; deste
+segue com azimute 293º42'52.17" e distância de 3,41 m até o vértice 41 , de coordenadas N 7807377.26 m e E
+800983.60 m; deste segue com azimute 287º36'27.23" e distância de 0,82 m até o vértice 42 , de coordenadas N
+7807377.01 m e E 800982.81 m; deste segue com azimute 284º49'25.30" e distância de 2,91 m até o vértice 43 ,
+de coordenadas N 7807376.27 m e E 800980.00 m; deste segue com azimute 282º02'23.37" e distância de 0,78 m
+até o vértice 44 , de coordenadas N 7807376.11 m e E 800979.24 m; deste segue com azimute 278º01'27.94" e
+distância de 4,20 m até o vértice 45 , de coordenadas N 7807375.52 m e E 800975.08 m; deste segue com azimute
+274º00'32.51" e distância de 2,44 m até o vértice 46 , de coordenadas N 7807375.35 m e E 800972.64 m; deste
+segue com azimute 271º46'42.14" e distância de 2,34 m até o vértice 47 , de coordenadas N 7807375.28 m e E
+800970.31 m; deste segue com azimute 270º55'17.25" e distância de 1,05 m até o vértice 48 , de coordenadas N
+7807375.26 m e E 800969.25 m; deste segue com azimute 271º40'45.22" e distância de 2,78 m até o vértice 49 ,
+de coordenadas N 7807375.18 m e E 800966.48 m; deste segue com azimute 269º01'33.13" e distância de 2,10 m
+até o vértice 50 , de coordenadas N 7807375.21 m e E 800964.38 m; deste segue com azimute 264º08'28.01" e
+distância de 5,11 m até o vértice 51 , de coordenadas N 7807375.74 m e E 800959.29 m; deste segue com azimute
+259º15'22.90" e distância de 1,62 m até o vértice 52 , de coordenadas N 7807376.04 m e E 800957.70 m; deste
+segue com azimute 256º07'53.10" e distância de 3,27 m até o vértice 53 , de coordenadas N 7807376.82 m e E
+800954.53 m; deste segue com azimute 253º30'21.68" e distância de 0,53 m até o vértice 54 , de coordenadas N
+7807376.97 m e E 800954.02 m; deste segue com azimute 258º36'04.25" e distância de 1,64 m até o vértice 55 ,
+de coordenadas N 7807377.30 m e E 800952.40 m; deste segue com azimute 257º27'02.37" e distância de 1,20 m
+até o vértice 56 , de coordenadas N 7807377.56 m e E 800951.23 m; deste segue com azimute 256º18'00.50" e
+distância de 1,08 m até o vértice 57 , de coordenadas N 7807377.82 m e E 800950.18 m; deste segue com azimute
+258º13'12.47" e distância de 1,36 m até o vértice 58 , de coordenadas N 7807378.09 m e E 800948.84 m; deste
+segue com azimute 257º47'21.78" e distância de 1,52 m até o vértice 59 , de coordenadas N 7807378.42 m e E
+800947.36 m; deste segue com azimute 256º56'14.73" e distância de 0,85 m até o vértice 60 , de coordenadas N
+7807378.61 m e E 800946.53 m; deste segue com azimute 256º07'23.65" e distância de 1,85 m até o vértice 61 ,
+de coordenadas N 7807379.05 m e E 800944.73 m; deste segue com azimute 259º30'54.08" e distância de 3,79 m
+7
+até o vértice 62 , de coordenadas N 7807379.74 m e E 800941.00 m; deste segue com azimute 259º14'58.91" e
+distância de 0,71 m até o vértice 63 , de coordenadas N 7807379.87 m e E 800940.31 m; deste segue com azimute
+263º32'15.47" e distância de 1,29 m até o vértice 64 , de coordenadas N 7807380.02 m e E 800939.03 m; deste
+segue com azimute 261º42'47.64" e distância de 2,94 m até o vértice 65 , de coordenadas N 7807380.44 m e E
+800936.12 m; deste segue com azimute 260º35'11.15" e distância de 1,18 m até o vértice 66 , de coordenadas N
+7807380.64 m e E 800934.95 m; deste segue com azimute 259º27'34.66" e distância de 1,95 m até o vértice 67 ,
+de coordenadas N 7807380.99 m e E 800933.04 m; deste segue com azimute 258º47'08.87" e distância de 1,79 m
+até o vértice 68 , de coordenadas N 7807381.34 m e E 800931.28 m; deste segue com azimute 250º41'05.08" e
+distância de 1,75 m até o vértice 69 , de coordenadas N 7807381.92 m e E 800929.63 m; deste segue com azimute
+293º17'17.29" e distância de 3,89 m até o vértice 70 , de coordenadas N 7807380.38 m e E 800926.05 m; deste
+segue com azimute 287º21'21.47" e distância de 1,47 m até o vértice 71 , de coordenadas N 7807379.95 m e E
+800924.65 m; deste segue com azimute 283º11'04.43" e distância de 4,36 m até o vértice 72 , de coordenadas N
+7807378.95 m e E 800920.40 m; deste segue com azimute 279º00'47.39" e distância de 1,94 m até o vértice 73 ,
+de coordenadas N 7807378.65 m e E 800918.48 m; deste segue com azimute 274º38'07.75" e distância de 4,58 m
+até o vértice 74 , de coordenadas N 7807378.28 m e E 800913.92 m; deste segue com azimute 265º52'48.45" e
+distância de 4,58 m até o vértice 75 , de coordenadas N 7807378.60 m e E 800909.35 m; deste segue com azimute
+261º30'08.81" e distância de 1,91 m até o vértice 76 , de coordenadas N 7807378.89 m e E 800907.46 m; deste
+segue com azimute 257º57'37.71" e distância de 3,71 m até o vértice 77 , de coordenadas N 7807379.66 m e E
+800903.84 m; deste segue com azimute 254º25'06.62" e distância de 1,83 m até o vértice 78 , de coordenadas N
+7807380.15 m e E 800902.08 m; deste segue com azimute 247º41'11.02" e distância de 7,03 m até o vértice 79 ,
+de coordenadas N 7807382.82 m e E 800895.57 m; deste segue com azimute 240º57'15.42" e distância de 1,41 m
+até o vértice 80 , de coordenadas N 7807383.50 m e E 800894.34 m; deste segue com azimute 233º24'34.64" e
+distância de 7,88 m até o vértice 81 , de coordenadas N 7807388.20 m e E 800888.02 m; deste segue com azimute
+225º51'53.85" e distância de 2,49 m até o vértice 82 , de coordenadas N 7807389.94 m e E 800886.23 m; deste
+segue com azimute 243º35'03.41" e distância de 3,85 m até o vértice 83 , de coordenadas N 7807391.65 m e E
+800882.78 m; deste segue com azimute 237º49'11.89" e distância de 2,07 m até o vértice 84 , de coordenadas N
+7807392.75 m e E 800881.03 m; deste segue com azimute 238º11'58.25" e distância de 1,74 m até o vértice 85 ,
+de coordenadas N 7807393.67 m e E 800879.55 m; deste segue com azimute 249º32'04.69" e distância de 1,33 m
+até o vértice 86 , de coordenadas N 7807394.13 m e E 800878.31 m; deste segue com azimute 242º13'17.91" e
+distância de 7,64 m até o vértice 87 , de coordenadas N 7807397.69 m e E 800871.55 m; deste segue com azimute
+234º54'31.13" e distância de 1,87 m até o vértice 88 , de coordenadas N 7807398.76 m e E 800870.02 m; deste
+segue com azimute 228º51'10.71" e distância de 3,22 m até o vértice 89 , de coordenadas N 7807400.88 m e E
+800867.59 m; deste segue com azimute 264º59'49.35" e distância de 0,79 m até o vértice 90 , de coordenadas N
+7807400.95 m e E 800866.81 m; deste segue com azimute 262º13'15.53" e distância de 2,91 m até o vértice 91 ,
+de coordenadas N 7807401.35 m e E 800863.93 m; deste segue com azimute 259º26'41.71" e distância de 1,57 m
+até o vértice 92 , de coordenadas N 7807401.63 m e E 800862.39 m; deste segue com azimute 261º11'41.21" e
+distância de 1,56 m até o vértice 93 , de coordenadas N 7807401.87 m e E 800860.85 m; deste segue com azimute
+259º31'20.98" e distância de 1,75 m até o vértice 94 , de coordenadas N 7807402.19 m e E 800859.13 m; deste
+segue com azimute 257º51'00.74" e distância de 1,48 m até o vértice 95 , de coordenadas N 7807402.50 m e E
+800857.68 m; deste segue com azimute 251º15'26.36" e distância de 6,89 m até o vértice 96 , de coordenadas N
+7807404.71 m e E 800851.16 m; deste segue com azimute 244º39'51.97" e distância de 1,91 m até o vértice 97 ,
+de coordenadas N 7807405.53 m e E 800849.44 m; deste segue com azimute 239º23'40.04" e distância de 5,51 m
+até o vértice 98 , de coordenadas N 7807408.34 m e E 800844.69 m; deste segue com azimute 228º51'16.17" e
+distância de 5,51 m até o vértice 99 , de coordenadas N 7807411.96 m e E 800840.54 m; deste segue com azimute
+223º35'04.23" e distância de 1,73 m até o vértice 100 , de coordenadas N 7807413.22 m e E 800839.35 m; deste
+segue com azimute 221º43'17.26" e distância de 0,96 m até o vértice 101 , de coordenadas N 7807413.93 m e E
+800838.71 m; deste segue com azimute 328º54'32.07" e distância de 2,18 m até o vértice 102 , de coordenadas N
+7807412.06 m e E 800837.58 m; deste segue com azimute 330º21'16.83" e distância de 2,00 m até o vértice 103 ,
+de coordenadas N 7807410.32 m e E 800836.59 m; deste segue com azimute 331º01'57.07" e distância de 3,95 m
+até o vértice 104 , de coordenadas N 7807406.87 m e E 800834.68 m; deste segue com azimute 326º38'03.59" e
+distância de 4,60 m até o vértice 105 , de coordenadas N 7807403.02 m e E 800832.15 m; deste segue com azimute
+317º50'16.64" e distância de 4,60 m até o vértice 106 , de coordenadas N 7807399.61 m e E 800829.06 m; deste
+segue com azimute 313º26'23.17" e distância de 3,64 m até o vértice 107 , de coordenadas N 7807397.11 m e E
+800826.42 m; deste segue com azimute 308º15'53.22" e distância de 5,41 m até o vértice 108 , de coordenadas N
+7807393.76 m e E 800822.17 m; deste segue com azimute 297º54'53.33" e distância de 5,41 m até o vértice 109 ,
+de coordenadas N 7807391.23 m e E 800817.39 m; deste segue com azimute 292º44'23.38" e distância de 4,59 m
+até o vértice 110 , de coordenadas N 7807389.45 m e E 800813.16 m; deste segue com azimute 291º17'44.43" e
+distância de 1,51 m até o vértice 111 , de coordenadas N 7807388.90 m e E 800811.75 m; deste segue com azimute
+8
+289º51'05.48" e distância de 7,58 m até o vértice 112 , de coordenadas N 7807386.33 m e E 800804.62 m; deste
+segue com azimute 283º19'44.16" e distância de 6,82 m até o vértice 113 , de coordenadas N 7807384.76 m e E
+800797.99 m; deste segue com azimute 276º48'22.83" e distância de 5,53 m até o vértice 114 , de coordenadas N
+7807384.10 m e E 800792.50 m; deste segue com azimute 273º09'17.02" e distância de 3,82 m até o vértice 115 ,
+de coordenadas N 7807383.89 m e E 800788.68 m; deste segue com azimute 269º30'11.22" e distância de 6,00 m
+até o vértice 116 , de coordenadas N 7807383.94 m e E 800782.68 m; deste segue com azimute 265º46'38.44" e
+distância de 3,90 m até o vértice 117 , de coordenadas N 7807384.23 m e E 800778.79 m; deste segue com azimute
+262º03'05.67" e distância de 4,52 m até o vértice 118 , de coordenadas N 7807384.86 m e E 800774.32 m; deste
+segue com azimute 259º21'59.21" e distância de 2,81 m até o vértice 119 , de coordenadas N 7807385.37 m e E
+800771.55 m; deste segue com azimute 256º40'52.75" e distância de 6,05 m até o vértice 120 , de coordenadas N
+7807386.77 m e E 800765.67 m; deste segue com azimute 259º25'52.66" e distância de 4,07 m até o vértice 121 ,
+de coordenadas N 7807387.51 m e E 800761.67 m; deste segue com azimute 258º02'25.64" e distância de 1,46 m
+até o vértice 122 , de coordenadas N 7807387.82 m e E 800760.24 m; deste segue com azimute 256º38'58.63" e
+distância de 6,29 m até o vértice 123 , de coordenadas N 7807389.27 m e E 800754.13 m; deste segue com azimute
+254º48'02.76" e distância de 1,94 m até o vértice 124 , de coordenadas N 7807389.78 m e E 800752.26 m; deste
+segue com azimute 252º57'06.88" e distância de 11,89 m até o vértice 125 , de coordenadas N 7807393.26 m e E
+800740.89 m; deste segue com azimute 248º43'36.86" e distância de 4,42 m até o vértice 126 , de coordenadas N
+7807394.87 m e E 800736.77 m; deste segue com azimute 244º30'06.83" e distância de 4,32 m até o vértice 127 ,
+de coordenadas N 7807396.73 m e E 800732.87 m; deste segue com azimute 245º26'58.81" e distância de 3,98 m
+até o vértice 128 , de coordenadas N 7807398.38 m e E 800729.25 m; deste segue com azimute 247º24'44.80" e
+distância de 5,11 m até o vértice 129 , de coordenadas N 7807400.34 m e E 800724.53 m; deste segue com azimute
+250º45'16.31" e distância de 4,11 m até o vértice 130 , de coordenadas N 7807401.70 m e E 800720.64 m; deste
+segue com azimute 259º02'22.35" e distância de 2,94 m até o vértice 131 , de coordenadas N 7807402.26 m e E
+800717.76 m; deste segue com azimute 260º24'31.24" e distância de 11,30 m até o vértice 132 , de coordenadas
+N 7807404.14 m e E 800706.62 m; deste segue com azimute 259º31'19.93" e distância de 0,93 m até o vértice
+133 , de coordenadas N 7807404.31 m e E 800705.71 m; deste segue com azimute 258º38'08.62" e distância de
+0,52 m até o vértice 134 , de coordenadas N 7807404.41 m e E 800705.20 m; deste segue com azimute
+293º11'51.81" e distância de 0,69 m até o vértice 135 , de coordenadas N 7807404.14 m e E 800704.57 m; deste
+segue com azimute 295º14'10.43" e distância de 3,94 m até o vértice 136 , de coordenadas N 7807402.46 m e E
+800701.01 m; deste segue com azimute 295º50'06.04" e distância de 3,49 m até o vértice 137 , de coordenadas N
+7807400.94 m e E 800697.86 m; deste segue com azimute 294º09'11.90" e distância de 1,76 m até o vértice 138 ,
+de coordenadas N 7807400.22 m e E 800696.26 m; deste segue com azimute 292º28'17.76" e distância de 6,90 m
+até o vértice 139 , de coordenadas N 7807397.58 m e E 800689.88 m; deste segue com azimute 290º22'19.09" e
+distância de 2,20 m até o vértice 140 , de coordenadas N 7807396.81 m e E 800687.82 m; deste segue com azimute
+288º16'20.42" e distância de 5,75 m até o vértice 141 , de coordenadas N 7807395.01 m e E 800682.36 m; deste
+segue com azimute 282º24'40.96" e distância de 6,13 m até o vértice 142 , de coordenadas N 7807393.69 m e E
+800676.37 m; deste segue com azimute 276º07'22.27" e distância de 1,61 m até o vértice 143 , de coordenadas N
+7807393.52 m e E 800674.77 m; deste segue com azimute 274º55'40.77" e distância de 8,30 m até o vértice 144 ,
+de coordenadas N 7807392.81 m e E 800666.50 m; deste segue com azimute 276º34'50.08" e distância de 11,33
+m até o vértice 145 , de coordenadas N 7807391.51 m e E 800655.24 m; deste segue com azimute 273º01'46.63"
+e distância de 3,72 m até o vértice 146 , de coordenadas N 7807391.31 m e E 800651.53 m; deste segue com
+azimute 269º28'43.19" e distância de 6,33 m até o vértice 147 , de coordenadas N 7807391.37 m e E 800645.20
+m; deste segue com azimute 264º15'33.23" e distância de 5,46 m até o vértice 148 , de coordenadas N 7807391.92
+m e E 800639.77 m; deste segue com azimute 259º02'23.28" e distância de 5,18 m até o vértice 149 , de
+coordenadas N 7807392.90 m e E 800634.68 m; deste segue com azimute 257º30'50.70" e distância de 1,60 m
+até o vértice 150 , de coordenadas N 7807393.25 m e E 800633.12 m; deste segue com azimute 255º59'18.13" e
+distância de 3,54 m até o vértice 151 , de coordenadas N 7807394.10 m e E 800629.69 m; deste segue com azimute
+254º56'42.88" e distância de 1,09 m até o vértice 152 , de coordenadas N 7807394.39 m e E 800628.64 m; deste
+segue com azimute 253º54'07.62" e distância de 2,88 m até o vértice 153 , de coordenadas N 7807395.19 m e E
+800625.87 m; deste segue com azimute 258º20'47.79" e distância de 1,14 m até o vértice 154 , de coordenadas N
+7807395.42 m e E 800624.75 m; deste segue com azimute 257º19'21.11" e distância de 4,78 m até o vértice 155 ,
+de coordenadas N 7807396.46 m e E 800620.09 m; deste segue com azimute 259º39'09.43" e distância de 2,74 m
+até o vértice 156 , de coordenadas N 7807396.96 m e E 800617.39 m; deste segue com azimute 258º39'01.34" e
+distância de 1,05 m até o vértice 157 , de coordenadas N 7807397.16 m e E 800616.36 m; deste segue com azimute
+257º38'53.24" e distância de 3,32 m até o vértice 158 , de coordenadas N 7807397.87 m e E 800613.11 m; deste
+segue com azimute 252º25'04.40" e distância de 5,47 m até o vértice 159 , de coordenadas N 7807399.53 m e E
+800607.90 m; deste segue com azimute 247º11'15.55" e distância de 3,23 m até o vértice 160 , de coordenadas N
+7807400.78 m e E 800604.92 m; deste segue com azimute 244º39'40.74" e distância de 2,64 m até o vértice 161 ,
+9
+de coordenadas N 7807401.91 m e E 800602.53 m; deste segue com azimute 242º08'05.93" e distância de 2,90 m
+até o vértice 162 , de coordenadas N 7807403.27 m e E 800599.97 m; deste segue com azimute 240º59'46.06" e
+distância de 1,19 m até o vértice 163 , de coordenadas N 7807403.84 m e E 800598.92 m; deste segue com azimute
+246º04'55.88" e distância de 3,12 m até o vértice 164 , de coordenadas N 7807405.11 m e E 800596.07 m; deste
+segue com azimute 244º39'54.93" e distância de 1,99 m até o vértice 165 , de coordenadas N 7807405.96 m e E
+800594.28 m; deste segue com azimute 240º28'22.82" e distância de 4,39 m até o vértice 166 , de coordenadas N
+7807408.12 m e E 800590.46 m; deste segue com azimute 236º16'50.72" e distância de 1,41 m até o vértice 167 ,
+de coordenadas N 7807408.91 m e E 800589.29 m; deste segue com azimute 235º24'49.78" e distância de 0,91 m
+até o vértice 168 , de coordenadas N 7807409.42 m e E 800588.54 m; deste segue com azimute 234º32'48.83" e
+distância de 0,77 m até o vértice 169 , de coordenadas N 7807409.87 m e E 800587.91 m; deste segue com azimute
+307º12'43.13" e distância de 2,15 m até o vértice 170 , de coordenadas N 7807408.57 m e E 800586.20 m; deste
+segue com azimute 302º41'40.97" e distância de 2,86 m até o vértice 171 , de coordenadas N 7807407.02 m e E
+800583.80 m; deste segue com azimute 301º41'03.82" e distância de 1,06 m até o vértice 172 , de coordenadas N
+7807406.47 m e E 800582.89 m; deste segue com azimute 300º40'26.67" e distância de 2,92 m até o vértice 173 ,
+de coordenadas N 7807404.98 m e E 800580.39 m; deste segue com azimute 294º13'46.87" e distância de 3,06 m
+até o vértice 174 , de coordenadas N 7807403.72 m e E 800577.59 m; deste segue com azimute 333º54'35.15" e
+distância de 4,81 m até o vértice 175 , de coordenadas N 7807399.40 m e E 800575.48 m; deste segue com azimute
+329º06'33.46" e distância de 5,02 m até o vértice 176 , de coordenadas N 7807395.09 m e E 800572.90 m; deste
+segue com azimute 319º30'30.08" e distância de 5,02 m até o vértice 177 , de coordenadas N 7807391.27 m e E
+800569.64 m; deste segue com azimute 309º54'26.70" e distância de 5,02 m até o vértice 178 , de coordenadas N
+7807388.05 m e E 800565.79 m; deste segue com azimute 305º06'25.01" e distância de 3,71 m até o vértice 179 ,
+de coordenadas N 7807385.92 m e E 800562.75 m; deste segue com azimute 299º40'09.38" e distância de 5,69 m
+até o vértice 180 , de coordenadas N 7807383.10 m e E 800557.81 m; deste segue com azimute 288º47'38.12" e
+distância de 5,69 m até o vértice 181 , de coordenadas N 7807381.27 m e E 800552.43 m; deste segue com azimute
+277º55'06.85" e distância de 5,69 m até o vértice 182 , de coordenadas N 7807380.49 m e E 800546.80 m; deste
+segue com azimute 265º15'07.31" e distância de 8,47 m até o vértice 183 , de coordenadas N 7807381.19 m e E
+800538.35 m; deste segue com azimute 265º28'14.95" e distância de 5,15 m até o vértice 184 , de coordenadas N
+7807381.60 m e E 800533.22 m; deste segue com azimute 263º45'25.36" e distância de 1,79 m até o vértice 185 ,
+de coordenadas N 7807381.79 m e E 800531.43 m; deste segue com azimute 262º02'35.77" e distância de 3,59 m
+até o vértice 186 , de coordenadas N 7807382.29 m e E 800527.87 m; deste segue com azimute 257º20'50.08" e
+distância de 4,91 m até o vértice 187 , de coordenadas N 7807383.37 m e E 800523.08 m; deste segue com azimute
+247º57'18.71" e distância de 4,91 m até o vértice 188 , de coordenadas N 7807385.21 m e E 800518.53 m; deste
+segue com azimute 238º33'47.34" e distância de 4,91 m até o vértice 189 , de coordenadas N 7807387.77 m e E
+800514.34 m; deste segue com azimute 233º52'01.65" e distância de 3,61 m até o vértice 190 , de coordenadas N
+7807389.90 m e E 800511.43 m; deste segue com azimute 229º26'24.38" e distância de 4,63 m até o vértice 191 ,
+de coordenadas N 7807392.91 m e E 800507.91 m; deste segue com azimute 240º03'12.35" e distância de 5,52 m
+até o vértice 192 , de coordenadas N 7807395.66 m e E 800503.12 m; deste segue com azimute 235º43'51.24" e
+distância de 2,29 m até o vértice 193 , de coordenadas N 7807396.95 m e E 800501.23 m; deste segue com azimute
+233º10'55.05" e distância de 2,67 m até o vértice 194 , de coordenadas N 7807398.55 m e E 800499.10 m; deste
+segue com azimute 231º11'15.64" e distância de 1,09 m até o vértice 195 , de coordenadas N 7807399.24 m e E
+800498.25 m; deste segue com azimute 264º40'48.36" e distância de 4,55 m até o vértice 196 , de coordenadas N
+7807399.66 m e E 800493.72 m; deste segue com azimute 260º19'58.13" e distância de 3,98 m até o vértice 197 ,
+de coordenadas N 7807400.32 m e E 800489.80 m; deste segue com azimute 258º11'46.17" e distância de 2,24 m
+até o vértice 198 , de coordenadas N 7807400.78 m e E 800487.61 m; deste segue com azimute 256º03'34.21" e
+distância de 4,14 m até o vértice 199 , de coordenadas N 7807401.78 m e E 800483.59 m; deste segue com azimute
+252º13'56.92" e distância de 4,00 m até o vértice 200 , de coordenadas N 7807403.00 m e E 800479.78 m; deste
+segue com azimute 248º24'19.63" e distância de 4,03 m até o vértice 201 , de coordenadas N 7807404.49 m e E
+800476.03 m; deste segue com azimute 249º15'44.01" e distância de 0,62 m até o vértice 202 , de coordenadas N
+7807404.71 m e E 800475.45 m; deste segue com azimute 268º21'58.60" e distância de 14,49 m até o vértice 203 ,
+de coordenadas N 7807405.12 m e E 800460.96 m; deste segue com azimute 267º56'47.91" e distância de 11,58
+m até o vértice 204 , de coordenadas N 7807405.53 m e E 800449.38 m; deste segue com azimute 267º21'09.44"
+e distância de 0,62 m até o vértice 205 , de coordenadas N 7807405.56 m e E 800448.76 m; deste segue com
+azimute 266º45'30.98" e distância de 4,14 m até o vértice 206 , de coordenadas N 7807405.80 m e E 800444.63
+m; deste segue com azimute 264º48'58.84" e distância de 0,64 m até o vértice 207 , de coordenadas N 7807405.85
+m e E 800443.99 m; deste segue com azimute 280º59'15.19" e distância de 1,34 m até o vértice 208 , de
+coordenadas N 7807405.60 m e E 800442.67 m; deste segue com azimute 291º34'51.60" e distância de 4,03 m
+até o vértice 209 , de coordenadas N 7807404.12 m e E 800438.92 m; deste segue com azimute 292º01'36.39" e
+distância de 1,43 m até o vértice 210 , de coordenadas N 7807403.58 m e E 800437.60 m; deste segue com azimute
+10
+290º39'50.91" e distância de 16,30 m até o vértice 211 , de coordenadas N 7807397.83 m e E 800422.35 m; deste
+segue com azimute 286º10'50.58" e distância de 4,69 m até o vértice 212 , de coordenadas N 7807396.52 m e E
+800417.85 m; deste segue com azimute 281º41'50.24" e distância de 2,81 m até o vértice 213 , de coordenadas N
+7807395.95 m e E 800415.09 m; deste segue com azimute 289º58'31.20" e distância de 4,08 m até o vértice 214 ,
+de coordenadas N 7807394.56 m e E 800411.26 m; deste segue com azimute 295º16'26.75" e distância de 5,53 m
+até o vértice 215 , de coordenadas N 7807392.20 m e E 800406.26 m; deste segue com azimute 293º42'16.94" e
+distância de 1,64 m até o vértice 216 , de coordenadas N 7807391.54 m e E 800404.75 m; deste segue com azimute
+292º08'07.14" e distância de 5,85 m até o vértice 217 , de coordenadas N 7807389.33 m e E 800399.34 m; deste
+segue com azimute 289º58'37.28" e distância de 2,26 m até o vértice 218 , de coordenadas N 7807388.56 m e E
+800397.21 m; deste segue com azimute 287º49'07.43" e distância de 6,45 m até o vértice 219 , de coordenadas N
+7807386.59 m e E 800391.08 m; deste segue com azimute 282º50'21.12" e distância de 5,21 m até o vértice 220 ,
+de coordenadas N 7807385.43 m e E 800386.00 m; deste segue com azimute 277º51'34.81" e distância de 5,25 m
+até o vértice 221 , de coordenadas N 7807384.71 m e E 800380.80 m; deste segue com azimute 284º59'47.51" e
+distância de 1,47 m até o vértice 222 , de coordenadas N 7807384.33 m e E 800379.38 m; deste segue com azimute
+291º56'17.29" e distância de 1,26 m até o vértice 223 , de coordenadas N 7807383.86 m e E 800378.21 m; deste
+segue com azimute 169º23'26.99" e distância de 2,72 m até o vértice 224 , de coordenadas N 7807386.54 m e E
+800378.71 m; deste segue com azimute 266º03'17.33" e distância de 2,66 m até o vértice 225 , de coordenadas N
+7807386.72 m e E 800376.06 m; deste segue com azimute 349º48'22.98" e distância de 4,08 m até o vértice 226 ,
+de coordenadas N 7807382.71 m e E 800375.34 m; deste segue com azimute 286º12'38.02" e distância de 2,90 m
+até o vértice 227 , de coordenadas N 7807381.90 m e E 800372.56 m; deste segue com azimute 286º12'38.02" e
+distância de 3,09 m até o vértice 228 , de coordenadas N 7807381.03 m e E 800369.59 m; deste segue com azimute
+274º45'19.47" e distância de 5,99 m até o vértice 229 , de coordenadas N 7807380.54 m e E 800363.62 m; deste
+segue com azimute 269º01'40.19" e distância de 7,96 m até o vértice 230 , de coordenadas N 7807380.67 m e E
+800355.66 m; deste segue com azimute 266º17'04.45" e distância de 2,87 m até o vértice 231 , de coordenadas N
+7807380.86 m e E 800352.79 m; deste segue com azimute 263º32'28.71" e distância de 4,28 m até o vértice 232 ,
+de coordenadas N 7807381.34 m e E 800348.54 m; deste segue com azimute 269º01'40.34" e distância de 4,26 m
+até o vértice 233 , de coordenadas N 7807381.41 m e E 800344.28 m; deste segue com azimute 269º45'58.00" e
+distância de 7,21 m até o vértice 234 , de coordenadas N 7807381.44 m e E 800337.08 m; deste segue com azimute
+269º45'58.00" e distância de 1,08 m até o vértice 235 , de coordenadas N 7807381.45 m e E 800335.99 m; deste
+segue com azimute 175º31'30.34" e distância de 2,17 m até o vértice 236 , de coordenadas N 7807383.61 m e E
+800336.16 m; deste segue com azimute 270º00'00.00" e distância de 7,40 m até o vértice 237 , de coordenadas N
+7807383.61 m e E 800328.76 m; deste segue com azimute 2º26'55.52" e distância de 2,05 m até o vértice 238 , de
+coordenadas N 7807381.57 m e E 800328.85 m; deste segue com azimute 269º01'40.52" e distância de 1,21 m
+até o vértice 239 , de coordenadas N 7807381.59 m e E 800327.64 m; deste segue com azimute 264º26'35.22" e
+distância de 4,80 m até o vértice 240 , de coordenadas N 7807382.05 m e E 800322.87 m; deste segue com azimute
+259º51'29.93" e distância de 7,54 m até o vértice 241 , de coordenadas N 7807383.38 m e E 800315.45 m; deste
+segue com azimute 255º25'06.44" e distância de 4,64 m até o vértice 242 , de coordenadas N 7807384.55 m e E
+800310.95 m; deste segue com azimute 246º32'19.46" e distância de 4,64 m até o vértice 243 , de coordenadas N
+7807386.40 m e E 800306.69 m; deste segue com azimute 242º05'55.97" e distância de 6,03 m até o vértice 244 ,
+de coordenadas N 7807389.22 m e E 800301.36 m; deste segue com azimute 234º28'51.29" e distância de 7,95 m
+até o vértice 245 , de coordenadas N 7807393.84 m e E 800294.89 m; deste segue com azimute 226º51'46.61" e
+distância de 3,91 m até o vértice 246 , de coordenadas N 7807396.51 m e E 800292.04 m; deste segue com azimute
+220º07'22.06" e distância de 7,04 m até o vértice 247 , de coordenadas N 7807401.90 m e E 800287.50 m; deste
+segue com azimute 213º22'57.52" e distância de 4,76 m até o vértice 248 , de coordenadas N 7807405.87 m e E
+800284.88 m; deste segue com azimute 207º29'13.92" e distância de 6,16 m até o vértice 249 , de coordenadas N
+7807411.34 m e E 800282.03 m; deste segue com azimute 201º35'30.33" e distância de 4,85 m até o vértice 250 ,
+de coordenadas N 7807415.85 m e E 800280.25 m; deste segue com azimute 195º11'30.80" e distância de 6,69 m
+até o vértice 251 , de coordenadas N 7807422.31 m e E 800278.49 m; deste segue com azimute 188º47'31.27" e
+distância de 4,56 m até o vértice 252 , de coordenadas N 7807426.81 m e E 800277.80 m; deste segue com azimute
+190º00'54.12" e distância de 1,55 m até o vértice 253 , de coordenadas N 7807428.34 m e E 800277.53 m; deste
+segue com azimute 199º54'40.84" e distância de 2,09 m até o vértice 254 , de coordenadas N 7807430.30 m e E
+800276.82 m; deste segue com azimute 214º42'23.39" e distância de 1,28 m até o vértice 255 , de coordenadas N
+7807431.36 m e E 800276.09 m; deste segue com azimute 208º43'41.76" e distância de 6,25 m até o vértice 256 ,
+de coordenadas N 7807436.84 m e E 800273.08 m; deste segue com azimute 202º45'00.14" e distância de 1,05 m
+até o vértice 257 , de coordenadas N 7807437.80 m e E 800272.68 m; deste segue com azimute 157º16'53.37" e
+distância de 27,00 m até o vértice 258 , de coordenadas N 7807462.71 m e E 800283.10 m; deste segue com azimute
+177º18'07.90" e distância de 26,36 m até o vértice 259 , de coordenadas N 7807489.04 m e E 800284.35 m; deste
+segue com azimute 176º55'06.14" e distância de 10,95 m até o vértice 260 , de coordenadas N 7807499.98 m e E
+11
+800284.93 m; deste segue com azimute 64º39'51.55" e distância de 1,12 m até o vértice 261 , de coordenadas N
+7807499.50 m e E 800285.94 m; deste segue com azimute 63º35'56.79" e distância de 3,23 m até o vértice 262 ,
+de coordenadas N 7807498.06 m e E 800288.84 m; deste segue com azimute 63º55'51.13" e distância de 1,92 m
+até o vértice 263 , de coordenadas N 7807497.22 m e E 800290.56 m; deste segue com azimute 70º19'16.50" e
+distância de 2,95 m até o vértice 264 , de coordenadas N 7807496.22 m e E 800293.34 m; deste segue com azimute
+74º35'41.03" e distância de 5,06 m até o vértice 265 , de coordenadas N 7807494.88 m e E 800298.22 m; deste
+segue com azimute 73º36'53.00" e distância de 0,58 m até o vértice 266 , de coordenadas N 7807494.72 m e E
+800298.78 m; deste segue com azimute 72º30'31.44" e distância de 2,23 m até o vértice 267 , de coordenadas N
+7807494.05 m e E 800300.90 m; deste segue com azimute 69º37'59.84" e distância de 3,01 m até o vértice 268 ,
+de coordenadas N 7807493.00 m e E 800303.72 m; deste segue com azimute 66º45'28.25" e distância de 2,61 m
+até o vértice 269 , de coordenadas N 7807491.97 m e E 800306.12 m; deste segue com azimute 64º04'49.29" e
+distância de 2,80 m até o vértice 270 , de coordenadas N 7807490.74 m e E 800308.64 m; deste segue com azimute
+61º24'10.33" e distância de 2,26 m até o vértice 271 , de coordenadas N 7807489.66 m e E 800310.63 m; deste
+segue com azimute 59º41'03.40" e distância de 1,80 m até o vértice 272 , de coordenadas N 7807488.75 m e E
+800312.18 m; deste segue com azimute 57º57'56.46" e distância de 2,34 m até o vértice 273 , de coordenadas N
+7807487.51 m e E 800314.16 m; deste segue com azimute 53º32'56.52" e distância de 4,62 m até o vértice 274 ,
+de coordenadas N 7807484.77 m e E 800317.88 m; deste segue com azimute 44º42'56.63" e distância de 4,62 m
+até o vértice 275 , de coordenadas N 7807481.48 m e E 800321.13 m; deste segue com azimute 40º17'56.69" e
+distância de 1,45 m até o vértice 276 , de coordenadas N 7807480.38 m e E 800322.07 m; deste segue com azimute
+35º04'55.60" e distância de 5,46 m até o vértice 277 , de coordenadas N 7807475.91 m e E 800325.20 m; deste
+segue com azimute 33º00'09.14" e distância de 0,89 m até o vértice 278 , de coordenadas N 7807475.17 m e E
+800325.69 m; deste segue com azimute 26º06'05.08" e distância de 5,88 m até o vértice 279 , de coordenadas N
+7807469.88 m e E 800328.28 m; deste segue com azimute 20º28'35.08" e distância de 3,11 m até o vértice 280 ,
+de coordenadas N 7807466.97 m e E 800329.36 m; deste segue com azimute 16º38'44.15" e distância de 4,01 m
+até o vértice 281 , de coordenadas N 7807463.13 m e E 800330.51 m; deste segue com azimute 19º34'22.08" e
+distância de 1,17 m até o vértice 282 , de coordenadas N 7807462.03 m e E 800330.91 m; deste segue com azimute
+23º56'00.58" e distância de 0,91 m até o vértice 283 , de coordenadas N 7807461.20 m e E 800331.27 m; deste
+segue com azimute 31º37'36.80" e distância de 5,18 m até o vértice 284 , de coordenadas N 7807456.79 m e E
+800333.99 m; deste segue com azimute 26º37'54.80" e distância de 5,22 m até o vértice 285 , de coordenadas N
+7807452.12 m e E 800336.33 m; deste segue com azimute 21º38'12.79" e distância de 1,48 m até o vértice 286 ,
+de coordenadas N 7807450.74 m e E 800336.88 m; deste segue com azimute 17º22'26.32" e distância de 4,46 m
+até o vértice 287 , de coordenadas N 7807446.48 m e E 800338.21 m; deste segue com azimute 13º06'39.85" e
+distância de 1,79 m até o vértice 288 , de coordenadas N 7807444.74 m e E 800338.61 m; deste segue com azimute
+82º10'53.28" e distância de 1,88 m até o vértice 289 , de coordenadas N 7807444.49 m e E 800340.48 m; deste
+segue com azimute 84º09'05.82" e distância de 2,64 m até o vértice 290 , de coordenadas N 7807444.22 m e E
+800343.11 m; deste segue com azimute 88º02'27.48" e distância de 3,48 m até o vértice 291 , de coordenadas N
+7807444.10 m e E 800346.59 m; deste segue com azimute 90º00'25.66" e distância de 3,85 m até o vértice 292 ,
+de coordenadas N 7807444.10 m e E 800350.44 m; deste segue com azimute 93º11'37.95" e distância de 4,36 m
+até o vértice 293 , de coordenadas N 7807444.34 m e E 800354.79 m; deste segue com azimute 89º01'40.24" e
+distância de 3,80 m até o vértice 294 , de coordenadas N 7807444.28 m e E 800358.59 m; deste segue com azimute
+107º40'30.24" e distância de 1,61 m até o vértice 295 , de coordenadas N 7807444.77 m e E 800360.13 m; deste
+segue com azimute 109º45'29.26" e distância de 1,85 m até o vértice 296 , de coordenadas N 7807445.40 m e E
+800361.87 m; deste segue com azimute 104º54'16.17" e distância de 5,08 m até o vértice 297 , de coordenadas N
+7807446.70 m e E 800366.78 m; deste segue com azimute 95º11'49.99" e distância de 5,08 m até o vértice 298 ,
+de coordenadas N 7807447.16 m e E 800371.83 m; deste segue com azimute 97º36'58.40" e distância de 1,17 m
+até o vértice 299 , de coordenadas N 7807447.32 m e E 800373.00 m; deste segue com azimute 111º17'13.83" e
+distância de 1,01 m até o vértice 300 , de coordenadas N 7807447.68 m e E 800373.94 m; deste segue com azimute
+110º34'12.06" e distância de 0,75 m até o vértice 301 , de coordenadas N 7807447.95 m e E 800374.64 m; deste
+segue com azimute 109º51'10.29" e distância de 1,34 m até o vértice 302 , de coordenadas N 7807448.40 m e E
+800375.90 m; deste segue com azimute 112º39'23.35" e distância de 2,57 m até o vértice 303 , de coordenadas N
+7807449.39 m e E 800378.28 m; deste segue com azimute 128º04'38.49" e distância de 2,24 m até o vértice 304 ,
+de coordenadas N 7807450.77 m e E 800380.04 m; deste segue com azimute 116º53'15.94" e distância de 5,85 m
+até o vértice 305 , de coordenadas N 7807453.42 m e E 800385.26 m; deste segue com azimute 111º17'34.67" e
+distância de 2,24 m até o vértice 306 , de coordenadas N 7807454.23 m e E 800387.34 m; deste segue com azimute
+104º02'31.29" e distância de 7,57 m até o vértice 307 , de coordenadas N 7807456.07 m e E 800394.69 m; deste
+segue com azimute 96º47'27.92" e distância de 1,57 m até o vértice 308 , de coordenadas N 7807456.25 m e E
+800396.25 m; deste segue com azimute 105º31'49.59" e distância de 4,86 m até o vértice 309 , de coordenadas N
+7807457.56 m e E 800400.93 m; deste segue com azimute 98º02'49.83" e distância de 4,54 m até o vértice 310 ,
+12
+de coordenadas N 7807458.19 m e E 800405.43 m; deste segue com azimute 93º42'24.27" e distância de 3,00 m
+até o vértice 311 , de coordenadas N 7807458.39 m e E 800408.42 m; deste segue com azimute 108º54'20.20" e
+distância de 1,14 m até o vértice 312 , de coordenadas N 7807458.75 m e E 800409.50 m; deste segue com azimute
+116º30'58.08" e distância de 1,77 m até o vértice 313 , de coordenadas N 7807459.55 m e E 800411.08 m; deste
+segue com azimute 115º18'58.11" e distância de 2,22 m até o vértice 314 , de coordenadas N 7807460.50 m e E
+800413.09 m; deste segue com azimute 113º20'25.76" e distância de 2,07 m até o vértice 315 , de coordenadas N
+7807461.32 m e E 800414.99 m; deste segue com azimute 111º21'53.41" e distância de 1,51 m até o vértice 316 ,
+de coordenadas N 7807461.87 m e E 800416.40 m; deste segue com azimute 109º02'29.96" e distância de 2,43 m
+até o vértice 317 , de coordenadas N 7807462.66 m e E 800418.69 m; deste segue com azimute 106º42'51.58" e
+distância de 1,52 m até o vértice 318 , de coordenadas N 7807463.10 m e E 800420.15 m; deste segue com azimute
+106º33'47.92" e distância de 2,90 m até o vértice 319 , de coordenadas N 7807463.92 m e E 800422.93 m; deste
+segue com azimute 105º02'22.36" e distância de 1,60 m até o vértice 320 , de coordenadas N 7807464.34 m e E
+800424.47 m; deste segue com azimute 110º44'48.48" e distância de 1,24 m até o vértice 321 , de coordenadas N
+7807464.78 m e E 800425.63 m; deste segue com azimute 108º42'18.30" e distância de 1,78 m até o vértice 322 ,
+de coordenadas N 7807465.35 m e E 800427.32 m; deste segue com azimute 106º25'43.50" e distância de 2,38 m
+até o vértice 323 , de coordenadas N 7807466.02 m e E 800429.61 m; deste segue com azimute 104º09'08.70" e
+distância de 1,73 m até o vértice 324 , de coordenadas N 7807466.44 m e E 800431.28 m; deste segue com azimute
+96º35'24.00" e distância de 3,51 m até o vértice 325 , de coordenadas N 7807466.85 m e E 800434.77 m; deste
+segue com azimute 105º48'30.60" e distância de 2,86 m até o vértice 326 , de coordenadas N 7807467.63 m e E
+800437.53 m; deste segue com azimute 94º37'16.37" e distância de 5,85 m até o vértice 327 , de coordenadas N
+7807468.10 m e E 800443.35 m; deste segue com azimute 89º01'39.26" e distância de 3,15 m até o vértice 328 ,
+de coordenadas N 7807468.05 m e E 800446.51 m; deste segue com azimute 87º56'32.55" e distância de 1,16 m
+até o vértice 329 , de coordenadas N 7807468.00 m e E 800447.66 m; deste segue com azimute 94º34'38.60" e
+distância de 4,72 m até o vértice 330 , de coordenadas N 7807468.38 m e E 800452.37 m; deste segue com azimute
+85º01'43.10" e distância de 4,99 m até o vértice 331 , de coordenadas N 7807467.95 m e E 800457.34 m; deste
+segue com azimute 80º15'15.36" e distância de 2,36 m até o vértice 332 , de coordenadas N 7807467.55 m e E
+800459.66 m; deste segue com azimute 89º01'39.08" e distância de 2,40 m até o vértice 333 , de coordenadas N
+7807467.51 m e E 800462.07 m; deste segue com azimute 85º47'12.23" e distância de 3,39 m até o vértice 334 ,
+de coordenadas N 7807467.26 m e E 800465.45 m; deste segue com azimute 82º32'45.38" e distância de 3,92 m
+até o vértice 335 , de coordenadas N 7807466.75 m e E 800469.34 m; deste segue com azimute 86º03'10.58" e
+distância de 1,46 m até o vértice 336 , de coordenadas N 7807466.65 m e E 800470.79 m; deste segue com azimute
+89º01'38.94" e distância de 3,25 m até o vértice 337 , de coordenadas N 7807466.59 m e E 800474.05 m; deste
+segue com azimute 90º02'00.16" e distância de 4,25 m até o vértice 338 , de coordenadas N 7807466.60 m e E
+800478.30 m; deste segue com azimute 89º59'02.25" e distância de 4,87 m até o vértice 339 , de coordenadas N
+7807466.60 m e E 800483.17 m; deste segue com azimute 80º40'13.12" e distância de 4,87 m até o vértice 340 ,
+de coordenadas N 7807465.81 m e E 800487.98 m; deste segue com azimute 76º00'48.56" e distância de 1,29 m
+até o vértice 341 , de coordenadas N 7807465.50 m e E 800489.23 m; deste segue com azimute 77º35'22.71" e
+distância de 2,07 m até o vértice 342 , de coordenadas N 7807465.05 m e E 800491.25 m; deste segue com azimute
+71º43'52.75" e distância de 6,12 m até o vértice 343 , de coordenadas N 7807463.13 m e E 800497.06 m; deste
+segue com azimute 65º52'22.78" e distância de 0,78 m até o vértice 344 , de coordenadas N 7807462.81 m e E
+800497.78 m; deste segue com azimute 71º53'59.57" e distância de 2,14 m até o vértice 345 , de coordenadas N
+7807462.15 m e E 800499.81 m; deste segue com azimute 72º34'47.44" e distância de 1,97 m até o vértice 346 ,
+de coordenadas N 7807461.56 m e E 800501.69 m; deste segue com azimute 97º39'52.37" e distância de 4,48 m
+até o vértice 347 , de coordenadas N 7807462.16 m e E 800506.13 m; deste segue com azimute 90º50'01.82" e
+distância de 3,47 m até o vértice 348 , de coordenadas N 7807462.21 m e E 800509.59 m; deste segue com azimute
+87º18'21.31" e distância de 3,69 m até o vértice 349 , de coordenadas N 7807462.03 m e E 800513.28 m; deste
+segue com azimute 83º46'40.79" e distância de 2,39 m até o vértice 350 , de coordenadas N 7807461.77 m e E
+800515.65 m; deste segue com azimute 77º03'53.71" e distância de 7,01 m até o vértice 351 , de coordenadas N
+7807460.20 m e E 800522.49 m; deste segue com azimute 63º38'19.56" e distância de 7,01 m até o vértice 352 ,
+de coordenadas N 7807457.09 m e E 800528.77 m; deste segue com azimute 56º55'32.49" e distância de 1,95 m
+até o vértice 353 , de coordenadas N 7807456.02 m e E 800530.41 m; deste segue com azimute 51º14'26.71" e
+distância de 5,94 m até o vértice 354 , de coordenadas N 7807452.30 m e E 800535.05 m; deste segue com azimute
+39º52'15.14" e distância de 1,73 m até o vértice 355 , de coordenadas N 7807450.97 m e E 800536.16 m; deste
+segue com azimute 127º28'47.48" e distância de 1,16 m até o vértice 356 , de coordenadas N 7807451.68 m e E
+800537.08 m; deste segue com azimute 130º41'17.18" e distância de 0,54 m até o vértice 357 , de coordenadas N
+7807452.03 m e E 800537.48 m; deste segue com azimute 127º17'11.26" e distância de 4,87 m até o vértice 358 ,
+de coordenadas N 7807454.98 m e E 800541.36 m; deste segue com azimute 121º41'27.29" e distância de 4,73 m
+até o vértice 359 , de coordenadas N 7807457.46 m e E 800545.38 m; deste segue com azimute 112º39'11.02" e
+13
+distância de 4,71 m até o vértice 360 , de coordenadas N 7807459.28 m e E 800549.73 m; deste segue com azimute
+133º09'45.21" e distância de 3,71 m até o vértice 361 , de coordenadas N 7807461.82 m e E 800552.43 m; deste
+segue com azimute 126º58'33.73" e distância de 2,75 m até o vértice 362 , de coordenadas N 7807463.47 m e E
+800554.63 m; deste segue com azimute 126º11'57.63" e distância de 0,81 m até o vértice 363 , de coordenadas N
+7807463.95 m e E 800555.29 m; deste segue com azimute 125º25'21.53" e distância de 2,76 m até o vértice 364 ,
+de coordenadas N 7807465.55 m e E 800557.54 m; deste segue com azimute 123º17'38.60" e distância de 2,23 m
+até o vértice 365 , de coordenadas N 7807466.78 m e E 800559.40 m; deste segue com azimute 121º09'55.66" e
+distância de 2,26 m até o vértice 366 , de coordenadas N 7807467.95 m e E 800561.34 m; deste segue com azimute
+117º16'37.88" e distância de 4,07 m até o vértice 367 , de coordenadas N 7807469.81 m e E 800564.95 m; deste
+segue com azimute 113º23'20.09" e distância de 1,59 m até o vértice 368 , de coordenadas N 7807470.44 m e E
+800566.41 m; deste segue com azimute 112º57'09.09" e distância de 2,00 m até o vértice 369 , de coordenadas N
+7807471.22 m e E 800568.25 m; deste segue com azimute 107º42'21.42" e distância de 5,46 m até o vértice 370 ,
+de coordenadas N 7807472.88 m e E 800573.45 m; deste segue com azimute 97º16'09.95" e distância de 5,46 m
+até o vértice 371 , de coordenadas N 7807473.57 m e E 800578.86 m; deste segue com azimute 92º03'04.22" e
+distância de 2,07 m até o vértice 372 , de coordenadas N 7807473.64 m e E 800580.93 m; deste segue com azimute
+91º01'52.57" e distância de 1,07 m até o vértice 373 , de coordenadas N 7807473.66 m e E 800582.00 m; deste
+segue com azimute 90º00'40.91" e distância de 6,36 m até o vértice 374 , de coordenadas N 7807473.67 m e E
+800588.36 m; deste segue com azimute 88º00'25.97" e distância de 2,10 m até o vértice 375 , de coordenadas N
+7807473.59 m e E 800590.46 m; deste segue com azimute 86º00'11.04" e distância de 2,07 m até o vértice 376 ,
+de coordenadas N 7807473.45 m e E 800592.52 m; deste segue com azimute 81º28'32.99" e distância de 4,74 m
+até o vértice 377 , de coordenadas N 7807472.75 m e E 800597.21 m; deste segue com azimute 76º56'54.95" e
+distância de 4,18 m até o vértice 378 , de coordenadas N 7807471.80 m e E 800601.28 m; deste segue com azimute
+75º41'55.02" e distância de 1,31 m até o vértice 379 , de coordenadas N 7807471.48 m e E 800602.55 m; deste
+segue com azimute 74º26'55.09" e distância de 3,47 m até o vértice 380 , de coordenadas N 7807470.55 m e E
+800605.89 m; deste segue com azimute 72º43'59.59" e distância de 1,80 m até o vértice 381 , de coordenadas N
+7807470.01 m e E 800607.61 m; deste segue com azimute 71º01'04.09" e distância de 3,53 m até o vértice 382 ,
+de coordenadas N 7807468.87 m e E 800610.95 m; deste segue com azimute 69º05'05.21" e distância de 2,02 m
+até o vértice 383 , de coordenadas N 7807468.14 m e E 800612.84 m; deste segue com azimute 67º09'06.34" e
+distância de 2,79 m até o vértice 384 , de coordenadas N 7807467.06 m e E 800615.41 m; deste segue com azimute
+62º23'23.41" e distância de 4,98 m até o vértice 385 , de coordenadas N 7807464.75 m e E 800619.82 m; deste
+segue com azimute 52º51'57.56" e distância de 4,98 m até o vértice 386 , de coordenadas N 7807461.75 m e E
+800623.79 m; deste segue com azimute 48º06'14.64" e distância de 2,34 m até o vértice 387 , de coordenadas N
+7807460.18 m e E 800625.53 m; deste segue com azimute 66º07'00.19" e distância de 1,16 m até o vértice 388 ,
+de coordenadas N 7807459.71 m e E 800626.59 m; deste segue com azimute 75º06'26.74" e distância de 1,96 m
+até o vértice 389 , de coordenadas N 7807459.21 m e E 800628.48 m; deste segue com azimute 74º25'52.10" e
+distância de 0,71 m até o vértice 390 , de coordenadas N 7807459.02 m e E 800629.16 m; deste segue com azimute
+73º45'17.46" e distância de 4,21 m até o vértice 391 , de coordenadas N 7807457.84 m e E 800633.21 m; deste
+segue com azimute 75º52'50.71" e distância de 4,49 m até o vértice 392 , de coordenadas N 7807456.75 m e E
+800637.56 m; deste segue com azimute 70º40'22.23" e distância de 5,45 m até o vértice 393 , de coordenadas N
+7807454.95 m e E 800642.70 m; deste segue com azimute 70º16'00.68" e distância de 2,90 m até o vértice 394 ,
+de coordenadas N 7807453.97 m e E 800645.43 m; deste segue com azimute 66º47'04.64" e distância de 2,76 m
+até o vértice 395 , de coordenadas N 7807452.88 m e E 800647.97 m; deste segue com azimute 88º01'49.87" e
+distância de 0,94 m até o vértice 396 , de coordenadas N 7807452.84 m e E 800648.92 m; deste segue com azimute
+90º30'11.11" e distância de 1,95 m até o vértice 397 , de coordenadas N 7807452.86 m e E 800650.87 m; deste
+segue com azimute 91º40'48.44" e distância de 3,42 m até o vértice 398 , de coordenadas N 7807452.96 m e E
+800654.28 m; deste segue com azimute 98º01'10.28" e distância de 3,77 m até o vértice 399 , de coordenadas N
+7807453.49 m e E 800658.01 m; deste segue com azimute 96º05'47.44" e distância de 2,01 m até o vértice 400 ,
+de coordenadas N 7807453.70 m e E 800660.02 m; deste segue com azimute 94º10'24.60" e distância de 6,22 m
+até o vértice 401 , de coordenadas N 7807454.15 m e E 800666.22 m; deste segue com azimute 108º39'25.04" e
+distância de 2,83 m até o vértice 402 , de coordenadas N 7807455.06 m e E 800668.90 m; deste segue com azimute
+112º12'51.03" e distância de 0,97 m até o vértice 403 , de coordenadas N 7807455.42 m e E 800669.79 m; deste
+segue com azimute 110º24'12.47" e distância de 2,08 m até o vértice 404 , de coordenadas N 7807456.15 m e E
+800671.74 m; deste segue com azimute 119º11'17.72" e distância de 2,73 m até o vértice 405 , de coordenadas N
+7807457.48 m e E 800674.12 m; deste segue com azimute 115º45'08.50" e distância de 3,60 m até o vértice 406 ,
+de coordenadas N 7807459.04 m e E 800677.36 m; deste segue com azimute 112º18'59.28" e distância de 3,47 m
+até o vértice 407 , de coordenadas N 7807460.36 m e E 800680.57 m; deste segue com azimute 112º00'53.09" e
+distância de 3,20 m até o vértice 408 , de coordenadas N 7807461.56 m e E 800683.54 m; deste segue com azimute
+114º48'26.90" e distância de 1,10 m até o vértice 409 , de coordenadas N 7807462.02 m e E 800684.54 m; deste
+14
+segue com azimute 111º30'30.18" e distância de 3,45 m até o vértice 410 , de coordenadas N 7807463.29 m e E
+800687.75 m; deste segue com azimute 108º12'33.45" e distância de 2,05 m até o vértice 411 , de coordenadas N
+7807463.93 m e E 800689.70 m; deste segue com azimute 103º16'35.74" e distância de 5,16 m até o vértice 412 ,
+de coordenadas N 7807465.11 m e E 800694.72 m; deste segue com azimute 98º20'38.03" e distância de 3,85 m
+até o vértice 413 , de coordenadas N 7807465.67 m e E 800698.53 m; deste segue com azimute 97º37'47.42" e
+distância de 0,75 m até o vértice 414 , de coordenadas N 7807465.77 m e E 800699.27 m; deste segue com azimute
+96º54'56.81" e distância de 1,45 m até o vértice 415 , de coordenadas N 7807465.95 m e E 800700.72 m; deste
+segue com azimute 92º58'16.52" e distância de 4,13 m até o vértice 416 , de coordenadas N 7807466.16 m e E
+800704.84 m; deste segue com azimute 89º01'36.22" e distância de 1,61 m até o vértice 417 , de coordenadas N
+7807466.13 m e E 800706.45 m; deste segue com azimute 87º30'52.94" e distância de 1,58 m até o vértice 418 ,
+de coordenadas N 7807466.06 m e E 800708.03 m; deste segue com azimute 85º13'14.47" e distância de 1,63 m
+até o vértice 419 , de coordenadas N 7807465.93 m e E 800709.65 m; deste segue com azimute 83º47'52.50" e
+distância de 3,01 m até o vértice 420 , de coordenadas N 7807465.60 m e E 800712.64 m; deste segue com azimute
+79º59'53.85" e distância de 3,98 m até o vértice 421 , de coordenadas N 7807464.91 m e E 800716.56 m; deste
+segue com azimute 76º11'55.20" e distância de 2,47 m até o vértice 422 , de coordenadas N 7807464.32 m e E
+800718.96 m; deste segue com azimute 77º29'55.89" e distância de 6,54 m até o vértice 423 , de coordenadas N
+7807462.91 m e E 800725.34 m; deste segue com azimute 80º17'55.77" e distância de 7,34 m até o vértice 424 ,
+de coordenadas N 7807461.67 m e E 800732.58 m; deste segue com azimute 81º30'11.02" e distância de 1,21 m
+até o vértice 425 , de coordenadas N 7807461.49 m e E 800733.77 m; deste segue com azimute 76º22'01.07" e
+distância de 5,37 m até o vértice 426 , de coordenadas N 7807460.23 m e E 800738.99 m; deste segue com azimute
+71º10'44.09" e distância de 4,41 m até o vértice 427 , de coordenadas N 7807458.80 m e E 800743.16 m; deste
+segue com azimute 70º16'29.83" e distância de 5,71 m até o vértice 428 , de coordenadas N 7807456.88 m e E
+800748.54 m; deste segue com azimute 69º37'29.43" e distância de 2,70 m até o vértice 429 , de coordenadas N
+7807455.94 m e E 800751.08 m; deste segue com azimute 66º37'30.21" e distância de 3,14 m até o vértice 430 ,
+de coordenadas N 7807454.69 m e E 800753.96 m; deste segue com azimute 63º37'30.98" e distância de 2,33 m
+até o vértice 431 , de coordenadas N 7807453.66 m e E 800756.04 m; deste segue com azimute 61º50'26.88" e
+distância de 1,88 m até o vértice 432 , de coordenadas N 7807452.77 m e E 800757.70 m; deste segue com azimute
+66º31'06.24" e distância de 4,01 m até o vértice 433 , de coordenadas N 7807451.17 m e E 800761.38 m; deste
+segue com azimute 67º52'17.86" e distância de 2,43 m até o vértice 434 , de coordenadas N 7807450.26 m e E
+800763.63 m; deste segue com azimute 78º24'13.45" e distância de 2,61 m até o vértice 435 , de coordenadas N
+7807449.73 m e E 800766.18 m; deste segue com azimute 78º19'31.85" e distância de 3,00 m até o vértice 436 ,
+de coordenadas N 7807449.12 m e E 800769.12 m; deste segue com azimute 74º56'06.40" e distância de 3,55 m
+até o vértice 437 , de coordenadas N 7807448.20 m e E 800772.55 m; deste segue com azimute 71º32'42.90" e
+distância de 1,60 m até o vértice 438 , de coordenadas N 7807447.69 m e E 800774.07 m; deste segue com azimute
+75º15'03.45" e distância de 2,84 m até o vértice 439 , de coordenadas N 7807446.97 m e E 800776.81 m; deste
+segue com azimute 77º31'14.15" e distância de 1,74 m até o vértice 440 , de coordenadas N 7807446.60 m e E
+800778.51 m; deste segue com azimute 78º37'27.41" e distância de 5,62 m até o vértice 441 , de coordenadas N
+7807445.49 m e E 800784.03 m; deste segue com azimute 90º56'57.31" e distância de 1,00 m até o vértice 442 ,
+de coordenadas N 7807445.50 m e E 800785.02 m; deste segue com azimute 90º06'43.88" e distância de 0,72 m
+até o vértice 443 , de coordenadas N 7807445.50 m e E 800785.75 m; deste segue com azimute 152º38'09.48" e
+distância de 3,58 m até o vértice 444 , de coordenadas N 7807448.69 m e E 800787.39 m; deste segue com azimute
+151º08'05.94" e distância de 1,57 m até o vértice 445 , de coordenadas N 7807450.07 m e E 800788.15 m; deste
+segue com azimute 149º37'51.07" e distância de 1,20 m até o vértice 446 , de coordenadas N 7807451.10 m e E
+800788.76 m; deste segue com azimute 141º43'49.93" e distância de 5,79 m até o vértice 447 , de coordenadas N
+7807455.65 m e E 800792.34 m; deste segue com azimute 142º50'23.36" e distância de 2,82 m até o vértice 448 ,
+de coordenadas N 7807457.90 m e E 800794.05 m; deste segue com azimute 136º04'56.85" e distância de 2,54 m
+até o vértice 449 , de coordenadas N 7807459.73 m e E 800795.81 m; deste segue com azimute 142º09'40.94" e
+distância de 2,69 m até o vértice 450 , de coordenadas N 7807461.86 m e E 800797.47 m; deste segue com azimute
+136º31'08.06" e distância de 1,61 m até o vértice 451 , de coordenadas N 7807463.02 m e E 800798.57 m; deste
+segue com azimute 138º31'48.86" e distância de 0,39 m até o vértice 452 , de coordenadas N 7807463.31 m e E
+800798.83 m; deste segue com azimute 135º29'57.75" e distância de 4,89 m até o vértice 453 , de coordenadas N
+7807466.80 m e E 800802.26 m; deste segue com azimute 130º49'25.42" e distância de 0,82 m até o vértice 454 ,
+de coordenadas N 7807467.34 m e E 800802.88 m; deste segue com azimute 125º21'37.62" e distância de 5,71 m
+até o vértice 455 , de coordenadas N 7807470.65 m e E 800807.54 m; deste segue com azimute 119º53'49.82" e
+distância de 1,05 m até o vértice 456 , de coordenadas N 7807471.17 m e E 800808.44 m; deste segue com azimute
+113º15'19.12" e distância de 6,94 m até o vértice 457 , de coordenadas N 7807473.91 m e E 800814.82 m; deste
+segue com azimute 106º36'48.43" e distância de 0,99 m até o vértice 458 , de coordenadas N 7807474.19 m e E
+800815.77 m; deste segue com azimute 104º19'36.75" e distância de 2,39 m até o vértice 459 , de coordenadas N
+15
+7807474.78 m e E 800818.09 m; deste segue com azimute 102º02'25.07" e distância de 1,13 m até o vértice 460 ,
+de coordenadas N 7807475.02 m e E 800819.20 m; deste segue com azimute 119º06'02.36" e distância de 0,51 m
+até o vértice 461 , de coordenadas N 7807475.27 m e E 800819.64 m; deste segue com azimute 113º24'13.47" e
+distância de 5,96 m até o vértice 462 , de coordenadas N 7807477.63 m e E 800825.11 m; deste segue com azimute
+107º42'24.58" e distância de 1,87 m até o vértice 463 , de coordenadas N 7807478.20 m e E 800826.89 m; deste
+segue com azimute 102º04'24.20" e distância de 5,89 m até o vértice 464 , de coordenadas N 7807479.43 m e E
+800832.65 m; deste segue com azimute 96º26'23.81" e distância de 0,90 m até o vértice 465 , de coordenadas N
+7807479.54 m e E 800833.55 m; deste segue com azimute 109º58'38.62" e distância de 1,88 m até o vértice 466 ,
+de coordenadas N 7807480.18 m e E 800835.31 m; deste segue com azimute 102º20'52.63" e distância de 7,97 m
+até o vértice 467 , de coordenadas N 7807481.88 m e E 800843.09 m; deste segue com azimute 94º43'06.64" e
+distância de 3,14 m até o vértice 468 , de coordenadas N 7807482.14 m e E 800846.23 m; deste segue com azimute
+90º48'50.09" e distância de 4,09 m até o vértice 469 , de coordenadas N 7807482.20 m e E 800850.31 m; deste
+segue com azimute 86º54'33.54" e distância de 4,05 m até o vértice 470 , de coordenadas N 7807481.98 m e E
+800854.36 m; deste segue com azimute 83º29'57.49" e distância de 3,57 m até o vértice 471 , de coordenadas N
+7807481.57 m e E 800857.91 m; deste segue com azimute 80º05'21.45" e distância de 2,57 m até o vértice 472 ,
+de coordenadas N 7807481.13 m e E 800860.44 m; deste segue com azimute 75º09'29.73" e distância de 5,16 m
+até o vértice 473 , de coordenadas N 7807479.81 m e E 800865.42 m; deste segue com azimute 65º17'46.29" e
+distância de 5,16 m até o vértice 474 , de coordenadas N 7807477.65 m e E 800870.11 m; deste segue com azimute
+55º26'02.86" e distância de 5,16 m até o vértice 475 , de coordenadas N 7807474.73 m e E 800874.35 m; deste
+segue com azimute 50º30'11.14" e distância de 4,35 m até o vértice 476 , de coordenadas N 7807471.96 m e E
+800877.71 m; deste segue com azimute 44º48'06.53" e distância de 5,96 m até o vértice 477 , de coordenadas N
+7807467.73 m e E 800881.91 m; deste segue com azimute 33º23'57.31" e distância de 5,96 m até o vértice 478 ,
+de coordenadas N 7807462.76 m e E 800885.19 m; deste segue com azimute 27º41'52.70" e distância de 2,56 m
+até o vértice 479 , de coordenadas N 7807460.49 m e E 800886.38 m; deste segue com azimute 22º28'22.64" e
+distância de 0,81 m até o vértice 480 , de coordenadas N 7807459.74 m e E 800886.69 m; deste segue com azimute
+75º27'24.23" e distância de 2,80 m até o vértice 481 , de coordenadas N 7807459.04 m e E 800889.40 m; deste
+segue com azimute 71º55'58.81" e distância de 1,66 m até o vértice 482 , de coordenadas N 7807458.53 m e E
+800890.97 m; deste segue com azimute 68º56'30.07" e distância de 3,13 m até o vértice 483 , de coordenadas N
+7807457.40 m e E 800893.89 m; deste segue com azimute 65º57'01.34" e distância de 1,59 m até o vértice 484 ,
+de coordenadas N 7807456.75 m e E 800895.34 m; deste segue com azimute 63º46'23.57" e distância de 2,28 m
+até o vértice 485 , de coordenadas N 7807455.75 m e E 800897.39 m; deste segue com azimute 61º35'45.80" e
+distância de 1,52 m até o vértice 486 , de coordenadas N 7807455.03 m e E 800898.72 m; deste segue com azimute
+56º18'21.56" e distância de 5,53 m até o vértice 487 , de coordenadas N 7807451.96 m e E 800903.33 m; deste
+segue com azimute 51º00'57.32" e distância de 1,09 m até o vértice 488 , de coordenadas N 7807451.27 m e E
+800904.18 m; deste segue com azimute 48º07'36.66" e distância de 3,95 m até o vértice 489 , de coordenadas N
+7807448.63 m e E 800907.12 m; deste segue com azimute 60º53'07.78" e distância de 3,16 m até o vértice 490 ,
+de coordenadas N 7807447.09 m e E 800909.88 m; deste segue com azimute 58º20'23.23" e distância de 1,44 m
+até o vértice 491 , de coordenadas N 7807446.33 m e E 800911.11 m; deste segue com azimute 59º58'16.40" e
+distância de 1,56 m até o vértice 492 , de coordenadas N 7807445.56 m e E 800912.46 m; deste segue com azimute
+61º53'05.58" e distância de 1,23 m até o vértice 493 , de coordenadas N 7807444.97 m e E 800913.55 m; deste
+segue com azimute 59º14'26.58" e distância de 2,21 m até o vértice 494 , de coordenadas N 7807443.84 m e E
+800915.45 m; deste segue com azimute 64º34'44.17" e distância de 0,98 m até o vértice 495 , de coordenadas N
+7807443.42 m e E 800916.33 m; deste segue com azimute 104º45'40.76" e distância de 0,61 m até o vértice 496 ,
+de coordenadas N 7807443.58 m e E 800916.92 m; deste segue com azimute 101º15'43.86" e distância de 3,66 m
+até o vértice 497 , de coordenadas N 7807444.29 m e E 800920.51 m; deste segue com azimute 97º45'46.96" e
+distância de 1,97 m até o vértice 498 , de coordenadas N 7807444.56 m e E 800922.47 m; deste segue com azimute
+93º14'48.74" e distância de 4,72 m até o vértice 499 , de coordenadas N 7807444.83 m e E 800927.18 m; deste
+segue com azimute 88º43'50.51" e distância de 2,42 m até o vértice 500 , de coordenadas N 7807444.77 m e E
+800929.60 m; deste segue com azimute 87º26'17.52" e distância de 1,35 m até o vértice 501 , de coordenadas N
+7807444.71 m e E 800930.95 m; deste segue com azimute 86º08'44.53" e distância de 1,49 m até o vértice 502 ,
+de coordenadas N 7807444.61 m e E 800932.44 m; deste segue com azimute 82º34'14.63" e distância de 3,74 m
+até o vértice 503 , de coordenadas N 7807444.13 m e E 800936.15 m; deste segue com azimute 78º59'44.72" e
+distância de 2,72 m até o vértice 504 , de coordenadas N 7807443.61 m e E 800938.82 m; deste segue com azimute
+73º52'22.73" e distância de 5,36 m até o vértice 505 , de coordenadas N 7807442.12 m e E 800943.97 m; deste
+segue com azimute 68º45'00.73" e distância de 1,80 m até o vértice 506 , de coordenadas N 7807441.47 m e E
+800945.65 m; deste segue com azimute 64º57'52.77" e distância de 3,16 m até o vértice 507 , de coordenadas N
+7807440.13 m e E 800948.51 m; deste segue com azimute 81º21'20.35" e distância de 2,39 m até o vértice 508 ,
+de coordenadas N 7807439.77 m e E 800950.87 m; deste segue com azimute 79º16'23.13" e distância de 2,50 m
+16
+até o vértice 509 , de coordenadas N 7807439.31 m e E 800953.33 m; deste segue com azimute 77º28'40.15" e
+distância de 1,88 m até o vértice 510 , de coordenadas N 7807438.90 m e E 800955.17 m; deste segue com azimute
+75º40'57.16" e distância de 1,29 m até o vértice 511 , de coordenadas N 7807438.58 m e E 800956.42 m; deste
+segue com azimute 78º26'59.28" e distância de 2,54 m até o vértice 512 , de coordenadas N 7807438.07 m e E
+800958.91 m; deste segue com azimute 78º09'05.90" e distância de 1,51 m até o vértice 513 , de coordenadas N
+7807437.76 m e E 800960.39 m; deste segue com azimute 128º38'19.01" e distância de 0,84 m até o vértice 514 ,
+de coordenadas N 7807438.28 m e E 800961.04 m; deste segue com azimute 122º48'58.09" e distância de 6,09 m
+até o vértice 515 , de coordenadas N 7807441.58 m e E 800966.16 m; deste segue com azimute 111º10'16.27" e
+distância de 6,09 m até o vértice 516 , de coordenadas N 7807443.78 m e E 800971.83 m; deste segue com azimute
+105º20'55.36" e distância de 2,26 m até o vértice 517 , de coordenadas N 7807444.38 m e E 800974.02 m; deste
+segue com azimute 101º56'50.99" e distância de 3,56 m até o vértice 518 , de coordenadas N 7807445.12 m e E
+800977.50 m; deste segue com azimute 98º32'46.62" e distância de 1,51 m até o vértice 519 , de coordenadas N
+7807445.34 m e E 800978.99 m; deste segue com azimute 96º07'59.74" e distância de 2,53 m até o vértice 520 ,
+de coordenadas N 7807445.61 m e E 800981.50 m; deste segue com azimute 93º43'12.85" e distância de 2,29 m
+até o vértice 521 , de coordenadas N 7807445.76 m e E 800983.79 m; deste segue com azimute 89º52'46.68" e
+distância de 4,02 m até o vértice 522 , de coordenadas N 7807445.75 m e E 800987.80 m; deste segue com azimute
+86º02'20.51" e distância de 1,92 m até o vértice 523 , de coordenadas N 7807445.62 m e E 800989.72 m; deste
+segue com azimute 82º14'01.05" e distância de 3,98 m até o vértice 524 , de coordenadas N 7807445.08 m e E
+800993.66 m; deste segue com azimute 78º25'41.59" e distância de 2,31 m até o vértice 525 , de coordenadas N
+7807444.62 m e E 800995.92 m; deste segue com azimute 71º57'08.50" e distância de 6,77 m até o vértice 526 ,
+de coordenadas N 7807442.52 m e E 801002.35 m; deste segue com azimute 65º28'35.40" e distância de 2,06 m
+até o vértice 527 , de coordenadas N 7807441.67 m e E 801004.23 m; deste segue com azimute 63º25'21.13" e
+distância de 2,15 m até o vértice 528 , de coordenadas N 7807440.70 m e E 801006.15 m; deste segue com azimute
+61º22'06.87" e distância de 1,67 m até o vértice 529 , de coordenadas N 7807439.91 m e E 801007.61 m; deste
+segue com azimute 56º10'22.80" e distância de 5,43 m até o vértice 530 , de coordenadas N 7807436.88 m e E
+801012.13 m; deste segue com azimute 50º58'38.73" e distância de 2,43 m até o vértice 531 , de coordenadas N
+7807435.35 m e E 801014.02 m; deste segue com azimute 86º27'23.76" e distância de 1,99 m até o vértice 532 ,
+de coordenadas N 7807435.23 m e E 801016.01 m; deste segue com azimute 84º56'17.11" e distância de 6,17 m
+até o vértice 533 , de coordenadas N 7807434.68 m e E 801022.15 m; deste segue com azimute 79º02'18.88" e
+distância de 1,29 m até o vértice 534 , de coordenadas N 7807434.44 m e E 801023.42 m; deste segue com azimute
+73º44'53.91" e distância de 5,53 m até o vértice 535 , de coordenadas N 7807432.89 m e E 801028.73 m; deste
+segue com azimute 72º20'59.08" e distância de 2,32 m até o vértice 536 , de coordenadas N 7807432.19 m e E
+801030.94 m; deste segue com azimute 71º39'25.75" e distância de 2,56 m até o vértice 537 , de coordenadas N
+7807431.38 m e E 801033.36 m; deste segue com azimute 70º11'38.29" e distância de 1,97 m até o vértice 538 ,
+de coordenadas N 7807430.72 m e E 801035.22 m; deste segue com azimute 67º42'22.11" e distância de 2,60 m
+até o vértice 539 , de coordenadas N 7807429.73 m e E 801037.63 m; deste segue com azimute 65º13'05.94" e
+distância de 1,17 m até o vértice 540 , de coordenadas N 7807429.24 m e E 801038.69 m; deste segue com azimute
+60º45'17.72" e distância de 4,67 m até o vértice 541 , de coordenadas N 7807426.95 m e E 801042.77 m; deste
+segue com azimute 51º49'41.28" e distância de 4,67 m até o vértice 542 , de coordenadas N 7807424.07 m e E
+801046.44 m; deste segue com azimute 47º21'53.06" e distância de 1,80 m até o vértice 543 , de coordenadas N
+7807422.85 m e E 801047.76 m; deste segue com azimute 45º18'57.91" e distância de 3,41 m até o vértice 544 ,
+de coordenadas N 7807420.45 m e E 801050.19 m; deste segue com azimute 41º33'10.87" e distância de 3,42 m
+até o vértice 545 , de coordenadas N 7807417.89 m e E 801052.45 m; deste segue com azimute 41º27'55.87" e
+distância de 1,77 m até o vértice 546 , de coordenadas N 7807416.57 m e E 801053.63 m; deste segue com azimute
+40º01'29.71" e distância de 3,80 m até o vértice 547 , de coordenadas N 7807413.66 m e E 801056.07 m; deste
+segue com azimute 36º23'54.57" e distância de 1,79 m até o vértice 548 , de coordenadas N 7807412.22 m e E
+801057.13 m; deste segue com azimute 34º20'30.76" e distância de 3,09 m até o vértice 549 , de coordenadas N
+7807409.67 m e E 801058.87 m; deste segue com azimute 29º29'38.96" e distância de 4,45 m até o vértice 550 ,
+de coordenadas N 7807405.80 m e E 801061.06 m; deste segue com azimute 20º59'30.50" e distância de 4,45 m
+até o vértice 551 , de coordenadas N 7807401.65 m e E 801062.65 m; deste segue com azimute 16º44'26.27" e
+distância de 2,10 m até o vértice 552 , de coordenadas N 7807399.64 m e E 801063.26 m; deste segue com azimute
+15º13'52.14" e distância de 1,58 m até o vértice 553 , de coordenadas N 7807398.12 m e E 801063.67 m; deste
+segue com azimute 13º43'18.00" e distância de 2,14 m até o vértice 554 , de coordenadas N 7807396.04 m e E
+801064.18 m; deste segue com azimute 5º43'41.49" e distância de 2,77 m até o vértice 555 , de coordenadas N
+7807393.28 m e E 801064.46 m; deste segue com azimute 71º34'59.07" e distância de 1,56 m até o vértice 556 ,
+de coordenadas N 7807392.79 m e E 801065.94 m; deste segue com azimute 76º50'38.50" e distância de 1,44 m
+até o vértice 557 , de coordenadas N 7807392.46 m e E 801067.34 m; deste segue com azimute 85º07'28.28" e
+distância de 3,12 m até o vértice 558 , de coordenadas N 7807392.20 m e E 801070.45 m; deste segue com azimute
+17
+84º59'46.86" e distância de 3,91 m até o vértice 559 , de coordenadas N 7807391.86 m e E 801074.35 m; deste
+segue com azimute 83º00'05.38" e distância de 2,09 m até o vértice 560 , de coordenadas N 7807391.60 m e E
+801076.42 m; deste segue com azimute 81º00'23.89" e distância de 3,93 m até o vértice 561 , de coordenadas N
+7807390.99 m e E 801080.31 m; deste segue com azimute 79º58'36.37" e distância de 1,08 m até o vértice 562 ,
+de coordenadas N 7807390.80 m e E 801081.37 m; deste segue com azimute 78º56'48.86" e distância de 2,57 m
+até o vértice 563 , de coordenadas N 7807390.31 m e E 801083.89 m; deste segue com azimute 73º19'18.86" e
+distância de 5,88 m até o vértice 564 , de coordenadas N 7807388.62 m e E 801089.52 m; deste segue com azimute
+62º04'18.86" e distância de 5,88 m até o vértice 565 , de coordenadas N 7807385.86 m e E 801094.72 m; deste
+segue com azimute 50º49'18.86" e distância de 5,88 m até o vértice 566 , de coordenadas N 7807382.15 m e E
+801099.27 m; deste segue com azimute 39º34'18.86" e distância de 5,88 m até o vértice 567 , de coordenadas N
+7807377.62 m e E 801103.02 m; deste segue com azimute 28º19'18.86" e distância de 5,88 m até o vértice 568 ,
+de coordenadas N 7807372.44 m e E 801105.81 m; deste segue com azimute 17º04'18.86" e distância de 5,88 m
+até o vértice 569 , de coordenadas N 7807366.82 m e E 801107.54 m; deste segue com azimute 5º49'18.86" e
+distância de 5,88 m até o vértice 570 , de coordenadas N 7807360.97 m e E 801108.13 m; deste segue com azimute
+356º20'02.70" e distância de 2,39 m até o vértice 571 , de coordenadas N 7807358.58 m e E 801107.98 m; deste
+segue com azimute 357º16'43.37" e distância de 3,48 m até o vértice 1 , de coordenadas N 7807355.11 m e E
+801107.82 m, ponto inicial desta descrição.
+Todas as coordenadas aqui descritas estão georreferenciadas ao Sistema Geodésico Brasileiro, no Sistema
+de Coordenadas SIRGAS 2000 / UTM zone 23S. Todos os azimutes, distâncias, área e perímetro foram calculados
+no plano de projeção UTM.
+1.3 Córrego C – Bairro Santa Zita – Trecho I
+Área: 1.256,99 m²
+Perímetro: 199,29 m
+Inicia-se a descrição deste perímetro no vértice 1 , de coordenadas N 7809353.23 m e E 800373.38 m;
+deste segue confrontando com Município de Caratinga , com azimute 328º26'38.53" e distância de 5,78 m até o
+vértice 2 , de coordenadas N 7809348.31 m e E 800370.36 m; deste segue com azimute 337º43'27.00" e distância
+de 5,34 m até o vértice 3 , de coordenadas N 7809343.37 m e E 800368.33 m; deste segue com azimute
+240º14'02.59" e distância de 8,60 m até o vértice 4 , de coordenadas N 7809347.64 m e E 800360.87 m; deste
+segue com azimute 240º12'11.96" e distância de 9,26 m até o vértice 5 , de coordenadas N 7809352.24 m e E
+800352.84 m; deste segue com azimute 208º26'50.73" e distância de 1,13 m até o vértice 6 , de coordenadas N
+7809353.24 m e E 800352.30 m; deste segue com azimute 236º45'17.49" e distância de 2,95 m até o vértice 7 , de
+coordenadas N 7809354.85 m e E 800349.83 m; deste segue com azimute 239º35'20.11" e distância de 3,21 m
+até o vértice 8 , de coordenadas N 7809356.48 m e E 800347.07 m; deste segue com azimute 328º54'09.67" e
+distância de 8,84 m até o vértice 9 , de coordenadas N 7809348.90 m e E 800342.50 m; deste segue com azimute
+309º27'08.94" e distância de 5,02 m até o vértice 10 , de coordenadas N 7809345.71 m e E 800338.62 m; deste
+segue com azimute 281º09'17.56" e distância de 2,28 m até o vértice 11 , de coordenadas N 7809345.27 m e E
+800336.39 m; deste segue com azimute 242º57'49.20" e distância de 13,23 m até o vértice 12 , de coordenadas N
+7809351.28 m e E 800324.60 m; deste segue com azimute 241º25'38.09" e distância de 8,43 m até o vértice 13 ,
+de coordenadas N 7809355.32 m e E 800317.19 m; deste segue com azimute 242º02'56.51" e distância de 1,93 m
+até o vértice 14 , de coordenadas N 7809356.22 m e E 800315.49 m; deste segue com azimute 292º59'19.06" e
+distância de 0,58 m até o vértice 15 , de coordenadas N 7809356.00 m e E 800314.95 m; deste segue com azimute
+293º28'18.18" e distância de 2,20 m até o vértice 16 , de coordenadas N 7809355.12 m e E 800312.94 m; deste
+segue com azimute 324º25'39.30" e distância de 7,15 m até o vértice 17 , de coordenadas N 7809349.30 m e E
+800308.78 m; deste segue com azimute 241º22'23.46" e distância de 3,61 m até o vértice 18 , de coordenadas N
+7809351.03 m e E 800305.61 m; deste segue com azimute 196º34'09.74" e distância de 1,83 m até o vértice 19 ,
+de coordenadas N 7809352.78 m e E 800305.09 m; deste segue com azimute 221º20'52.00" e distância de 4,63 m
+até o vértice 20 , de coordenadas N 7809356.26 m e E 800302.03 m; deste segue com azimute 164º38'22.39" e
+distância de 0,66 m até o vértice 21 , de coordenadas N 7809356.89 m e E 800302.21 m; deste segue com azimute
+123º57'23.12" e distância de 0,51 m até o vértice 22 , de coordenadas N 7809357.18 m e E 800302.63 m; deste
+segue com azimute 128º51'37.12" e distância de 8,40 m até o vértice 23 , de coordenadas N 7809362.45 m e E
+800309.17 m; deste segue com azimute 145º49'55.99" e distância de 2,52 m até o vértice 24 , de coordenadas N
+7809364.53 m e E 800310.59 m; deste segue com azimute 131º27'18.84" e distância de 2,78 m até o vértice 25 ,
+de coordenadas N 7809366.37 m e E 800312.67 m; deste segue com azimute 138º16'13.76" e distância de 1,72 m
+até o vértice 26 , de coordenadas N 7809367.66 m e E 800313.82 m; deste segue com azimute 50º36'13.25" e
+distância de 7,00 m até o vértice 27 , de coordenadas N 7809363.22 m e E 800319.23 m; deste segue com azimute
+18
+108º32'58.70" e distância de 3,54 m até o vértice 28 , de coordenadas N 7809364.34 m e E 800322.58 m; deste
+segue com azimute 107º56'15.10" e distância de 5,55 m até o vértice 29 , de coordenadas N 7809366.05 m e E
+800327.86 m; deste segue com azimute 121º39'07.98" e distância de 7,10 m até o vértice 30 , de coordenadas N
+7809369.78 m e E 800333.90 m; deste segue com azimute 128º31'24.25" e distância de 4,48 m até o vértice 31 ,
+de coordenadas N 7809372.57 m e E 800337.41 m; deste segue com azimute 152º36'30.53" e distância de 7,98 m
+até o vértice 32 , de coordenadas N 7809379.66 m e E 800341.08 m; deste segue com azimute 63º02'03.43" e
+distância de 4,45 m até o vértice 33 , de coordenadas N 7809377.64 m e E 800345.04 m; deste segue com azimute
+69º24'29.59" e distância de 19,57 m até o vértice 34 , de coordenadas N 7809370.76 m e E 800363.37 m; deste
+segue com azimute 58º30'12.60" e distância de 7,05 m até o vértice 35 , de coordenadas N 7809367.07 m e E
+800369.38 m; deste segue com azimute 333º26'20.78" e distância de 10,22 m até o vértice 36 , de coordenadas N
+7809357.93 m e E 800364.81 m; deste segue com azimute 60º54'23.75" e distância de 5,23 m até o vértice 37 , de
+coordenadas N 7809355.39 m e E 800369.38 m; deste segue com azimute 61º40'10.35" e distância de 4,54 m até
+o vértice 1 , de coordenadas N 7809353.23 m e E 800373.38 m, ponto inicial desta descrição.
+Todas as coordenadas aqui descritas estão georreferenciadas ao Sistema Geodésico Brasileiro, no Sistema
+de Coordenadas SIRGAS 2000 / UTM zone 23S. Todos os azimutes, distâncias, área e perímetro foram calculados
+no plano de projeção UTM.
+1.4 Córrego C – Bairro Santa Zita – Trecho II
+Área: 570,99 m²
+Perímetro: 257,09 m
+Inicia-se a descrição deste perímetro no vértice 1 , de coordenadas N 7809308.87 m e E 800513.68 m;
+deste segue confrontando com Município de Caratinga , com azimute 350º07'43.12" e distância de 6,58 m até o
+vértice 2 , de coordenadas N 7809302.38 m e E 800512.56 m; deste segue com azimute 295º40'59.42" e distância
+de 2,85 m até o vértice 3 , de coordenadas N 7809301.15 m e E 800509.99 m; deste segue com azimute
+338º24'16.88" e distância de 5,46 m até o vértice 4 , de coordenadas N 7809296.07 m e E 800507.97 m; deste
+segue com azimute 335º07'40.39" e distância de 7,66 m até o vértice 5 , de coordenadas N 7809289.12 m e E
+800504.75 m; deste segue com azimute 245º43'56.09" e distância de 15,50 m até o vértice 6 , de coordenadas N
+7809295.49 m e E 800490.62 m; deste segue com azimute 242º22'19.55" e distância de 7,55 m até o vértice 7 , de
+coordenadas N 7809298.99 m e E 800483.93 m; deste segue com azimute 240º39'15.38" e distância de 16,56 m
+até o vértice 8 , de coordenadas N 7809307.11 m e E 800469.50 m; deste segue com azimute 228º55'08.99" e
+distância de 12,29 m até o vértice 9 , de coordenadas N 7809315.18 m e E 800460.23 m; deste segue com azimute
+238º47'36.61" e distância de 0,91 m até o vértice 10 , de coordenadas N 7809315.65 m e E 800459.46 m; deste
+segue com azimute 258º02'23.31" e distância de 9,84 m até o vértice 11 , de coordenadas N 7809317.69 m e E
+800449.83 m; deste segue com azimute 261º32'47.53" e distância de 14,12 m até o vértice 12 , de coordenadas N
+7809319.77 m e E 800435.87 m; deste segue com azimute 247º30'00.48" e distância de 6,62 m até o vértice 13 ,
+de coordenadas N 7809322.30 m e E 800429.75 m; deste segue com azimute 250º09'56.47" e distância de 5,82 m
+até o vértice 14 , de coordenadas N 7809324.27 m e E 800424.28 m; deste segue com azimute 284º31'00.38" e
+distância de 0,80 m até o vértice 15 , de coordenadas N 7809324.07 m e E 800423.51 m; deste segue com azimute
+248º27'25.01" e distância de 2,75 m até o vértice 16 , de coordenadas N 7809325.08 m e E 800420.95 m; deste
+segue com azimute 330º52'19.17" e distância de 5,56 m até o vértice 17 , de coordenadas N 7809320.23 m e E
+800418.24 m; deste segue com azimute 242º51'41.79" e distância de 11,67 m até o vértice 18 , de coordenadas N
+7809325.55 m e E 800407.85 m; deste segue com azimute 154º02'33.06" e distância de 8,64 m até o vértice 19 ,
+de coordenadas N 7809333.33 m e E 800411.64 m; deste segue com azimute 53º48'26.34" e distância de 6,54 m
+até o vértice 20 , de coordenadas N 7809329.46 m e E 800416.91 m; deste segue com azimute 68º11'39.00" e
+distância de 5,03 m até o vértice 21 , de coordenadas N 7809327.60 m e E 800421.58 m; deste segue com azimute
+67º50'06.52" e distância de 5,09 m até o vértice 22 , de coordenadas N 7809325.67 m e E 800426.30 m; deste
+segue com azimute 73º01'27.94" e distância de 5,05 m até o vértice 23 , de coordenadas N 7809324.20 m e E
+800431.13 m; deste segue com azimute 71º23'11.60" e distância de 4,30 m até o vértice 24 , de coordenadas N
+7809322.83 m e E 800435.21 m; deste segue com azimute 78º41'24.24" e distância de 5,50 m até o vértice 25 , de
+coordenadas N 7809321.75 m e E 800440.60 m; deste segue com azimute 74º01'25.26" e distância de 4,95 m até
+o vértice 26 , de coordenadas N 7809320.38 m e E 800445.36 m; deste segue com azimute 90º23'54.21" e distância
+de 11,41 m até o vértice 27 , de coordenadas N 7809320.46 m e E 800456.77 m; deste segue com azimute
+56º59'10.88" e distância de 9,88 m até o vértice 28 , de coordenadas N 7809315.08 m e E 800465.05 m; deste
+segue com azimute 60º13'21.02" e distância de 2,19 m até o vértice 29 , de coordenadas N 7809313.99 m e E
+800466.95 m; deste segue com azimute 324º49'35.26" e distância de 1,17 m até o vértice 30 , de coordenadas N
+7809313.04 m e E 800466.28 m; deste segue com azimute 48º36'24.96" e distância de 5,05 m até o vértice 31 , de

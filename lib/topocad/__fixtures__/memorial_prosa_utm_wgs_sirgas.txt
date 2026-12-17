@@ -1,0 +1,8 @@
+ANEXO: MEMORIAL DESCRITIVO DO PERÍMETRO
+Todas as coordenadas estão representadas no Sistema UTM, referenciadas ao Meridiano
+Central 45° W , tendo como o Datum o SIRGAS 2000 . Azimutes e distâncias no plano UTM.
+Inicia-se a descrição deste perímetro no vértice Pt0, de coordenadas N 7979000.00 m e E 572000.00 m,
+Datum WGS 84 com Meridiano Central -45, deste, segue com azimute plano e distância:90°00'00'' e 100.00; até o
+vértice Pt1, de coordenadas N 7979000.00 m e E 572100.00 m; deste, segue com azimute plano e distância:180°00'00'' e 100.00; até o
+vértice Pt2, de coordenadas N 7978900.00 m e E 572100.00 m; deste, segue com azimute plano e distância:270°00'00'' e 100.00; até o
+vértice Pt3, de coordenadas N 7978900.00 m e E 572000.00 m; deste, segue com azimute plano e distância:0°00'00'' e 100.00; até o vértice Pt0.

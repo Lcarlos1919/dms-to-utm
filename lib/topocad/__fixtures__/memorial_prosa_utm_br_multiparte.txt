@@ -1,0 +1,7 @@
+SIRGAS 2000 / UTM zone 23S
+Inicia-se a descrição deste perímetro no vértice 1 , de coordenadas N 7806637.91 m e E 800783.23 m;
+até o vértice 2 , de coordenadas N 7806637.91 m e E 800883.23 m; até o vértice 3 , de coordenadas N 7806537.91 m e E 800883.23 m;
+até o vértice 4 , de coordenadas N 7806537.91 m e E 800783.23 m; até o vértice 1.
+Inicia-se a descrição deste perímetro no marco M-1, de coordenada N = 7.807.355,11m e E = 801.107,82m;
+até o marco M-2, de coordenada N = 7.807.355,11m e E = 801.207,82m; até o marco M-3, de coordenada N = 7.807.255,11m e E = 801.207,82m;
+até o marco M-4, de coordenada N = 7.807.255,11m e E = 801.107,82m;

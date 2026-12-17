@@ -19,7 +19,9 @@ export type CodigoAviso =
   | "DIVERGENCIA_DISTANCIA"
   | "POUCOS_VERTICES"
   | "DATUM_NAO_IDENTIFICADO"
-  | "FUSO_DECLARADO_DIFERENTE";
+  | "FUSO_DECLARADO_DIFERENTE"
+  | "DATUM_MISTO"
+  | "COORDENADAS_UTM_LIDAS";
 
 export interface Aviso {
   codigo: CodigoAviso;

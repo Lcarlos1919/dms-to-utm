@@ -17,6 +17,7 @@ export interface Pergunta {
 export const PERFIS: Record<FormatoMemorial, { datumProvavel?: string; perguntarDatum: boolean }> = {
   sigef_tabela: { datumProvavel: 'SIRGAS 2000', perguntarDatum: false },
   tabela_lados: { datumProvavel: 'SAD69', perguntarDatum: true },   // INCRA/CEER 1982-84
+  prosa_coordenadas_utm: { datumProvavel: 'SIRGAS 2000', perguntarDatum: false }, // fuso e datum vêm do cabeçalho
   prosa_azimute: { datumProvavel: 'SIRGAS 2000', perguntarDatum: true },
   prosa_rumo: { perguntarDatum: true },
   tabela_de_para: { perguntarDatum: true },
