@@ -125,7 +125,7 @@ function CheckoutButton({
 /** Preço com o símbolo menor. */
 function Price({ value }: { value: string }) {
   const match = /^(R\$)\s*(.+)$/.exec(value);
-  if (!match) return <span className="font-display text-5xl leading-none">{value}</span>;
+  if (!match) return <span className="font-display text-3xl leading-none">{value}</span>;
   return (
     <span className="flex items-baseline gap-1.5 leading-none">
       <span className="font-heading text-lg font-medium text-muted-foreground">{match[1]}</span>
