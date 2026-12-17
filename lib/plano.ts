@@ -39,6 +39,16 @@ export async function situacaoDoPlano(userId: string, agora = new Date()): Promi
   return calcularSituacao(perfil, (usos ?? []).map((u) => u.categoria as CategoriaMemorial), agora, Number(uso?.memorials_used ?? 0))
 }
 
+/** Projeto da sala (Escritório): a cota é a do dono da sala, compartilhada entre os membros. */
+async function usuarioDaCota(userId: string, projectId?: string): Promise<string> {
+  if (!projectId || process.env.ESCRITORIO_ATIVO !== "1") return userId
+  const db = createAdminClient()
+  const { data: p } = await db.from("projects").select("org_id").eq("id", projectId).maybeSingle()
+  if (!p?.org_id) return userId
+  const { data: o } = await db.from("orgs").select("owner_id").eq("id", p.org_id).is("closed_at", null).maybeSingle()
+  return o?.owner_id ?? userId
+}
+
 /**
  * Pode processar este memorial agora? `projectId` evita cobrar de novo um projeto já contado.
  * Devolve a mensagem para o usuário quando não pode (sem detalhes técnicos).
@@ -51,7 +61,7 @@ export async function verificarCota(userId: string, categoria: CategoriaMemorial
     if (error) throw new Error("Não foi possível consultar a cota.")
     jaContado = Boolean(data)
   }
-  const situacao = await situacaoDoPlano(userId)
+  const situacao = await situacaoDoPlano(await usuarioDaCota(userId, projectId))
   const mensagem = motivoBloqueio(situacao, categoria, jaContado)
   return mensagem ? { ok: false, mensagem } : { ok: true }
 }
@@ -62,6 +72,7 @@ export async function verificarCota(userId: string, categoria: CategoriaMemorial
  */
 export async function registrarUso(projectId: string, userId: string, categoria: CategoriaMemorial): Promise<void> {
   const db = createAdminClient()
+  userId = await usuarioDaCota(userId, projectId)
   // Pro/Max também gravam o projeto: reprocessar não conta de novo no limite mensal.
   const { data, error } = await db
     .from("memorial_uso")
