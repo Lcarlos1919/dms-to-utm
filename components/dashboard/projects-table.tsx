@@ -3,6 +3,10 @@
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { ChevronRight, FolderOpen, Search } from "lucide-react"
+import { Trash2 } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { Checkbox } from "@/components/ui/checkbox"
+import { useConfirm } from "@/components/ui/confirm-dialog"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
@@ -40,11 +44,41 @@ const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 export function ProjectsTable({ projects, canDelete = false }: { projects: ProjectRow[]; canDelete?: boolean }) {
   const [busca, setBusca] = useState("")
   const [cliente, setCliente] = useState("")
+  const router = useRouter()
+  const { confirm, dialog } = useConfirm()
+  const [marcados, setMarcados] = useState<Set<string>>(new Set())
+  const [excluindo, setExcluindo] = useState(false)
+  const [erroLote, setErroLote] = useState("")
   const clientes = useMemo(() => [...new Set(projects.map((p) => p.client_name).filter((c): c is string => Boolean(c)))].sort((a, b) => a.localeCompare(b, "pt-BR")), [projects])
   const filtrados = useMemo(() => {
     const termo = normalizar(busca)
     return projects.filter((p) => (!cliente || p.client_name === cliente) && (!termo || normalizar(`${p.name} ${rotuloStatus(p)} ${p.client_name ?? ""} ${p.registration ?? ""}`).includes(termo)))
   }, [projects, busca, cliente])
+
+  const idsVisiveis = filtrados.map((p) => p.id)
+  const todosMarcados = idsVisiveis.length > 0 && idsVisiveis.every((id) => marcados.has(id))
+  const alternar = (id: string, on: boolean) => setMarcados((prev) => { const n = new Set(prev); if (on) n.add(id); else n.delete(id); return n })
+  const alternarTodos = (on: boolean) => setMarcados((prev) => { const n = new Set(prev); idsVisiveis.forEach((id) => (on ? n.add(id) : n.delete(id))); return n })
+
+  async function excluirMarcados() {
+    const ids = [...marcados]
+    if (!(await confirm({ title: `Excluir ${ids.length} ${ids.length === 1 ? "projeto" : "projetos"}?`, description: "Os projetos e os arquivos enviados serão removidos. Essa ação não pode ser desfeita.", confirmLabel: "Excluir", destructive: true }))) return
+    setExcluindo(true)
+    setErroLote("")
+    const falhas: string[] = []
+    for (const id of ids) {
+      try {
+        const r = await fetch(`/api/projetos/${id}`, { method: "DELETE" })
+        if (!r.ok) falhas.push(id)
+      } catch {
+        falhas.push(id)
+      }
+    }
+    setMarcados(new Set(falhas))
+    if (falhas.length) setErroLote(`Não foi possível excluir ${falhas.length} de ${ids.length} projetos.`)
+    setExcluindo(false)
+    router.refresh()
+  }
 
   if (projects.length === 0) {
     return (
@@ -83,6 +117,21 @@ export function ProjectsTable({ projects, canDelete = false }: { projects: Proje
         </select>
       )}
 
+      {canDelete && filtrados.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <label className="flex cursor-pointer items-center gap-2">
+            <Checkbox checked={todosMarcados} onCheckedChange={(v) => alternarTodos(v === true)} aria-label="Selecionar todos os projetos" />
+            Selecionar todos
+          </label>
+          {marcados.size > 0 && (
+            <Button type="button" variant="destructive" size="sm" onClick={excluirMarcados} disabled={excluindo} aria-busy={excluindo}>
+              <Trash2 aria-hidden="true" />
+              {excluindo ? "Excluindo…" : `Excluir ${marcados.size} ${marcados.size === 1 ? "selecionado" : "selecionados"}`}
+            </Button>
+          )}
+          {erroLote && <span role="alert" className="text-xs text-red-400">{erroLote}</span>}
+        </div>
+      )}
       {filtrados.length === 0 ? (
         <Card><p className="py-8 text-center text-muted-foreground">Nenhum memorial encontrado para “{busca}”.</p></Card>
       ) : (
@@ -91,6 +140,7 @@ export function ProjectsTable({ projects, canDelete = false }: { projects: Proje
             const rotulo = rotuloStatus(project)
             return (
               <li key={project.id} className="flex items-center gap-2">
+                {canDelete && <Checkbox checked={marcados.has(project.id)} onCheckedChange={(v) => alternar(project.id, v === true)} aria-label={`Selecionar ${project.name}`} />}
                 <Link
                   href={`/dashboard/projeto/${project.id}`}
                   className="group flex min-w-0 flex-1 items-center gap-4 rounded-xl border border-border bg-card px-4 py-3.5 outline-none transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:-translate-y-px hover:border-primary/40 hover:bg-accent/40 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.995] motion-reduce:transition-colors motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
@@ -113,6 +163,7 @@ export function ProjectsTable({ projects, canDelete = false }: { projects: Proje
           })}
         </ul>
       )}
+      {dialog}
     </div>
   )
 }
