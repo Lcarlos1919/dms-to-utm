@@ -1,9 +1,9 @@
 "use client"
 
-import { useRef, useState, type DragEvent, type FormEvent, type RefObject } from "react"
+import { useEffect, useRef, useState, type DragEvent, type FormEvent, type RefObject } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { AlertCircle, FileText, FileUp, Loader2, X } from "lucide-react"
+import { AlertCircle, Upload, FileText, FileUp, Loader2, X } from "lucide-react"
 import { DashboardCard } from "@/components/dashboard/dashboard-card"
 import { Badge } from "@/components/ui/badge"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
@@ -56,6 +56,7 @@ function PdfUploadField({
       <DashboardCard>
         <button
           type="button"
+          data-upload-card
           onClick={() => inputRef.current?.click()}
           onDragOver={onDragOver}
           onDragLeave={onDragLeave}
@@ -195,6 +196,46 @@ export function UploadDropzone({
       setPlantaFile(preparado.file)
     }
   }
+
+  // Soltar em qualquer lugar da tela: overlay em tela cheia enquanto arrasta um arquivo.
+  const [arrastandoTela, setArrastandoTela] = useState(false)
+  const soltarRef = useRef<(files: File[]) => void>(() => {})
+  const tratarSoltura = (files: File[]) => {
+    if (busy || !canCreateCoordinates || files.length === 0) return
+    const dois = memorialType === "azimute" && files.length > 1
+    // Azimute: memorial já escolhido e planta vazia → o arquivo vai para a planta.
+    const alvo: UploadTarget = memorialType === "azimute" && memorialFile && !plantaFile ? "planta" : "memorial"
+    void selectPdf(files[0], alvo)
+    if (dois) void selectPdf(files[1], "planta")
+  }
+  useEffect(() => { soltarRef.current = tratarSoltura })
+  useEffect(() => {
+    let profundidade = 0
+    const temArquivo = (e: globalThis.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files")
+    const entrar = (e: globalThis.DragEvent) => { if (!temArquivo(e)) return; profundidade++; setArrastandoTela(true) }
+    const sair = (e: globalThis.DragEvent) => { if (!temArquivo(e)) return; profundidade = Math.max(0, profundidade - 1); if (profundidade === 0) setArrastandoTela(false) }
+    const sobre = (e: globalThis.DragEvent) => { if (temArquivo(e)) e.preventDefault() }
+    const soltar = (e: globalThis.DragEvent) => {
+      if (!temArquivo(e)) return
+      e.preventDefault()
+      profundidade = 0
+      setArrastandoTela(false)
+      setDraggingTarget(null)
+      // Os cards já tratam o próprio drop; aqui só o que caiu fora deles.
+      if ((e.target as HTMLElement | null)?.closest?.("[data-upload-card]")) return
+      soltarRef.current(Array.from(e.dataTransfer?.files ?? []))
+    }
+    window.addEventListener("dragenter", entrar)
+    window.addEventListener("dragleave", sair)
+    window.addEventListener("dragover", sobre)
+    window.addEventListener("drop", soltar)
+    return () => {
+      window.removeEventListener("dragenter", entrar)
+      window.removeEventListener("dragleave", sair)
+      window.removeEventListener("dragover", sobre)
+      window.removeEventListener("drop", soltar)
+    }
+  }, [])
 
   function removePdf(target: UploadTarget) {
     setError(null)
@@ -366,6 +407,17 @@ export function UploadDropzone({
 
   return (
     <form onSubmit={onSubmit} className="flex max-w-2xl flex-col gap-6">
+      {arrastandoTela && canCreateCoordinates && !busy && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur-sm">
+          <div className="flex w-full max-w-lg flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-primary bg-primary/10 p-12 text-center">
+            <Upload className="size-10 text-primary" />
+            <p className="font-display text-xl font-semibold text-foreground">Solte o PDF em qualquer lugar</p>
+            <p className="text-sm text-muted-foreground">
+              {memorialType === "azimute" ? (memorialFile && !plantaFile ? "Este arquivo será a planta do lote" : "Memorial e planta: solte um ou os dois") : "Vamos verificar e compactar o arquivo"}
+            </p>
+          </div>
+        </div>
+      )}
       <FieldSet className="gap-3">
         <FieldLegend id="memorial-type-legend" variant="label" className="mb-0 text-muted-foreground">
           Tipo de memorial

@@ -1,8 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, useState } from "react"
-import { ChevronRight, FolderOpen, Search } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import { ChevronRight, FilterX, FolderOpen, Search } from "lucide-react"
 import { Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { ProjectDeleteButton } from "@/components/dashboard/project-delete-button"
 import { StatusBadge } from "@/components/dashboard/status-badge"
+import { cn } from "@/lib/utils"
 import { formatArea, formatDate, statusLabels, type ProjectStatus } from "@/lib/format"
 
 export type ProjectRow = {
@@ -41,9 +42,31 @@ function rotuloStatus(project: ProjectRow): string {
 /** Busca sem acento e sem diferença de maiúsculas, pelo nome e pelo status. */
 const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim()
 
+type Ordem = "recentes" | "antigos" | "nome" | "area"
+type Filtros = { busca: string; cliente: string; status: string; tipo: string; periodo: string; ordem: Ordem }
+const FILTROS_VAZIOS: Filtros = { busca: "", cliente: "", status: "", tipo: "", periodo: "", ordem: "recentes" }
+const CHAVE_FILTROS = "vertix:filtros-projetos"
+const PERIODOS: Record<string, number> = { "7": 7, "30": 30, "90": 90 }
+const selectClass = "h-9 min-w-0 rounded-md border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+
 export function ProjectsTable({ projects, canDelete = false }: { projects: ProjectRow[]; canDelete?: boolean }) {
-  const [busca, setBusca] = useState("")
-  const [cliente, setCliente] = useState("")
+  const [filtros, setFiltros] = useState<Filtros>(FILTROS_VAZIOS)
+  const [carregado, setCarregado] = useState(false)
+  const { busca, cliente, status, tipo, periodo, ordem } = filtros
+  const mudar = (parcial: Partial<Filtros>) => setFiltros((f) => ({ ...f, ...parcial }))
+  // Filtros persistem entre visitas (só o navegador deste usuário).
+  useEffect(() => {
+    try {
+      const salvo = localStorage.getItem(CHAVE_FILTROS)
+      if (salvo) setFiltros({ ...FILTROS_VAZIOS, ...(JSON.parse(salvo) as Partial<Filtros>) })
+    } catch {}
+    setCarregado(true)
+  }, [])
+  useEffect(() => {
+    if (!carregado) return
+    try { localStorage.setItem(CHAVE_FILTROS, JSON.stringify(filtros)) } catch {}
+  }, [filtros, carregado])
+  const ativos = busca !== "" || cliente !== "" || status !== "" || tipo !== "" || periodo !== "" || ordem !== "recentes"
   const router = useRouter()
   const { confirm, dialog } = useConfirm()
   const [marcados, setMarcados] = useState<Set<string>>(new Set())
@@ -52,8 +75,21 @@ export function ProjectsTable({ projects, canDelete = false }: { projects: Proje
   const clientes = useMemo(() => [...new Set(projects.map((p) => p.client_name).filter((c): c is string => Boolean(c)))].sort((a, b) => a.localeCompare(b, "pt-BR")), [projects])
   const filtrados = useMemo(() => {
     const termo = normalizar(busca)
-    return projects.filter((p) => (!cliente || p.client_name === cliente) && (!termo || normalizar(`${p.name} ${rotuloStatus(p)} ${p.client_name ?? ""} ${p.registration ?? ""}`).includes(termo)))
-  }, [projects, busca, cliente])
+    const corte = PERIODOS[periodo] ? Date.now() - PERIODOS[periodo] * 86_400_000 : 0
+    const lista = projects.filter((p) =>
+      (!cliente || p.client_name === cliente) &&
+      (!status || p.status === status) &&
+      (!tipo || (p.memorial_type ?? "coordenadas") === tipo) &&
+      (!corte || new Date(p.created_at).getTime() >= corte) &&
+      (!termo || normalizar(`${p.name} ${rotuloStatus(p)} ${p.client_name ?? ""} ${p.registration ?? ""}`).includes(termo)))
+    const cmp: Record<Ordem, (a: ProjectRow, b: ProjectRow) => number> = {
+      recentes: (a, b) => b.created_at.localeCompare(a.created_at),
+      antigos: (a, b) => a.created_at.localeCompare(b.created_at),
+      nome: (a, b) => a.name.localeCompare(b.name, "pt-BR"),
+      area: (a, b) => (b.area_m2 ?? -1) - (a.area_m2 ?? -1),
+    }
+    return [...lista].sort(cmp[ordem])
+  }, [projects, busca, cliente, status, tipo, periodo, ordem])
 
   const idsVisiveis = filtrados.map((p) => p.id)
   const todosMarcados = idsVisiveis.length > 0 && idsVisiveis.every((id) => marcados.has(id))
@@ -105,17 +141,46 @@ export function ProjectsTable({ projects, canDelete = false }: { projects: Proje
           type="search"
           aria-label="Pesquisar memoriais"
           value={busca}
-          onChange={(e) => setBusca(e.target.value)}
+          onChange={(e) => mudar({ busca: e.target.value })}
           placeholder="Pesquisar pelo nome, status, cliente ou matrícula"
           className="pl-9"
         />
       </div>
-      {clientes.length > 0 && (
-        <select aria-label="Filtrar por cliente" value={cliente} onChange={(e) => setCliente(e.target.value)} className="h-9 rounded-md border border-border bg-card px-3 text-sm">
-          <option value="">Todos os clientes</option>
-          {clientes.map((c) => <option key={c} value={c}>{c}</option>)}
+      <div className="flex flex-wrap items-center gap-2">
+        <select aria-label="Filtrar por status" value={status} onChange={(e) => mudar({ status: e.target.value })} className={selectClass}>
+          <option value="">Todos os status</option>
+          {(Object.keys(statusLabels) as ProjectStatus[]).map((k) => <option key={k} value={k}>{statusLabels[k]}</option>)}
         </select>
-      )}
+        <select aria-label="Filtrar por tipo" value={tipo} onChange={(e) => mudar({ tipo: e.target.value })} className={selectClass}>
+          <option value="">Todos os tipos</option>
+          <option value="coordenadas">Coordenadas</option>
+          <option value="azimute">Azimute</option>
+        </select>
+        <select aria-label="Filtrar por período" value={periodo} onChange={(e) => mudar({ periodo: e.target.value })} className={selectClass}>
+          <option value="">Todo o período</option>
+          <option value="7">Últimos 7 dias</option>
+          <option value="30">Últimos 30 dias</option>
+          <option value="90">Últimos 90 dias</option>
+        </select>
+        {clientes.length > 0 && (
+          <select aria-label="Filtrar por cliente" value={cliente} onChange={(e) => mudar({ cliente: e.target.value })} className={selectClass}>
+            <option value="">Todos os clientes</option>
+            {clientes.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        )}
+        <select aria-label="Ordenar por" value={ordem} onChange={(e) => mudar({ ordem: e.target.value as Ordem })} className={cn(selectClass, "sm:ml-auto")}>
+          <option value="recentes">Mais recentes</option>
+          <option value="antigos">Mais antigos</option>
+          <option value="nome">Nome (A–Z)</option>
+          <option value="area">Maior área</option>
+        </select>
+        {ativos && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setFiltros(FILTROS_VAZIOS)}>
+            <FilterX aria-hidden="true" /> Limpar
+          </Button>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground" aria-live="polite">{filtrados.length} de {projects.length} {projects.length === 1 ? "projeto" : "projetos"}</p>
 
       {canDelete && filtrados.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -133,7 +198,7 @@ export function ProjectsTable({ projects, canDelete = false }: { projects: Proje
         </div>
       )}
       {filtrados.length === 0 ? (
-        <Card><p className="py-8 text-center text-muted-foreground">Nenhum memorial encontrado para “{busca}”.</p></Card>
+        <Card><p className="py-8 text-center text-muted-foreground">Nenhum projeto com estes filtros. <button type="button" className="underline underline-offset-4" onClick={() => setFiltros(FILTROS_VAZIOS)}>Limpar filtros</button></p></Card>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {filtrados.map((project) => {
