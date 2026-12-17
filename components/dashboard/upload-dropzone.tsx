@@ -11,13 +11,11 @@ import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
-import { createProject } from "@/app/dashboard/novo/actions"
+import { finalizarEnvioCoordenadas, prepararEnvioCoordenadas } from "@/app/dashboard/novo/actions"
 import { useSupabase } from "@/lib/supabase/client"
 import { prepararPdf } from "@/lib/pdf/compactar"
 
 const MAX_SIZE = 50 * 1024 * 1024
-/** Envio pela Server Action (coordenadas): teto do corpo da função na Vercel. */
-const LIMITE_ENVIO_DIRETO = 4 * 1024 * 1024
 
 type Stage = "idle" | "creating" | "uploading" | "verifying" | "done" | "error"
 type MemorialType = "coordenadas" | "azimute"
@@ -178,7 +176,6 @@ export function UploadDropzone({
 
     setPreparando("Verificando segurança do arquivo...")
     const preparado = await prepararPdf(selected, {
-      alvoMaximo: target === "memorial" && memorialType === "coordenadas" ? LIMITE_ENVIO_DIRETO : undefined,
       progresso: (etapa, fracao) =>
         setPreparando(etapa === "verificando" ? "Verificando segurança do arquivo..." : `Compactando o PDF... ${Math.round((fracao ?? 0) * 100)}%`),
     }).catch(() => ({ ok: false as const, erro: "Não foi possível verificar o arquivo. Tente de novo." }))
@@ -235,19 +232,24 @@ export function UploadDropzone({
     setStage("creating")
 
     if (memorialType === "coordenadas") {
-      if (memorialFile.size > LIMITE_ENVIO_DIRETO) {
-        setStage("error")
-        setError(`O arquivo tem ${(memorialFile.size / 1024 / 1024).toFixed(1)} MB e este envio aceita até 4 MB. Reduza o PDF (por exemplo, salvando as páginas com menor resolução) e tente de novo.`)
-        return
-      }
-      const formData = new FormData()
-      formData.set("name", name)
-      formData.set("file", memorialFile)
-      formData.set("memorial_type", "coordenadas")
       setStage("uploading")
-
       try {
-        const created = await createProject(formData)
+        // Envio direto ao storage por URL assinada: sem o teto de 4 MB do Server Action.
+        const preparado = await prepararEnvioCoordenadas({ name, fileName: memorialFile.name, size: memorialFile.size })
+        if (!preparado.ok) {
+          setStage("error")
+          setError(preparado.error)
+          setLimitReached(Boolean(preparado.limitReached))
+          return
+        }
+        const envio = await supabase.storage.from("memoriais").uploadToSignedUrl(preparado.path, preparado.token, memorialFile, { contentType: "application/pdf" })
+        if (envio.error) {
+          setStage("error")
+          setError("Não foi possível enviar o PDF. Verifique a conexão e tente novamente.")
+          return
+        }
+        setStage("verifying")
+        const created = await finalizarEnvioCoordenadas({ projectId: preparado.projectId, name, fileName: preparado.fileName })
         if (!created.ok) {
           setStage("error")
           setError(created.error)

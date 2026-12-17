@@ -10,7 +10,7 @@ import { recalcularGeometria, type Vertice } from "@/lib/topocad"
 import { verticeParaLinha } from "@/lib/topocad-db/mapeamento"
 import { limparProjetoAposFalhaDeCriacao } from "@/lib/projects/delete-project"
 import { z } from "zod"
-import { sanitizePdfFileName, validatePdfFile } from "@/lib/pdf-validation"
+import { MAX_PDF_SIZE, sanitizePdfFileName, validatePdfBlob, validatePdfFile } from "@/lib/pdf-validation"
 
 const projectInput = z.object({ name: z.string().trim().min(1).max(120) })
 
@@ -81,6 +81,77 @@ export async function createProject(input: CreateProjectInput): Promise<CreatePr
   await processMemorial(projectId, userId)
   revalidatePath("/dashboard", "layout")
   return { ok: true, projectId, storagePath }
+}
+
+type EnvioDiretoResult =
+  | { ok: true; projectId: string; path: string; token: string; fileName: string }
+  | { ok: false; error: string; limitReached?: boolean }
+
+/** Etapa 1 do envio direto ao storage (sem o teto de 4 MB do Server Action): confere conta/cota e emite a URL assinada. */
+export async function prepararEnvioCoordenadas(input: { name: string; fileName: string; size: number }): Promise<EnvioDiretoResult> {
+  const userId = await requireUser()
+  const parsed = projectInput.safeParse({ name: input.name })
+  if (!parsed.success) return { ok: false, error: "Informe um nome para o projeto." }
+  const fileName = sanitizePdfFileName(String(input.fileName ?? ""))
+  if (!fileName) return { ok: false, error: "O arquivo precisa ser um PDF válido." }
+  if (!Number.isFinite(input.size) || input.size <= 0 || input.size > MAX_PDF_SIZE) return { ok: false, error: "O arquivo precisa ser um PDF válido de até 50 MB." }
+
+  const usage = await getUsageStatus(userId)
+  if (!usage.canCreateMemorials) return { ok: false, error: "A criação de memoriais está bloqueada para esta conta." }
+  if (!usage.canCreate) return { ok: false, error: usage.plano === "pro" ? `Você chegou ao limite de ${usage.limiteMes} memoriais deste mês. Ele renova no dia 1º.` : "Você atingiu o limite do plano Grátis.", limitReached: true }
+
+  const projectId = crypto.randomUUID()
+  const path = `${userId}/${projectId}/arquivo.pdf`
+  const { data, error } = await createAdminClient().storage.from("memoriais").createSignedUploadUrl(path)
+  if (error || !data) return { ok: false, error: "Não foi possível preparar o envio do arquivo. Tente novamente." }
+  return { ok: true, projectId, path, token: data.token, fileName }
+}
+
+/** Etapa 2: revalida o PDF já no storage (assinatura e segurança), cria o projeto e processa. */
+export async function finalizarEnvioCoordenadas(input: { projectId: string; name: string; fileName: string }): Promise<CreateProjectResult> {
+  const userId = await requireUser()
+  const parsed = projectInput.safeParse({ name: input.name })
+  if (!parsed.success || !z.string().uuid().safeParse(input.projectId).success) return { ok: false, error: "Dados do envio inválidos." }
+  const supabase = createAdminClient()
+  const storagePath = `${userId}/${input.projectId}/arquivo.pdf`
+  const descartar = () => supabase.storage.from("memoriais").remove([storagePath])
+
+  const { data: existente } = await supabase.from("projects").select("id").eq("id", input.projectId).eq("user_id", userId).maybeSingle()
+  if (existente) return { ok: true, projectId: input.projectId, storagePath }
+
+  const usage = await getUsageStatus(userId)
+  if (!usage.canCreateMemorials || !usage.canCreate) {
+    await descartar()
+    return { ok: false, error: !usage.canCreateMemorials ? "A criação de memoriais está bloqueada para esta conta." : "Você atingiu o limite do seu plano.", limitReached: usage.canCreateMemorials }
+  }
+
+  const download = await supabase.storage.from("memoriais").download(storagePath)
+  if (download.error || !download.data) return { ok: false, error: "O arquivo não chegou ao armazenamento. Envie de novo." }
+  const validation = await validatePdfBlob(download.data, input.fileName)
+  if (!validation.ok) {
+    await descartar()
+    return { ok: false, error: validation.error }
+  }
+
+  const { error: insertError } = await supabase.from("projects").insert({ id: input.projectId, user_id: userId, name: parsed.data.name, status: "draft", source_pdf_path: storagePath, original_filename: validation.sanitizedFileName })
+  if (insertError) {
+    await descartar()
+    console.error("[novo] falha ao criar projeto (envio direto)", JSON.stringify({ projectId: input.projectId, codigo: insertError.code, erro: insertError.message }))
+    return { ok: false, error: "Não foi possível criar o projeto. Tente novamente; se repetir, avise o suporte." }
+  }
+  const { error: fileRecordError } = await supabase.from("project_files").insert({ project_id: input.projectId, kind: "memorial_pdf", storage_path: storagePath, original_filename: validation.sanitizedFileName, mime_type: "application/pdf", size_bytes: validation.size })
+  if (fileRecordError) {
+    try {
+      const cleanup = await limparProjetoAposFalhaDeCriacao(input.projectId, userId)
+      if (!cleanup.ok) return { ok: false, error: "Não foi possível registrar o memorial nem limpar o projeto." }
+    } catch {
+      return { ok: false, error: "Não foi possível registrar o memorial nem limpar o projeto." }
+    }
+    return { ok: false, error: "Não foi possível registrar o memorial. Tente novamente." }
+  }
+  await processMemorial(input.projectId, userId)
+  revalidatePath("/dashboard", "layout")
+  return { ok: true, projectId: input.projectId, storagePath }
 }
 
 export async function attachSourcePdf(projectId: string, storagePath: string) {
