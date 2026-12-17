@@ -15,6 +15,7 @@ import { corrigirDistancias, textoCorrecao } from './correcao';
 import { distanciaAzimute, extrairCoordenadasTexto } from './coordenadas-texto';
 import { normalizarOcr } from './ocr-normalizar';
 import { correlacionar, type Correlacao } from './correlacao';
+import { ufsCitadas } from './municipios';
 import type { MemorialLido } from './memorial';
 
 export type FormatoMemorial =
@@ -112,6 +113,11 @@ export function refinarLeitura(textoBruto: string, lido: MemorialLido): Memorial
   const cls = classificarDocumento(textoBruto);
   camadas.push({ camada: 'C0', nome: 'Classificação', resultado: 'usada', detalhe: `${cls.formato}${cls.pistas.length ? ` (${cls.pistas.join('; ')})` : ''}` });
 
+  // C2 complementar: UF pelo estado, "Cidade-UF" ou município (IBGE) citado, quando o cabeçalho não traz a UF
+  if (!lido.uf) {
+    const u = ufsCitadas(textoBruto)[0];
+    if (u && u.peso >= 3) { lido.uf = u.uf; lido.avisos.push(`UF ${u.uf} deduzida do texto (${u.pistas.join('; ')}). Confira.`); }
+  }
   // C2 complementar: cabeçalho em m² e coordenadas por vértice (rótulos, letras de hemisfério e sinais faltando)
   const avisosCab = completarCabecalho(textoBruto, lido);
   if (avisosCab.length) { lido.avisos.push(...avisosCab); camadas.push({ camada: 'C2', nome: 'Cabeçalho (unidades)', resultado: 'aplicada', detalhe: avisosCab[0] }); }

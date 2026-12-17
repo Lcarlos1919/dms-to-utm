@@ -116,3 +116,7 @@ Cada erro virou regra de classe em `lib/topocad` (nenhum remendo por arquivo). T
 
 Efeito colateral corrigido: marcos perdidos por nº de página (Caratinga: 217→219 e 566→571 vértices; a parte 1 agora bate com a área declarada 4,2675 ha).
 Limite conhecido: Piracicaba "descritivo 3" não cita UF nem fuso e as coordenadas cabem em mais de um fuso; segue `FUSO_ASSUMIDO` (22) e o usuário precisa informar 23. Os PDFs de BA/GO/SP-lc405 são extratos de 25 páginas: leem os vértices e avisam `LEITURA_PARCIAL`.
+
+### Município → UF → fuso (IBGE como dado)
+`lib/vertix-core/municipios.ts` + `municipios-dados.ts` (5.571 municípios do IBGE por UF, sem rede). `ufsCitadas(texto)` soma pistas: estado por extenso ("Estado de …", valor maior), "Cidade-UF" e município (com "município de" vale 3; nome solto só se tiver 7+ letras e UF única; nome que existe em várias UFs só conta para uma UF já citada). "Pará" e "Acre" só valem com "Estado de …" ou "Cidade-PA", porque "para" é palavra comum (era a causa do fuso 22 assumido no descritivo 3 de Piracicaba).
+Usos: (1) `fusoProvavelUtm` escolhe, entre os fusos que cabem, o que põe o primeiro vértice dentro da caixa (lon e lat) da UF mais citada; (2) `FUSO_FORA_DA_UF` quando o fuso declarado ou assumido leva o memorial para fora da UF citada; (3) o leitor por camadas preenche `uf` quando o cabeçalho não traz, com aviso. Atualizar a tabela: refazer a carga em servicodados.ibge.gov.br/api/v1/localidades/municipios.
