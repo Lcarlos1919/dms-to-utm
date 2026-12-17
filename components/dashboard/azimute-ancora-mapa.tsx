@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react"
 import { CircleMarker, MapContainer, Polygon, TileLayer, Tooltip, ZoomControl, useMap, useMapEvents } from "react-leaflet"
 import { latLngBounds, type LatLngTuple } from "leaflet"
 import { CamadasBase } from "@/components/dashboard/camadas-base"
+import { BaseLinhas } from "@/components/dashboard/base-linhas"
 import { utmParaLonLat } from "@/lib/vertix-core/utm"
 
 type Utm = [number, number]
@@ -69,6 +70,7 @@ export function AncoraMapa({ fuso, hemisferio, lote, poligonal, verticeAncora, o
     <div className="w-full overflow-hidden rounded-lg border border-border bg-card" role="region" aria-label="Mapa para escolher o ponto de partida">
       <MapContainer center={CENTRO_POR_FUSO[fuso] ?? CENTRO_POR_FUSO[20]} zoom={6} zoomControl={false} scrollWheelZoom className={`h-[460px] w-full bg-card ${onClique ? "cursor-crosshair" : ""}`}>
         <CamadasBase />
+        <BaseLinhas />
         <ZoomControl position="bottomright" />
         <Enquadrar pontos={enquadrar} />
         <Clique onClique={onClique} />
