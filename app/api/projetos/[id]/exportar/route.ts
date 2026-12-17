@@ -1,3 +1,4 @@
+import { acessoAoProjeto } from "@/lib/escritorio/servidor"
 import { createAdminClient } from "@/lib/supabase/server"
 import { buildKml } from "@/lib/export/kml"
 import { resolveKmlCrs } from "@/lib/export/kml-availability"
@@ -36,11 +37,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   }
 
   const db = createAdminClient()
+  const acesso = await acessoAoProjeto(userId, id, formato === "laudo" ? "laudo" : "export")
+  if (!acesso.ok) return erroApi(404, "NAO_ENCONTRADO", "Projeto não encontrado.")
   const { data: projeto } = await db
     .from("projects")
     .select("id,user_id,name,status,datum,utm_zone,utm_hemisphere,epsg,area_m2,perimeter_m,error_code")
     .eq("id", id)
-    .eq("user_id", userId)
+    .eq("user_id", acesso.ownerId!)
     .maybeSingle()
 
   if (!projeto) return erroApi(404, "NAO_ENCONTRADO", "Projeto não encontrado.")
@@ -54,7 +57,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   let parteSnapshot: ParteGuardada | null = null
   let sufixoParte = ""
   if (parteParam) {
-    const { data: diag } = await db.from("projects").select("diagnostico").eq("id", id).eq("user_id", userId).maybeSingle()
+    const { data: diag } = await db.from("projects").select("diagnostico").eq("id", id).eq("user_id", acesso.ownerId!).maybeSingle()
     const eventos = (diag?.diagnostico as { eventos?: Array<{ etapa: string; dados?: { total?: number; escolhida?: number; todas?: ParteGuardada[] } }> } | null)?.eventos ?? []
     const dadosPartes = [...eventos].reverse().find((e) => e.etapa === "partes")?.dados
     const total = dadosPartes?.total ?? 1
@@ -95,7 +98,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   // Memorial por azimute: o cabeçalho lido do memorial traz município, lote e gleba.
   // Consulta separada para não quebrar a exportação em bancos sem a coluna (SQL 008 pendente).
-  const { data: extra } = await db.from("projects").select("azimute_dados").eq("id", id).eq("user_id", userId).maybeSingle()
+  const { data: extra } = await db.from("projects").select("azimute_dados").eq("id", id).eq("user_id", acesso.ownerId!).maybeSingle()
   const cab = azimuteDadosSchema.safeParse(extra?.azimute_dados).data?.cabecalho
   const municipio = cab?.municipio ? `${cab.municipio}${cab.uf ? `/${cab.uf}` : ""}` : ""
 
@@ -131,7 +134,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (formato === "docx") {
     if (verticesError || vertices.length < 3) return erroApi(409, "VERTICES_INSUFICIENTES", "O projeto precisa de pelo menos três vértices para o memorial.")
     // Cliente e matrícula (migração 016): consulta separada, ignora erro se as colunas não existem.
-    const { data: pasta } = await db.from("projects").select("client_name,registration").eq("id", id).eq("user_id", userId).maybeSingle()
+    const { data: pasta } = await db.from("projects").select("client_name,registration").eq("id", id).eq("user_id", acesso.ownerId!).maybeSingle()
     const docx = criarZip(
       arquivosDocx(
         vertices.map((v) => ({ nome: v.codigo, este: v.este, norte: v.norte, azimuteDms: v.azimuteDms ?? "", distanciaM: Number(v.distancia ?? 0), confrontacao: v.confrontacao ?? "" })),

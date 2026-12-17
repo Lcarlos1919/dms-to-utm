@@ -1,0 +1,34 @@
+import { createAdminClient } from "@/lib/supabase/server"
+import { erroApi, identidadeApi } from "@/lib/api/projetos"
+import { criarSala, escritorioAtivo, minhaSala } from "@/lib/escritorio/servidor"
+import { z } from "zod"
+
+export const runtime = "nodejs"
+
+export async function GET() {
+  if (!escritorioAtivo()) return erroApi(404, "RECURSO_INDISPONIVEL", "Recurso ainda não disponível.")
+  const userId = await identidadeApi()
+  if (!userId) return erroApi(401, "NAO_AUTORIZADO", "Entre na sua conta.")
+  const atual = await minhaSala(userId)
+  if (!atual) return Response.json({ sala: null })
+  const dono = atual.membro.role === "owner" && atual.membro.status === "active"
+  if (atual.membro.status !== "active") return Response.json({ sala: { id: atual.sala.id, name: atual.sala.name }, minhaSituacao: "pending" })
+  const db = createAdminClient()
+  const [{ data: membros }, { data: eventos }] = await Promise.all([
+    db.from("org_members").select("id,user_id,role,status,can_view,can_edit,can_export,can_laudo,can_delete,clients").eq("org_id", atual.sala.id).neq("status", "removed"),
+    dono ? db.from("org_events").select("id,actor_id,action,project_id,created_at").eq("org_id", atual.sala.id).order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: [] }),
+  ])
+  return Response.json({ sala: { id: atual.sala.id, name: atual.sala.name }, eu: atual.membro, dono, membros: membros ?? [], eventos: eventos ?? [] })
+}
+
+const schema = z.object({ nome: z.string().trim().min(1).max(80) })
+export async function POST(request: Request) {
+  if (!escritorioAtivo()) return erroApi(404, "RECURSO_INDISPONIVEL", "Recurso ainda não disponível.")
+  const userId = await identidadeApi()
+  if (!userId) return erroApi(401, "NAO_AUTORIZADO", "Entre na sua conta.")
+  const body = schema.safeParse(await request.json().catch(() => null))
+  if (!body.success) return erroApi(400, "ENTRADA_INVALIDA", "Informe o nome da sala.")
+  const r = await criarSala(userId, body.data.nome)
+  if (!r.ok) return erroApi(409, "SALA", r.mensagem)
+  return Response.json({ sala: r.sala }, { status: 201 })
+}

@@ -1,10 +1,11 @@
 import { createAdminClient } from "@/lib/supabase/server"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
 import { getUsageStatus } from "@/lib/usage"
+import { escritorioAtivo, minhaSala, registrarEvento } from "@/lib/escritorio/servidor"
 import { z } from "zod"
 
 export const runtime = "nodejs"
-const schema = z.object({ nome: z.string().trim().min(1).max(120) })
+const schema = z.object({ nome: z.string().trim().min(1).max(120), naSala: z.boolean().optional() })
 
 export async function GET() {
   const userId = await identidadeApi()
@@ -27,9 +28,22 @@ export async function POST(request: Request) {
   const body = schema.safeParse(await request.json().catch(() => null))
   if (!body.success) return erroApi(400, "ENTRADA_INVALIDA", "Informe um nome válido para o projeto.")
 
+  // Projeto da sala: exige permissão de editar; a cota é a do dono da sala (compartilhada).
+  let orgId: string | null = null
+  let quotaUserId = userId
+  if (body.data.naSala) {
+    if (!escritorioAtivo()) return erroApi(404, "RECURSO_INDISPONIVEL", "Recurso ainda não disponível.")
+    const atual = await minhaSala(userId)
+    if (!atual || atual.membro.status !== "active" || (atual.membro.role !== "owner" && !(atual.membro.can_edit && atual.membro.can_view))) {
+      return erroApi(403, "PERMISSAO_NEGADA", "Você não pode criar projetos nesta sala.")
+    }
+    orgId = atual.sala.id
+    quotaUserId = atual.sala.owner_id
+  }
+
   let usage: Awaited<ReturnType<typeof getUsageStatus>>
   try {
-    usage = await getUsageStatus(userId)
+    usage = await getUsageStatus(quotaUserId)
   } catch {
     return erroApi(500, "ERRO_PERMISSAO", "Não foi possível verificar as permissões da conta.")
   }
@@ -53,8 +67,10 @@ export async function POST(request: Request) {
     name: body.data.nome,
     status: "draft",
     source_pdf_path: path,
+    ...(orgId ? { org_id: orgId } : {}),
   })
   if (error) return erroApi(500, "ERRO_BANCO", "Não foi possível criar o projeto.")
+  if (orgId) await registrarEvento(orgId, userId, "projeto.criado", id)
 
   return Response.json({ id, upload: { path, token: upload.token } }, { status: 201 })
 }
