@@ -161,15 +161,16 @@ function processarEntradaComPartes<T extends EntradaVertice & { vante: string }>
   if (partes.length > 1) {
     const escolhida = Math.min(Math.max(opcoes.parte ?? 1, 1), partes.length);
     const resultado = processarVertices(partes[escolhida - 1]!, opcoesFuso, avisosBase);
-    const resumo = partes
-      .map((p, i) => {
-        const r = processarVertices(p, opcoesFuso);
-        return `parte ${i + 1}: ${p.length} vértices${r.ok ? `, ${r.geometria.areaHa.toFixed(4).replace(".", ",")} ha` : ""}`;
-      })
+    const todas = partes.map((p) => processarVertices(p, opcoesFuso));
+    const resumo = todas
+      .map((r, i) => `parte ${i + 1}: ${partes[i]!.length} vértices${r.ok ? `, ${r.geometria.areaHa.toFixed(4).replace(".", ",")} ha` : ""}`)
       .join("; ");
+    const todasPartes = todas.every((r) => r.ok)
+      ? todas.map((r) => (r.ok ? { vertices: r.vertices, areaM2: r.geometria.areaM2, perimetroM: r.geometria.perimetroGradeM } : null)).filter((x): x is NonNullable<typeof x> => x !== null)
+      : undefined;
     return {
       ...resultado,
-      ...(resultado.ok ? { partes: { total: partes.length, escolhida } } : {}),
+      ...(resultado.ok ? { partes: { total: partes.length, escolhida }, ...(todasPartes ? { todasPartes } : {}) } : {}),
       avisos: [
         {
           codigo: "MEMORIAL_MULTIPARTE",

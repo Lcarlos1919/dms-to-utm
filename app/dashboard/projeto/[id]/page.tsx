@@ -206,11 +206,11 @@ export default async function ProjetoPage({
   const vertices = (rows ?? []).map(linhaParaVertice)
 
   // Memorial com várias partes: o motor registra "partes" no diagnóstico (sem coluna nova no banco).
-  let partes: { total: number; escolhida: number } | null = null
+  let partes: { total: number; escolhida: number; todas: boolean } | null = null
   const { data: diag } = await supabase.from("projects").select("diagnostico").eq("id", id).eq("user_id", userId).maybeSingle()
-  const eventos = (diag?.diagnostico as { eventos?: Array<{ etapa: string; dados?: { total?: number; escolhida?: number } }> } | null)?.eventos ?? []
+  const eventos = (diag?.diagnostico as { eventos?: Array<{ etapa: string; dados?: { total?: number; escolhida?: number; todas?: unknown[] } }> } | null)?.eventos ?? []
   const ev = [...eventos].reverse().find((e) => e.etapa === "partes")
-  if (ev?.dados?.total && ev.dados.total > 1) partes = { total: ev.dados.total, escolhida: ev.dados.escolhida ?? 1 }
+  if (ev?.dados?.total && ev.dados.total > 1) partes = { total: ev.dados.total, escolhida: ev.dados.escolhida ?? 1, todas: Array.isArray(ev.dados.todas) && ev.dados.todas.length === ev.dados.total }
 
   const ehPlanta = /planta do Sigef/i.test(project.error_message ?? "")
   const ehCroquiAprox = project.status === "ready" && project.error_code === CODIGO_CROQUI
@@ -282,6 +282,7 @@ export default async function ProjetoPage({
         initialClosureErrorM={project.closure_error_m === null ? null : Number(project.closure_error_m)}
         canExport={project.status === "ready"}
         podeLaudo={podeLaudo}
+        partes={partes}
       />
     </div>
   )

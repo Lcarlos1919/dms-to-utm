@@ -15,10 +15,11 @@ export async function baixarExportacao(
   projectId: string,
   format: ExportFormat,
   onError: (message: string | null) => void,
+  parte?: number | "todas",
 ): Promise<boolean> {
   onError(null)
   try {
-    const response = await fetch(`/api/projetos/${projectId}/exportar?formato=${format}`)
+    const response = await fetch(`/api/projetos/${projectId}/exportar?formato=${format}${parte ? `&parte=${parte}` : ""}`)
     if (!response.ok) {
       const body = await response.json().catch(() => null)
       onError(body?.erro?.mensagem ?? "Não foi possível exportar o arquivo.")
@@ -28,7 +29,7 @@ export async function baixarExportacao(
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
     link.href = url
-    link.download = fileNameFrom(response.headers.get("Content-Disposition"), `projeto.${format === "laudo" ? "pdf" : format === "shp" ? "zip" : format}`)
+    link.download = fileNameFrom(response.headers.get("Content-Disposition"), `projeto.${parte === "todas" || format === "shp" ? "zip" : format === "laudo" ? "pdf" : format}`)
     document.body.appendChild(link)
     link.click()
     link.remove()
@@ -46,21 +47,25 @@ export function ExportButton({
   disabled,
   disabledReason,
   onError,
+  parte,
 }: {
   projectId: string
   format: ExportFormat
   disabled?: boolean
   disabledReason?: string
   onError: (message: string | null) => void
+  /** Memorial com várias partes: número da parte ou "todas" (ZIP). */
+  parte?: number | "todas"
 }) {
   const [isLoading, setIsLoading] = useState(false)
   const label = format === "laudo" ? "Laudo PDF" : format === "docx" ? "Memorial DOCX" : format === "shp" ? "Shapefile" : format === "geojson" ? "GeoJSON" : `Exportar ${format.toUpperCase()}`
+  const sufixo = parte === "todas" ? " (todas, ZIP)" : parte ? ` (parte ${parte})` : ""
   const title = disabled ? disabledReason ?? "Processe o memorial antes de exportar." : undefined
 
   async function download() {
     setIsLoading(true)
     try {
-      await baixarExportacao(projectId, format, onError)
+      await baixarExportacao(projectId, format, onError, parte)
     } finally {
       setIsLoading(false)
     }
@@ -72,7 +77,7 @@ export function ExportButton({
         type="button"
         onClick={download}
         disabled={disabled || isLoading}
-        aria-label={label}
+        aria-label={`${label}${sufixo}`}
         className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-muted-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isLoading ? (
