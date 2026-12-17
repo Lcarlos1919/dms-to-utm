@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from "react"
 import { CamadasBase } from "@/components/dashboard/camadas-base"
+import { BaseLinhas } from "@/components/dashboard/base-linhas"
 import { CircleMarker, MapContainer, Polygon, Popup, Tooltip, ZoomControl, useMap } from "react-leaflet"
 import { latLngBounds, type LatLngTuple } from "leaflet"
 import { utmParaGeograficas, type Vertice } from "@/lib/topocad"
@@ -93,6 +94,7 @@ export function ProjectMap({ vertices, utmZone, hemisphere, datum }: ProjectMapP
         className="h-[420px] w-full bg-card"
       >
         <CamadasBase />
+        <BaseLinhas />
         <ZoomControl position="topright" />
         <MapBounds positions={positions} />
         {points.length >= 3 && (
