@@ -35,17 +35,26 @@ async function rasterizar(bytes: Uint8Array, perfil: (typeof PERFIS)[number], pr
   const pdfjs = await carregarPdfjs()
   const origem = await pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false, enableXfa: false }).promise
   try {
-    // Camada de texto presente? então não rasteriza (preservaria menos que o original).
-    const amostra = Math.min(origem.numPages, 3)
-    for (let n = 1; n <= amostra; n++) {
+    // Decide página a página: com texto selecionável mantém a página original (leitura exata);
+    // escaneada (sem texto) vira JPEG ~200 dpi. Assim PDFs mistos também encolhem.
+    const comTexto: boolean[] = []
+    for (let n = 1; n <= origem.numPages; n++) {
       const pagina = await origem.getPage(n)
       const texto = await pagina.getTextContent()
       const letras = texto.items.reduce((t, i) => t + ("str" in i ? i.str.trim().length : 0), 0)
-      if (letras > 80) return "tem-texto"
+      comTexto.push(letras > 80)
+      pagina.cleanup()
     }
+    if (comTexto.every(Boolean)) return "tem-texto"
+    const fonte = comTexto.some(Boolean) ? await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false }) : null
     const saida = await PDFDocument.create()
     for (let n = 1; n <= origem.numPages; n++) {
       progresso?.("compactando", (n - 1) / origem.numPages)
+      if (comTexto[n - 1] && fonte) {
+        const [copia] = await saida.copyPages(fonte, [n - 1])
+        saida.addPage(copia)
+        continue
+      }
       const pagina = await origem.getPage(n)
       const base = pagina.getViewport({ scale: 1 })
       let escala = perfil.dpi / 72
@@ -98,6 +107,16 @@ export async function prepararPdf(file: File, opts: { alvoMaximo?: number; progr
   } catch (e) {
     console.warn("compactação ignorada:", e)
     melhor = null
+  }
+
+  if (!melhor) {
+    // PDF só com texto: reotimização sem perda (object streams, objetos órfãos).
+    try {
+      const reotimizado = await (await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })).save({ useObjectStreams: true })
+      if (reotimizado.length < file.size * 0.9) melhor = reotimizado
+    } catch {
+      melhor = null
+    }
   }
 
   if (melhor && melhor.length < file.size * 0.85) {
