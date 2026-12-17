@@ -12,11 +12,12 @@ import { arquivosDocx } from "@/lib/export/memorial-docx"
 import { criarZip } from "@/lib/topocad/zip"
 import { gerarLaudoPdf } from "@/lib/laudo/pdf"
 import { azimuteDadosSchema } from "@/lib/azimute/tipos"
+import type { Vertice } from "@/lib/topocad/tipos"
 import { CODIGO_CROQUI } from "@/lib/vertix-core/croqui-aviso"
 
 export const runtime = "nodejs"
 
-export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
   const userId = await identidadeApi()
   if (!userId) return erroApi(401, "NAO_AUTORIZADO", "Entre na sua conta.")
 
@@ -47,6 +48,48 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     return erroApi(409, "PROJETO_NAO_PRONTO", "Processe o memorial antes de exportar.")
   }
 
+  // Memorial com várias partes: ?parte=N exporta a parte N; ?parte=todas devolve um ZIP com todas.
+  type ParteGuardada = { vertices: Vertice[]; areaM2: number; perimetroM: number }
+  const parteParam = new URL(request.url).searchParams.get("parte")
+  let parteSnapshot: ParteGuardada | null = null
+  let sufixoParte = ""
+  if (parteParam) {
+    const { data: diag } = await db.from("projects").select("diagnostico").eq("id", id).eq("user_id", userId).maybeSingle()
+    const eventos = (diag?.diagnostico as { eventos?: Array<{ etapa: string; dados?: { total?: number; escolhida?: number; todas?: ParteGuardada[] } }> } | null)?.eventos ?? []
+    const dadosPartes = [...eventos].reverse().find((e) => e.etapa === "partes")?.dados
+    const total = dadosPartes?.total ?? 1
+    const escolhida = dadosPartes?.escolhida ?? 1
+    const todas = dadosPartes?.todas
+    if (parteParam === "todas") {
+      if (total < 2) return erroApi(409, "SEM_PARTES", "Este projeto não tem várias partes.")
+      if (!todas || todas.length !== total) return erroApi(409, "PARTES_INDISPONIVEIS", "Reprocesse o memorial (escolha uma parte) para liberar o download de todas as partes.")
+      const arquivos: { nome: string; conteudo: Uint8Array }[] = []
+      for (let n = 1; n <= total; n++) {
+        const u = new URL(request.url)
+        u.searchParams.set("parte", String(n))
+        const r = await GET(new Request(u, { headers: request.headers }), { params })
+        if (!r.ok) return r
+        const nome = r.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? `parte-${n}.${formato}`
+        arquivos.push({ nome, conteudo: new Uint8Array(await r.arrayBuffer()) })
+      }
+      return new Response(new Uint8Array(criarZip(arquivos)), {
+        headers: { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${nomeArquivo(`${projeto.name}-todas-as-partes-${formato}`, "zip")}"` },
+      })
+    }
+    const n = Number(parteParam)
+    if (!Number.isInteger(n) || n < 1 || n > total) return erroApi(400, "PARTE_INVALIDA", "Parte inexistente neste memorial.")
+    if (total > 1) sufixoParte = ` parte ${n}`
+    if (n !== escolhida) {
+      parteSnapshot = todas?.[n - 1] ?? null
+      if (!parteSnapshot) return erroApi(409, "PARTES_INDISPONIVEIS", "Reprocesse o memorial (escolha uma parte) para liberar o download desta parte.")
+    }
+  }
+  if (sufixoParte) projeto.name = `${projeto.name}${sufixoParte}`
+  if (parteSnapshot) {
+    projeto.area_m2 = parteSnapshot.areaM2
+    projeto.perimeter_m = parteSnapshot.perimetroM
+  }
+
   // Croqui aproximado (planta do Sigef): o aviso vai no nome do projeto, que entra no arquivo e nos metadados de todos os formatos.
   if (projeto.error_code === CODIGO_CROQUI) projeto.name = `${projeto.name} (croqui aproximado)`
 
@@ -61,7 +104,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     .select("project_id,seq,code,lon_dms,lat_dms,lon_dec,lat_dec,altitude_m,vante_code,azimuth_dms,distance_m,confrontacao,easting,northing,edited")
     .eq("project_id", id)
     .order("seq")
-  const vertices = (rows ?? []).map(linhaParaVertice)
+  const vertices = parteSnapshot ? parteSnapshot.vertices : (rows ?? []).map(linhaParaVertice)
 
   if (formato === "laudo") {
     if (verticesError || vertices.length < 3) return erroApi(409, "VERTICES_INSUFICIENTES", "O projeto precisa de pelo menos três vértices para o laudo.")

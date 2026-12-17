@@ -181,7 +181,7 @@ export async function processMemorial(projectId: string, userId: string, opcoes:
     )
 
     if (result.ok && result.partes) {
-      registrar(diagnostico, "partes", "info", `Memorial com ${result.partes.total} partes; processada a ${result.partes.escolhida}.`, { ...result.partes })
+      registrar(diagnostico, "partes", "info", `Memorial com ${result.partes.total} partes; processada a ${result.partes.escolhida}.`, { ...result.partes, ...(result.todasPartes ? { todas: result.todasPartes } : {}) })
     }
 
     // Sem coordenadas, mas com azimutes e distâncias: é um memorial por azimute.

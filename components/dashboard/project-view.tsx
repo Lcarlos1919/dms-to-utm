@@ -62,6 +62,7 @@ export function ProjectView({
   initialClosureErrorM = null,
   canExport = true,
   podeLaudo = false,
+  partes = null,
 }: {
   projectId: string
   initialVertices: Vertex[]
@@ -73,7 +74,11 @@ export function ProjectView({
   canExport?: boolean
   /** Plano Max: libera o laudo de conferência em PDF. */
   podeLaudo?: boolean
+  /** Memorial com várias partes; `todas` indica que as demais partes estão guardadas para exportar. */
+  partes?: { total: number; escolhida: number; todas: boolean } | null
 }) {
+  const [alvo, setAlvo] = useState<number | "todas">(partes?.escolhida ?? 1)
+  const parteExport = partes ? alvo : undefined
   const [vertices, setVertices] = useState(initialVertices)
   const [exportError, setExportError] = useState<string | null>(null)
   const datum = displayDatum(initialDatum)
@@ -185,15 +190,33 @@ export function ProjectView({
           <TabsTrigger value="mapa">Mapa</TabsTrigger>
         </TabsList>
         <div className="flex flex-wrap items-center gap-2">
-          <ExportButton projectId={projectId} format="xlsx" disabled={!canExport} onError={setExportError} />
-          <ExportButton projectId={projectId} format="dxf" disabled={!canExport} onError={setExportError} />
+        {partes && (
+          <div className="flex w-full flex-wrap items-center gap-2 text-sm" role="group" aria-label="Partes a exportar">
+            <span className="text-muted-foreground">Baixar:</span>
+            {Array.from({ length: partes.total }, (_, i) => i + 1).map((n) => (
+              <button key={n} type="button" aria-pressed={alvo === n} disabled={n !== partes.escolhida && !partes.todas}
+                title={n !== partes.escolhida && !partes.todas ? "Reprocese escolhendo uma parte para liberar as demais." : undefined}
+                onClick={() => setAlvo(n)}
+                className={`rounded-full border px-3 py-1 disabled:cursor-not-allowed disabled:opacity-50 ${alvo === n ? "border-lime-400 bg-lime-400/10 text-foreground" : "border-border text-muted-foreground hover:bg-accent"}`}>
+                Parte {n}
+              </button>
+            ))}
+            <button type="button" aria-pressed={alvo === "todas"} disabled={!partes.todas} onClick={() => setAlvo("todas")}
+              title={!partes.todas ? "Reprocese escolhendo uma parte para liberar todas." : undefined}
+              className={`rounded-full border px-3 py-1 disabled:cursor-not-allowed disabled:opacity-50 ${alvo === "todas" ? "border-lime-400 bg-lime-400/10 text-foreground" : "border-border text-muted-foreground hover:bg-accent"}`}>
+              Todas (ZIP)
+            </button>
+          </div>
+        )}
+          <ExportButton parte={parteExport} projectId={projectId} format="xlsx" disabled={!canExport} onError={setExportError} />
+          <ExportButton parte={parteExport} projectId={projectId} format="dxf" disabled={!canExport} onError={setExportError} />
           {podeLaudo ? (
             <>
-              <ExportButton projectId={projectId} format="laudo" disabled={!canExport} onError={setExportError} />
-              <ExportButton projectId={projectId} format="shp" disabled={!canExport} onError={setExportError} />
-              <ExportButton projectId={projectId} format="geojson" disabled={!canExport} onError={setExportError} />
-              <ExportButton projectId={projectId} format="csv" disabled={!canExport} onError={setExportError} />
-              <ExportButton projectId={projectId} format="docx" disabled={!canExport} onError={setExportError} />
+              <ExportButton parte={parteExport} projectId={projectId} format="laudo" disabled={!canExport} onError={setExportError} />
+              <ExportButton parte={parteExport} projectId={projectId} format="shp" disabled={!canExport} onError={setExportError} />
+              <ExportButton parte={parteExport} projectId={projectId} format="geojson" disabled={!canExport} onError={setExportError} />
+              <ExportButton parte={parteExport} projectId={projectId} format="csv" disabled={!canExport} onError={setExportError} />
+              <ExportButton parte={parteExport} projectId={projectId} format="docx" disabled={!canExport} onError={setExportError} />
             </>
           ) : (
             <a href="/dashboard/planos" className="inline-flex items-center gap-2 rounded-full border border-dashed border-border px-4 py-2 text-sm text-muted-foreground hover:bg-accent">
@@ -201,6 +224,7 @@ export function ProjectView({
             </a>
           )}
           <ExportButton
+            parte={parteExport}
             projectId={projectId}
             format="kml"
             disabled={!canExport || !kmlCrs.ok}
