@@ -13,6 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
 import { createProject } from "@/app/dashboard/novo/actions"
 import { useSupabase } from "@/lib/supabase/client"
+import { prepararPdf } from "@/lib/pdf/compactar"
 
 const MAX_SIZE = 50 * 1024 * 1024
 /** Envio pela Server Action (coordenadas): teto do corpo da função na Vercel. */
@@ -148,9 +149,10 @@ export function UploadDropzone({
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [limitReached, setLimitReached] = useState(false)
 
-  const busy = stage === "creating" || stage === "uploading" || stage === "verifying" || stage === "done"
+  const [preparando, setPreparando] = useState<string | null>(null)
+  const busy = preparando !== null || stage === "creating" || stage === "uploading" || stage === "verifying" || stage === "done"
 
-  function selectPdf(selected: File | undefined, target: UploadTarget) {
+  async function selectPdf(selected: File | undefined, target: UploadTarget) {
     setError(null)
     setSuccessMessage(null)
     setLimitReached(false)
@@ -174,11 +176,26 @@ export function UploadDropzone({
       return
     }
 
+    setPreparando("Verificando segurança do arquivo...")
+    const preparado = await prepararPdf(selected, {
+      alvoMaximo: target === "memorial" && memorialType === "coordenadas" ? LIMITE_ENVIO_DIRETO : undefined,
+      progresso: (etapa, fracao) =>
+        setPreparando(etapa === "verificando" ? "Verificando segurança do arquivo..." : `Compactando o PDF... ${Math.round((fracao ?? 0) * 100)}%`),
+    }).catch(() => ({ ok: false as const, erro: "Não foi possível verificar o arquivo. Tente de novo." }))
+    setPreparando(null)
+    if (!preparado.ok) {
+      setError(preparado.erro)
+      return
+    }
+    if (preparado.compactado) {
+      setSuccessMessage(`Arquivo verificado e compactado: ${(preparado.tamanhoOriginal / 1024 / 1024).toFixed(1)} MB → ${(preparado.file.size / 1024 / 1024).toFixed(1)} MB.`)
+    }
+
     if (target === "memorial") {
-      setMemorialFile(selected)
+      setMemorialFile(preparado.file)
       if (!name) setName(selected.name.replace(/\.pdf$/i, ""))
     } else {
-      setPlantaFile(selected)
+      setPlantaFile(preparado.file)
     }
   }
 
@@ -470,6 +487,7 @@ export function UploadDropzone({
         </p>
       )}
 
+      {preparando && <p role="status" aria-live="polite" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden="true" />{preparando}</p>}
       {successMessage && <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{successMessage}</p>}
 
       <button

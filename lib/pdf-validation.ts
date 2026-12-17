@@ -1,5 +1,7 @@
 import "server-only"
 
+import { mensagemSeguranca, verificarPdf } from "@/lib/pdf/seguranca"
+
 export const MAX_PDF_SIZE = 50 * 1024 * 1024
 
 type PdfBlobValidationResult =
@@ -36,6 +38,9 @@ export async function validatePdfBlob(blob: Blob, fileName: string): Promise<Pdf
   if (String.fromCharCode(...magic) !== "%PDF") {
     return { ok: false, error: "O conteúdo do arquivo não é um PDF válido." }
   }
+
+  const seguranca = await verificarPdf(new Uint8Array(await blob.arrayBuffer()))
+  if (!seguranca.ok) return { ok: false, error: mensagemSeguranca(seguranca.motivos) }
 
   return { ok: true, sanitizedFileName, size: blob.size }
 }
