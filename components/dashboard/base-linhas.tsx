@@ -3,16 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { GeoJSON, useMap, useMapEvents } from "react-leaflet"
 
+import { rotuloFonte, type FonteBase } from "@/lib/vertix-core/base-uf"
+
 const ZOOM_MINIMO = 13
 
 type Feicao = { properties?: { id?: string } | null }
-type Dados = { type: "FeatureCollection"; features: Feicao[]; truncado?: boolean }
+type Dados = { type: "FeatureCollection"; features: Feicao[]; truncado?: boolean; fonte?: FonteBase }
 
 /** Linhas (contornos) dos lotes da base fundiária (SIGLO/SIGEF no Supabase) na área visível. Só contorno, sem preenchimento. */
 export function BaseLinhas() {
   const map = useMap()
   const [ligado, setLigado] = useState(true)
   const [dados, setDados] = useState<Dados | null>(null)
+  const [fonteAtual, setFonteAtual] = useState<FonteBase>("siglo")
   const [aviso, setAviso] = useState<string | null>(null)
   const [zoom, setZoom] = useState(map.getZoom())
   const ctrl = useRef<AbortController | null>(null)
@@ -29,7 +32,8 @@ export function BaseLinhas() {
       if (!r.ok) { setDados(null); setAviso("Base indisponível."); return }
       const j = (await r.json()) as Dados
       setDados(j)
-      setAviso(j.features.length === 0 ? "Sem lotes da base nesta área." : j.truncado ? "Muitos lotes: aproxime o mapa." : null)
+      if (j.fonte) setFonteAtual(j.fonte)
+      setAviso(j.features.length === 0 ? j.fonte === "sigef" ? "Sem parcelas SIGEF nesta área." : "Sem lotes da base nesta área." : j.truncado ? "Muitos lotes: aproxime o mapa." : null)
     } catch (e) {
       if ((e as Error).name !== "AbortError") setAviso("Base indisponível.")
     }
@@ -45,7 +49,7 @@ export function BaseLinhas() {
         <div className="leaflet-control mb-2 ml-2 rounded-md border border-border bg-card/95 px-2 py-1 text-xs shadow" style={{ pointerEvents: "auto" }}>
           <label className="flex cursor-pointer items-center gap-1.5">
             <input type="checkbox" checked={ligado} onChange={(e) => setLigado(e.target.checked)} />
-            Linhas da base (SIGLO/SIGEF)
+            {rotuloFonte(dados?.fonte ?? fonteAtual)}
           </label>
           {ligado && zoom < ZOOM_MINIMO && <p className="text-muted-foreground">Aproxime o mapa para ver.</p>}
           {ligado && zoom >= ZOOM_MINIMO && aviso && <p className="text-muted-foreground">{aviso}</p>}

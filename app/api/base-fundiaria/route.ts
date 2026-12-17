@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
 import { createAdminClient } from "@/lib/supabase/server"
+import { chaveCaixa, fonteDaCaixa, urlSigefNacional } from "@/lib/vertix-core/base-uf"
 
 export const runtime = "nodejs"
 
@@ -27,6 +28,10 @@ export async function GET(request: Request) {
     return erroApi(400, "AREA_GRANDE", "Aproxime o mapa para ver a base.")
   }
 
+  const caixa = { minLon, minLat, maxLon, maxLat }
+  const fonte = fonteDaCaixa(caixa)
+  if (fonte === "sigef") return sigefNacional(caixa)
+
   const { data, error } = await createAdminClient()
     .from("fundiario_lotes")
     .select("source_id,nome_imovel,gleba,lote,geom")
@@ -41,5 +46,32 @@ export async function GET(request: Request) {
     properties: { id: r.source_id, nome: r.nome_imovel, gleba: r.gleba, lote: r.lote },
     geometry: r.geom,
   }))
-  return Response.json({ type: "FeatureCollection", features, truncado }, { headers: { "Cache-Control": "private, max-age=300" } })
+  return Response.json({ type: "FeatureCollection", features, truncado, fonte }, { headers: { "Cache-Control": "private, max-age=300" } })
+}
+
+// SIGEF nacional (WFS do Geoportal INCRA) sob demanda por caixa, com cache em memória por instância.
+const CACHE_MS = 10 * 60 * 1000
+const cache = new Map<string, { em: number; corpo: unknown }>()
+
+async function sigefNacional(caixa: z.infer<typeof bboxSchema>) {
+  const chave = chaveCaixa(caixa)
+  const hit = cache.get(chave)
+  if (hit && Date.now() - hit.em < CACHE_MS) return Response.json(hit.corpo, { headers: { "Cache-Control": "private, max-age=300" } })
+  try {
+    const r = await fetch(urlSigefNacional(caixa, MAX_FEICOES), { signal: AbortSignal.timeout(10000), headers: { Accept: "application/json" } })
+    if (!r.ok) return erroApi(502, "BASE_INDISPONIVEL", "O SIGEF (INCRA) não respondeu agora. Tente de novo em instantes.")
+    const js = (await r.json()) as { features?: { id?: string; geometry?: unknown; properties?: Record<string, unknown> }[] }
+    const todas = (js.features ?? []).filter((f) => f.geometry)
+    const features = todas.slice(0, MAX_FEICOES).map((f) => ({
+      type: "Feature" as const,
+      properties: { id: f.id ?? String(f.properties?.parcela_codigo ?? ""), nome: f.properties?.nome_area ?? null, gleba: null, lote: null },
+      geometry: f.geometry,
+    }))
+    const corpo = { type: "FeatureCollection", features, truncado: todas.length > MAX_FEICOES, fonte: "sigef" }
+    if (cache.size > 200) cache.clear()
+    cache.set(chave, { em: Date.now(), corpo })
+    return Response.json(corpo, { headers: { "Cache-Control": "private, max-age=300" } })
+  } catch {
+    return erroApi(502, "BASE_INDISPONIVEL", "O SIGEF (INCRA) não respondeu agora. Tente de novo em instantes.")
+  }
 }
