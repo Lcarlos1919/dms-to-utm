@@ -5,6 +5,8 @@ import { verticesDeProsaUtm } from "./prosa-utm";
 import { reconstruirLinhas } from "./texto";
 import { textoEmColunas } from "./colunas";
 import { fusoProvavelUtm } from "./fuso-provavel";
+import { conferirTotais, correlacionarUtm } from "./correlacao";
+import { coordenadasUtmDoTexto } from "./prosa-utm";
 import { arredondar3, descobrirEpsgUtm, fusoUtm, geograficasParaUtm, montarCrs } from "./utm";
 import { calcularGeometria } from "./geometria";
 import { distanciaGeodesica } from "./geodesia";
@@ -227,14 +229,31 @@ export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): Resulta
         });
       }
     }
-    const utm = verticesDeProsaUtm(texto, fusoUtm, opcoesFuso.hemisferioDeclarado);
+    // Correlação: confere distância/azimute escritos e a sequência dos marcos com as coordenadas (e repara dígito mal lido).
+    const correl = correlacionarUtm(texto, coordenadasUtmDoTexto(texto));
+    const r = correl.relatorio;
+    if (r.reparos.length) {
+      avisosFuso.push({ codigo: "CORRELACAO_REPARO", mensagem: `${r.reparos.length} coordenada(s) corrigida(s) pela distância e azimute dos lados vizinhos: ${r.reparos.map((x) => `${x.codigo} (N ${x.antes.norte}→${x.depois.norte}, E ${x.antes.este}→${x.depois.este})`).join("; ")}. Confira com o original.` });
+    }
+    if (r.divergentes.length) {
+      avisosFuso.push({ codigo: "CORRELACAO_DIVERGENTE", mensagem: `${r.divergentes.length} de ${r.lados} lados não batem entre coordenadas e distância/azimute escritos (${r.divergentes.slice(0, 5).map((d) => `${d.de}→${d.para}: escrito ${d.distEscrita} m, calculado ${d.distCalculada} m`).join("; ")}${r.divergentes.length > 5 ? "; ..." : ""}). Possível erro de leitura ou do próprio memorial.` });
+    }
+    if (r.lacunas.length) {
+      avisosFuso.push({ codigo: "SEQUENCIA_MARCOS_LACUNA", mensagem: `Faltam marcos na sequência: ${r.lacunas.slice(0, 8).join(", ")}${r.lacunas.length > 8 ? "..." : ""}. Parte do texto pode não ter sido lida.` });
+    }
+    const utm = verticesDeProsaUtm(texto, fusoUtm, opcoesFuso.hemisferioDeclarado, correl.partes);
     if (utm.length) {
-      return processarEntradaComPartes(utm, opcoes, opcoesFuso, [
+      const res = processarEntradaComPartes(utm, opcoes, opcoesFuso, [
         ...parametros.avisos,
         ...avisos,
         ...avisosFuso,
         { codigo: "COORDENADAS_UTM_LIDAS", mensagem: "Coordenadas UTM lidas do texto do memorial e convertidas para o sistema geográfico. Confira com o original." },
       ]);
+      if (res.ok) {
+        const msgs = conferirTotais(texto, { areaHa: res.geometria.areaHa, perimetroM: res.geometria.perimetroGradeM, fechado: res.geometria.poligonoFechado });
+        if (msgs.length) return { ...res, avisos: [...res.avisos, { codigo: "CORRELACAO_DIVERGENTE", mensagem: `Totais do memorial não batem com as coordenadas: ${msgs.join("; ")}.` }] };
+      }
+      return res;
     }
   }
   return processarEntradaComPartes(vertices, opcoes, opcoesFuso, [...parametros.avisos, ...avisos]);

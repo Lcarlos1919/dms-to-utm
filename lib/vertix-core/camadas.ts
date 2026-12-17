@@ -14,6 +14,7 @@ import { conferirPoligonal } from './tabela';
 import { corrigirDistancias, textoCorrecao } from './correcao';
 import { distanciaAzimute, extrairCoordenadasTexto } from './coordenadas-texto';
 import { normalizarOcr } from './ocr-normalizar';
+import { correlacionar, type Correlacao } from './correlacao';
 import type { MemorialLido } from './memorial';
 
 export type FormatoMemorial =
@@ -37,6 +38,8 @@ export interface DiagnosticoLeitura {
   camadas: CamadaRegistro[];
   /** Correções que as coordenadas + o perímetro justificam (a leitura em si continua fiel ao documento). */
   reparos?: string[];
+  /** C3b: cruzamento entre os pontos de referência do documento (pontuação, conflitos e reparos sugeridos). */
+  correlacao?: Correlacao;
 }
 
 const sem = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
@@ -125,7 +128,9 @@ export function refinarLeitura(textoBruto: string, lido: MemorialLido): Memorial
   if (!lido.segmentos.length) {
     const nCoord = Object.keys(lido.coordenadas ?? {}).length;
     if (cls.formato === 'sem_geometria' && nCoord < 3) lido.avisos.push('Este documento não traz azimutes, distâncias nem coordenadas de vértices: não há geometria para desenhar. Envie o memorial com a descrição do perímetro.');
-    lido.leitura = { formato: cls.formato, datumDeclarado: cls.datum, confianca: 'baixa', motivos: ['nenhum lado reconhecido'], camadas };
+    const corr0 = correlacionar(textoBruto, lido, cls.formato, cls.datum);
+    camadas.push({ camada: 'C3b', nome: 'Correlação entre pontos de referência', resultado: 'usada', detalhe: `pontuação ${corr0.pontuacao}, ${corr0.conflitos} conflito(s)` });
+    lido.leitura = { formato: cls.formato, datumDeclarado: cls.datum, confianca: 'baixa', motivos: ['nenhum lado reconhecido'], camadas, correlacao: corr0 };
     return lido;
   }
 
@@ -170,6 +175,12 @@ export function refinarLeitura(textoBruto: string, lido: MemorialLido): Memorial
     } else confianca = garantias.length ? 'alta' : 'media';
     if (!garantias.length) motivos.push('sem PER, área ou coordenadas para confirmar a leitura');
   }
-  lido.leitura = { formato: cls.formato, datumDeclarado: cls.datum, confianca, motivos, camadas, reparos };
+  // C3b: correlação entre todos os pontos de referência. Conflito decisivo tira a confiança "alta"; nunca sobe a confiança.
+  const corr = correlacionar(textoBruto, lido, cls.formato, cls.datum);
+  const decisivos = corr.cruzamentos.filter((c) => c.estado === 'conflito' && c.peso >= 2);
+  if (confianca === 'alta' && decisivos.length) { confianca = 'media'; motivos.push(`correlação: ${decisivos[0].detalhe}`); }
+  for (const c of corr.cruzamentos) if (c.estado === 'conflito' && c.reparo && !lido.avisos.includes(c.reparo)) lido.avisos.push(`Correlação: ${c.detalhe}. ${c.reparo}.`);
+  camadas.push({ camada: 'C3b', nome: 'Correlação entre pontos de referência', resultado: corr.conflitos ? 'sem_efeito' : 'usada', detalhe: `pontuação ${corr.pontuacao}/100, ${corr.cruzamentos.filter((c) => c.estado !== 'ausente').length} cruzamento(s), ${corr.conflitos} conflito(s)` });
+  lido.leitura = { formato: cls.formato, datumDeclarado: cls.datum, confianca, motivos, camadas, reparos, correlacao: corr };
   return lido;
 }

@@ -24,6 +24,9 @@ export type CodigoAviso =
   | "COORDENADAS_UTM_LIDAS"
   | "COLUNAS_REORDENADAS"
   | "LEITURA_PARCIAL"
+  | "CORRELACAO_DIVERGENTE"
+  | "CORRELACAO_REPARO"
+  | "SEQUENCIA_MARCOS_LACUNA"
   | "FUSO_ASSUMIDO";
 
 export interface Aviso {

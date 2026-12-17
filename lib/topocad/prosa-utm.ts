@@ -73,9 +73,10 @@ export function verticesDeProsaUtm(
   texto: string,
   fuso: number | undefined,
   hemisferio: "S" | "N" | undefined,
+  partesPreparadas?: ParteUtm[][],
 ): (EntradaVertice & { vante: string })[] {
   if (!fuso) return [];
-  const partes = coordenadasUtmDoTexto(texto);
+  const partes = partesPreparadas ?? coordenadasUtmDoTexto(texto);
   if (partes.length === 0) return [];
   const multiplas = partes.length > 1;
   const saida: (EntradaVertice & { vante: string })[] = [];
