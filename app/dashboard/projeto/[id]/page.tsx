@@ -142,6 +142,7 @@ export default async function ProjetoPage({
             <p role="alert" className="text-sm text-red-400">Não foi possível carregar os vértices: {erroVertices.message}</p>
           ) : (
             <ProjectView
+              key={`${project.id}-${project.updated_at}-${project.status}-${project.datum}-${project.utm_zone}-${(linhas ?? []).length}-${(linhas ?? []).reduce((t, l) => t + Number(l.easting ?? 0) + Number(l.northing ?? 0), 0)}`}
               projectId={project.id}
               initialVertices={(linhas ?? []).map(linhaParaVertice)}
               initialZone={project.utm_zone}
@@ -271,6 +272,7 @@ export default async function ProjetoPage({
       {podeLaudo && pasta && <ProjetoPasta projectId={project.id} cliente={pasta.client_name ?? ""} matricula={pasta.registration ?? ""} />}
       {partes && <ParteSeletor projectId={project.id} total={partes.total} escolhida={partes.escolhida} />}
       <ProjectView
+        key={`${project.id}-${project.updated_at}-${project.status}-${project.datum}-${project.utm_zone}-${(rows ?? []).length}-${(rows ?? []).reduce((t, r) => t + Number(r.easting ?? 0) + Number(r.northing ?? 0), 0)}`}
         projectId={project.id}
         initialVertices={vertices}
         initialZone={project.utm_zone}
