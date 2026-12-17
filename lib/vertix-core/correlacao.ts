@@ -37,7 +37,7 @@ const br = (s: string) => Number(s.replace(/\./g, '').replace(',', '.'));
 const f2 = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Caixa aproximada de cada UF (lonMin, lonMax, latMin, latMax) com folga; serve só para flagrar vértice em outro estado. */
-const CAIXA_UF: Record<string, [number, number, number, number]> = {
+export const CAIXA_UF: Record<string, [number, number, number, number]> = {
   AC: [-74.0, -66.6, -11.2, -7.1], AL: [-38.3, -35.1, -10.6, -8.8], AP: [-54.9, -49.8, -1.3, 4.5], AM: [-73.9, -56.0, -9.9, 2.3],
   BA: [-46.7, -37.3, -18.4, -8.5], CE: [-41.5, -37.2, -7.9, -2.7], DF: [-48.3, -47.3, -16.1, -15.5], ES: [-41.9, -39.6, -21.4, -17.8],
   GO: [-53.3, -45.9, -19.6, -12.3], MA: [-48.8, -41.7, -10.3, -1.0], MT: [-61.7, -50.1, -18.1, -7.3], MS: [-58.2, -50.9, -24.1, -17.1],

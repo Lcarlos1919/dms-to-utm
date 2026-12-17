@@ -28,7 +28,8 @@ export type CodigoAviso =
   | "CORRELACAO_REPARO"
   | "SEQUENCIA_MARCOS_LACUNA"
   | "FUSO_ASSUMIDO"
-  | "DATUM_CONVERTIDO";
+  | "DATUM_CONVERTIDO"
+  | "FUSO_FORA_DA_UF";
 
 export interface Aviso {
   codigo: CodigoAviso;

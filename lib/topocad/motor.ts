@@ -5,6 +5,8 @@ import { verticesDeProsaUtm } from "./prosa-utm";
 import { reconstruirLinhas } from "./texto";
 import { textoEmColunas } from "./colunas";
 import { fusoProvavelUtm } from "./fuso-provavel";
+import { ufsCitadas } from "../vertix-core/municipios";
+import { CAIXA_UF } from "../vertix-core/correlacao";
 import { conferirTotais, correlacionarUtm } from "./correlacao";
 import { coordenadasUtmDoTexto } from "./prosa-utm";
 import { arredondar3, descobrirEpsgUtm, fusoUtm, geograficasParaUtm, montarCrs } from "./utm";
@@ -267,6 +269,15 @@ export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): Resulta
         const volta = ult && prim ? Math.hypot(ult.este - prim.este, ult.norte - prim.norte) : 0;
         if (vs.length >= 10 && mediana > 0 && volta > 1000 && volta > 15 * mediana && !res.partes) {
           res.avisos.push({ codigo: "LEITURA_PARCIAL", mensagem: `O último marco lido (${ult!.codigo}) está a ${Math.round(volta).toLocaleString("pt-BR")} m do primeiro (${prim!.codigo}), muito mais que o espaçamento típico (${Math.round(mediana)} m): o memorial parece continuar em outra página. O polígono foi fechado só para exibição; envie o memorial completo.` });
+        }
+        // Correlação UF/município citado × posição: o fuso (declarado ou assumido) tem de pôr o memorial dentro da UF indicada pelo texto.
+        const uf = ufsCitadas(texto)[0];
+        const caixa = uf && uf.peso >= 3 ? CAIXA_UF[uf.uf] : undefined;
+        if (caixa && prim) {
+          const { lon, lat } = prim;
+          if (lon < caixa[0] - 0.15 || lon > caixa[1] + 0.15 || lat < caixa[2] - 0.15 || lat > caixa[3] + 0.15) {
+            res.avisos.push({ codigo: "FUSO_FORA_DA_UF", mensagem: `As coordenadas, no fuso ${res.crs.fuso}S, caem fora de ${uf!.uf} (${uf!.pistas.join("; ")}). Confira o fuso e o datum do memorial.` });
+          }
         }
         const msgs = res.partes ? [] : conferirTotais(texto, { areaHa: res.geometria.areaHa, perimetroM: res.geometria.perimetroGradeM, fechado: res.geometria.poligonoFechado });
         if (msgs.length) return { ...res, avisos: [...res.avisos, { codigo: "CORRELACAO_DIVERGENTE", mensagem: `Totais do memorial não batem com as coordenadas: ${msgs.join("; ")}.` }] };
