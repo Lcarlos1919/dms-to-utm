@@ -21,7 +21,10 @@ export type CodigoAviso =
   | "DATUM_NAO_IDENTIFICADO"
   | "FUSO_DECLARADO_DIFERENTE"
   | "DATUM_MISTO"
-  | "COORDENADAS_UTM_LIDAS";
+  | "COORDENADAS_UTM_LIDAS"
+  | "COLUNAS_REORDENADAS"
+  | "LEITURA_PARCIAL"
+  | "FUSO_ASSUMIDO";
 
 export interface Aviso {
   codigo: CodigoAviso;

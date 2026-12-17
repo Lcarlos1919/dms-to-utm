@@ -6,7 +6,7 @@ import { registrarUso, verificarCota } from "@/lib/plano"
 import { type CategoriaMemorial } from "@/lib/vertix-core/plano"
 import { mensagemParaUsuario } from "@/lib/vertix-core/mensagens"
 import { ErroApp, extrairItensComOcr } from "@/lib/pdf/extrair-itens"
-import { processarPaginas, processarVertices, reconstruirLinhas, type ResultadoMotor } from "@/lib/topocad"
+import { processarPaginas, processarVertices, reconstruirLinhas, textoEmColunas, type ResultadoMotor } from "@/lib/topocad"
 import { processarAzimute, type EtapaAzimute } from "@/lib/azimute/processar"
 import { lerMemorial } from "@/lib/vertix-core/memorial"
 import { ehPlantaSigef, lerRodapePlanta } from "@/lib/vertix-core/planta"
@@ -186,7 +186,9 @@ export async function processMemorial(projectId: string, userId: string, opcoes:
 
     // Sem coordenadas, mas com azimutes e distâncias: é um memorial por azimute.
     if (!result.ok && result.erro.codigo === "NENHUM_VERTICE") {
-      const texto = pages.map((p) => reconstruirLinhas(p).join("\n")).join("\n")
+      // documento em colunas (Diário Oficial): lê coluna por coluna, senão as frases se misturam
+      const emColunas = textoEmColunas(pages)
+      const texto = emColunas.colunas > 1 ? emColunas.texto : pages.map((p) => reconstruirLinhas(p).join("\n")).join("\n")
       const leituraAzimute = lerMemorial(texto)
       const segmentosLidos = leituraAzimute.segmentos.length
       const cotaAzimuteDeteccao = segmentosLidos >= 3 ? await verificarCota(userId, "azimute", projectId) : null

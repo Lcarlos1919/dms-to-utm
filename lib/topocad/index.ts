@@ -8,3 +8,4 @@ export * from "./geometria";
 export * from "./motor";
 export { gerarDxf } from "./exportar";
 export * from "./xlsx";
+export * from "./colunas";
