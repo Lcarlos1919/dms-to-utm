@@ -67,7 +67,7 @@ export function ConferenciaTela({ vertices }: { vertices: Vertice[] }) {
       </div>
 
       <DashboardCard>
-        <div className="max-h-[28rem] overflow-auto [&_[data-slot=table-container]]:overflow-visible">
+        <div data-lenis-prevent className="max-h-[28rem] overflow-auto overscroll-contain [&_[data-slot=table-container]]:overflow-visible">
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">

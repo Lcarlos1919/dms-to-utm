@@ -98,7 +98,7 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
           )}
           <details className="mt-3" open>
             <summary className="cursor-pointer text-sm text-muted-foreground">JSON completo</summary>
-            <pre className="mt-2 max-h-[560px] overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
+            <pre data-lenis-prevent className="mt-2 max-h-[560px] overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
               {JSON.stringify(
                 {
                   projectId: project.id,

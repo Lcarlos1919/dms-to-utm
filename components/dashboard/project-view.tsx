@@ -257,7 +257,7 @@ export function ProjectView({
 
       <TabsContent value="dados" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px]">
         <DashboardCard>
-          <div className="max-h-[28rem] w-full overflow-auto [&_[data-slot=table-container]]:overflow-visible">
+          <div data-lenis-prevent className="max-h-[28rem] w-full overflow-auto overscroll-contain [&_[data-slot=table-container]]:overflow-visible">
             {vertices.length === 0 ? (
               <p className="p-10 text-center text-sm text-muted-foreground">
                 Os vértices aparecerão aqui assim que o memorial for processado.
