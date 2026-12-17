@@ -7,6 +7,7 @@ import { saveProjectVertices } from "@/app/dashboard/novo/actions"
 import { DashboardCard } from "@/components/dashboard/dashboard-card"
 import { ProjectAlerts } from "@/components/dashboard/project-alerts"
 import { ExportButton } from "@/components/dashboard/export-button"
+import { ConferenciaTela } from "@/components/dashboard/conferencia-tela"
 import { AbrirNoMapa } from "@/components/dashboard/abrir-no-mapa"
 import { displayDatum } from "@/lib/project-status"
 import { resolveKmlCrs } from "@/lib/export/kml-availability"
@@ -187,6 +188,7 @@ export function ProjectView({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <TabsList className="bg-card">
           <TabsTrigger value="dados">Dados</TabsTrigger>
+          <TabsTrigger value="conferencia">Conferência</TabsTrigger>
           <TabsTrigger value="mapa">Mapa</TabsTrigger>
         </TabsList>
         <div className="flex flex-wrap items-center gap-2">
@@ -248,6 +250,10 @@ export function ProjectView({
           {exportError}
         </p>
       )}
+
+      <TabsContent value="conferencia">
+        <ConferenciaTela vertices={vertices} />
+      </TabsContent>
 
       <TabsContent value="dados" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px]">
         <DashboardCard>
