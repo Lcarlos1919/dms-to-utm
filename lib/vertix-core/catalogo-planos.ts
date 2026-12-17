@@ -8,12 +8,11 @@ export const PRECO_MAX_MES = 149.99
 
 export const brl = (v: number) => `R$ ${v.toFixed(2).replace(".", ",")}`
 
-/** Períodos do Pro: quanto maior o período, maior o limite mensal (limiteProDoPeriodo) e o desconto. */
+/** Períodos do Pro à venda (o anual saiu da venda em 17/12/2026; contas antigas seguem até o fim). Quanto maior o período, maior o limite mensal (limiteProDoPeriodo) e o desconto. */
 export const PERIODOS_PRO = [
   { periodo: "mensal", label: "Mensal", meses: 1, preco: 69.99, sufixo: "/mês" },
   { periodo: "trimestral", label: "3 meses", meses: 3, preco: 189.99, sufixo: "/3 meses" },
   { periodo: "semestral", label: "6 meses", meses: 6, preco: 349.99, sufixo: "/6 meses" },
-  { periodo: "anual", label: "12 meses", meses: 12, preco: 629.99, sufixo: "/12 meses" },
 ] as const
 
 /** Limite mensal do Pro no período escolhido. */
@@ -74,6 +73,21 @@ export const CATALOGO = {
       "Exportação em Shapefile, GeoJSON e CSV de vértices",
       "Organização por cliente e matrícula, com busca e filtro",
       "Memorial descritivo novo em DOCX, gerado dos vértices e pronto para editar",
+    ],
+  },
+  escritorio: {
+    nome: "Escritório",
+    publico: "Para equipes",
+    descricao: "Uma sala compartilhada: o dono convida a equipe e define o que cada pessoa acessa",
+    recursos: [
+      "Tudo do Max",
+      "Mais de uma pessoa no mesmo plano, com cota compartilhada",
+    ],
+    emBreve: [
+      "Sala do escritório com convite por e-mail ou código",
+      "Permissões por pessoa: clientes, exportar, laudo, excluir",
+      "Laudo de conferência com a marca do escritório",
+      "Registro de quem fez o quê",
     ],
   },
 } as const
