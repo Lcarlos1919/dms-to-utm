@@ -85,7 +85,7 @@ export function SuporteChat() {
             </button>
           </header>
 
-          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+          <div data-lenis-prevent className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
             {mensagens.length === 0 && <p className="text-sm text-muted-foreground">Escreva sua dúvida ou o problema que aconteceu.</p>}
             {mensagens.map((m) => (
               <div key={m.id} className={m.autor === "usuario" ? "ml-8 text-right" : "mr-8"}>

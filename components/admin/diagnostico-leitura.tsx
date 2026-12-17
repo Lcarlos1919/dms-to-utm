@@ -38,7 +38,7 @@ export function DiagnosticoLeitura({ projectId, status, eventos, projeto }: { pr
                 {e.dados && (
                   <details className="mt-1">
                     <summary className="cursor-pointer text-xs text-muted-foreground">detalhes</summary>
-                    <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded bg-black/40 p-2 font-mono text-[11px] text-muted-foreground">{JSON.stringify(e.dados, null, 2)}</pre>
+                    <pre data-lenis-prevent className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded bg-black/40 p-2 font-mono text-[11px] text-muted-foreground">{JSON.stringify(e.dados, null, 2)}</pre>
                   </details>
                 )}
               </li>
