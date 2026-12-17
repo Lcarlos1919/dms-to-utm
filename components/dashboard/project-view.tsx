@@ -227,7 +227,7 @@ export function ProjectView({
 
       <TabsContent value="dados" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px]">
         <DashboardCard>
-          <div className="w-full overflow-x-auto">
+          <div className="max-h-[28rem] w-full overflow-auto [&_[data-slot=table-container]]:overflow-visible">
             {vertices.length === 0 ? (
               <p className="p-10 text-center text-sm text-muted-foreground">
                 Os vértices aparecerão aqui assim que o memorial for processado.
@@ -236,11 +236,11 @@ export function ProjectView({
               <Table>
                 <TableHeader>
                   <TableRow className="border-border hover:bg-transparent">
-                    <TableHead className="text-muted-foreground">Vértice</TableHead>
-                    <TableHead className="text-muted-foreground">E (m)</TableHead>
-                    <TableHead className="text-muted-foreground">N (m)</TableHead>
-                    <TableHead className="text-muted-foreground">Azimute</TableHead>
-                    <TableHead className="text-muted-foreground">Distância</TableHead>
+                    <TableHead className="sticky top-0 z-10 bg-card text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]">Vértice</TableHead>
+                    <TableHead className="sticky top-0 z-10 bg-card text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]">E (m)</TableHead>
+                    <TableHead className="sticky top-0 z-10 bg-card text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]">N (m)</TableHead>
+                    <TableHead className="sticky top-0 z-10 bg-card text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]">Azimute</TableHead>
+                    <TableHead className="sticky top-0 z-10 bg-card text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]">Distância</TableHead>
                     <TableHead className="sr-only">Ações</TableHead>
                   </TableRow>
                 </TableHeader>

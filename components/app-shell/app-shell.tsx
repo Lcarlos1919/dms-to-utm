@@ -25,7 +25,7 @@ export function AppShell({
   createProjectDisabledReason?: string
   children: React.ReactNode
 }) {
-  const home = variant === "admin" ? "/admin" : "/dashboard"
+  const home = "/dashboard"
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
