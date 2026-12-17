@@ -1,4 +1,5 @@
 import { GlowEyebrow, GlowPricing, type GlowPlan, type GlowVariante } from "@/components/sections/glow-pricing"
+import { ComparativoPlanos } from "@/components/sections/comparativo-planos"
 import { cn } from "@/lib/utils"
 
 import { CATALOGO, PERIODOS_PRO, brl, economia, recursosPro } from "@/lib/vertix-core/catalogo-planos"
@@ -66,6 +67,7 @@ export function PricingSection({
           </header>
         )}
         <GlowPricing plans={glowPlans} />
+        <ComparativoPlanos />
       </div>
     </section>
   )
