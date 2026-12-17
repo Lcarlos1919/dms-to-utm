@@ -55,7 +55,7 @@ export function PricingSection({
     {
       id: "escritorio", name: CATALOGO.escritorio.nome, audience: CATALOGO.escritorio.publico, description: CATALOGO.escritorio.descricao,
       headline: "Um escritório, várias pessoas", featuresTitle: "Tudo do Max, mais:",
-      price: "Em breve", period: "", features: [], emBreve: [...CATALOGO.escritorio.emBreve], checkout: false,
+      price: "Por assento", period: "", features: [], emBreve: [...CATALOGO.escritorio.emBreve], checkout: false,
       cta: "Em breve", href: null, featured: false,
     },
   ]
