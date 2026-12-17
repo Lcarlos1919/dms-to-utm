@@ -63,7 +63,7 @@ export function baseCobreUf(uf?: string | null): boolean {
 export function motivoSemBase(uf: string): string {
   const r = regiaoDaUf(uf)
   const orgao = r?.orgaoFundiario ?? "o órgão fundiário do estado"
-  return `Ainda não há base fundiária integrada para ${r?.nome ?? uf} (${orgao}). Informe o ponto no mapa ou a coordenada UTM de um vértice.`
+  return `Ainda não há base fundiária integrada para ${r?.nome ?? uf} (${orgao}). O encaixe automático por número de lote só existe em Rondônia; no mapa, ative as linhas SIGEF (INCRA) para conferir as parcelas certificadas. Informe o ponto no mapa ou a coordenada UTM de um vértice.`
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
