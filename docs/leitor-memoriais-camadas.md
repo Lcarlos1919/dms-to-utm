@@ -98,3 +98,21 @@ Caso PA-2025-doe-ioepa-51 (Diário Oficial, 2 colunas intercaladas). Regra do kl
 | Tipo de documento e página | Colunas detectadas (Diário Oficial), cabeçalho/rodapé em uma coluna não atrapalham; 1 página = provável parcial |
 | Datum e município/UF (já em camadas.ts/regioes.ts) | UF restringe os fusos possíveis; datum ausente vira pergunta |
 | Matrícula, confrontantes | Ainda não correlacionados com geometria (próximos passos: confrontante repetido no mesmo lado, matrícula no cabeçalho x rodapé) |
+
+## Rodada 17/12/2026: seis memoriais públicos que falharam (Piracicaba ×2, BA Abrantes e Monte Gordo, GO Goiânia, SP Marília)
+Cada erro virou regra de classe em `lib/topocad` (nenhum remendo por arquivo). Testes sintéticos em `topocad.test.mjs`.
+
+| Erro | Ponto de referência que faltava | Regra geral |
+|---|---|---|
+| NENHUM_VERTICE (BA) | rótulo do marco "Pt 1432" / "até o Pt 1568, de coordenadas" | `prosa-utm.ts`: rótulo = último "vértice/marco/ponto X" **ou** "letras+número" antes de "de coordenadas" no trecho entre dois pares; espaço dentro do código é removido |
+| NENHUM_VERTICE (SP) | ordem E antes de N; ponto "“14” (quatorze)"; ponto sem rótulo | par N/E em qualquer ordem, N/E com `=`/`:`/parênteses; sem rótulo vale a ordem de leitura (P1, P2…) |
+| NENHUM_VERTICE (SP/GO) | cabeçalho, rodapé, traços e nº de página no meio da frase | `removerMobiliarioDePagina`: linha curta repetida 3+ vezes, linha de traços, número solto ao lado de mobiliário. Número de página entre "E" e o valor também é pulado |
+| PARAMETROS_INCOMPATIVEIS (GO) | "MC-001" lido como Meridiano Central 1, 25, 24… | `MC` seguido de `-dígito` é código de marco, nunca meridiano central |
+| DATUM_NAO_SUPORTADO (SP) | datum SAD69 declarado **e** UTM planas em texto | converte pela transformação oficial do IBGE (R.PR 1/2005, ~5 m) com aviso `DATUM_CONVERTIDO`; tabela lon/lat em SAD69 segue recusada. Conferido: área da gleba A = 78,0647 ha contra 78,0645 ha declarados |
+| fuso errado/ambíguo | UF citada × posição | `fuso-provavel.ts`: UF mais citada (nome ou "Cidade-UF") × longitude do 1º vértice; entre vários fusos, litoral no texto = o mais a leste. Sem UF no texto continua `FUSO_ASSUMIDO` (peso) |
+| número malformado | "7.487.42,7390", ",." | milhar com ≠3 dígitos não entra (um vértice a km do lugar é pior que ausente; a sequência acusa o marco); ",." vira ","; valor fora da faixa UTM não é coordenada |
+| memorial cortado | último marco longe do primeiro | `LEITURA_PARCIAL` quando a volta ao início é >15× o passo típico e >1 km (os 4 PDFs de 25 páginas terminam no meio da frase) |
+| totais | "Área: Perímetro: <m²/km²/ha> <m>" e "m²" lido como "m" | `totaisDeclarados` lê rótulos juntos e não confunde m² com metros; totais não se comparam em memorial multiparte |
+
+Efeito colateral corrigido: marcos perdidos por nº de página (Caratinga: 217→219 e 566→571 vértices; a parte 1 agora bate com a área declarada 4,2675 ha).
+Limite conhecido: Piracicaba "descritivo 3" não cita UF nem fuso e as coordenadas cabem em mais de um fuso; segue `FUSO_ASSUMIDO` (22) e o usuário precisa informar 23. Os PDFs de BA/GO/SP-lc405 são extratos de 25 páginas: leem os vértices e avisam `LEITURA_PARCIAL`.

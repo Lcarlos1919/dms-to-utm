@@ -107,8 +107,11 @@ export function totaisDeclarados(texto: string): { areaHa?: number; perimetroM?:
     const v = num(a[2]!);
     if (Number.isFinite(v) && un) out.areaHa = /^ha|^hect/.test(un) ? v : v / 10000;
   }
-  const p = /per[íi]metro\s*(?:total\s*)?(?:\(\s*m\s*\))?\s*(?:de|:|=)?\s*(\d[\d.]*(?:,\d+)?)\s*m\b/i.exec(t);
+  const p = /per[íi]metro\s*(?:total\s*)?(?:\(\s*m\s*\))?\s*(?:de|:|=)?\s*(\d[\d.]*(?:,\d+)?)\s*m(?![²2³\w])/i.exec(t);
   if (p) { const v = num(p[1]!); if (Number.isFinite(v)) out.perimetroM = v; }
+  // Rótulos juntos e valores depois ("Área: Perímetro: 448.123.507,856 m²/ 448,124 km²/ 44.812,351 ha 248.433,858 m").
+  const junto = /[áa]rea\s*:\s*per[íi]metro\s*:\s*[\d.,]+\s*m[²2]\s*\/\s*[\d.,]+\s*km[²2]\s*\/\s*(\d[\d.]*(?:,\d+)?)\s*ha\s+(\d[\d.]*(?:,\d+)?)\s*m(?![²2³\w])/i.exec(t);
+  if (junto) { out.areaHa = num(junto[1]!); out.perimetroM = num(junto[2]!); }
   return out;
 }
 

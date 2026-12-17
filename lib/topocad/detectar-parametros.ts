@@ -3,6 +3,8 @@ import type { Aviso, CodigoErro, ErroMotor } from "./tipos"
 export interface ParametrosArquivo {
   fusoDeclarado?: number
   hemisferioDeclarado?: "S" | "N"
+  /** Datum antigo declarado (UTM em SAD69 ou Córrego Alegre): só a leitura de coordenadas UTM em texto sabe converter. */
+  datumOrigem?: "SAD69" | "Córrego Alegre"
 }
 
 export type ResultadoDeteccaoParametros =
@@ -89,7 +91,7 @@ function localizarFusos(textoNormalizado: string) {
 
   // Meridiano central ("Meridiano Central 45° W", "MC -45"): fuso = (MC + 183) / 6.
   const mcs = new Set<number>()
-  for (const m of textoNormalizado.matchAll(/\b(?:MERIDIANO\s+CENTRAL|MC)\s*(?:DE\s*)?[:=]?\s*(-?\s*\d{2})(?:\s*[°º]?\s*(?:'|′)?\s*(W|O|WGR|OESTE)?)?/g)) {
+  for (const m of textoNormalizado.matchAll(/\b(?:MERIDIANO\s+CENTRAL|MC(?![-_]?\d))\s*(?:DE\s*)?[:=]?\s*(-?\s*\d{2})(?!\d)(?:\s*[°º]?\s*(?:'|′)?\s*(W|O|WGR|OESTE)?)?/g)) {
     const graus = Math.abs(Number(m[1]!.replace(/\s/g, "")))
     const fuso = (183 - graus) / 6
     if (Number.isInteger(fuso) && fuso >= 18 && fuso <= 25) mcs.add(fuso)
@@ -194,6 +196,23 @@ export function detectarParametrosMemorial(texto: string): ResultadoDeteccaoPara
       "PARAMETROS_INCOMPATIVEIS",
       `O hemisfério indicado no texto não corresponde ao EPSG:${epsgIdentificado}. Confira os parâmetros do memorial.`,
     )
+  }
+
+  // Correlação datum declarado × coordenadas UTM: SAD69/Córrego Alegre com UTM planas em texto converte pela transformação
+  // oficial do IBGE (R.PR 1/2005, 3 parâmetros, ~5 m). Quem não sabe converter (tabela em lon/lat) recusa depois, em processarTexto.
+  if ((datumDeclarado === "SAD69" || datumDeclarado === "Córrego Alegre") && !datumEpsg && datumsDeclarados.length === 1) {
+    const ref = fusoTexto
+    return {
+      ok: true,
+      parametros: { fusoDeclarado: ref?.fuso, hemisferioDeclarado: ref?.hemisferio, datumOrigem: datumDeclarado },
+      avisos: [
+        ...avisos,
+        {
+          codigo: "DATUM_CONVERTIDO",
+          mensagem: `O memorial declara ${datumDeclarado}. As coordenadas foram convertidas para SIRGAS 2000 pela transformação de 3 parâmetros do IBGE (R.PR 1/2005), com precisão de alguns metros. Para uso cadastral, confirme com o levantamento original.`,
+        },
+      ],
+    }
   }
 
   if (datumDeclarado && datumDeclarado !== "SIRGAS 2000") {
