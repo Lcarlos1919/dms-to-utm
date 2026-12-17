@@ -3,6 +3,8 @@ import { extrairVertices } from "./parser";
 import { verticesDeProsa } from "./prosa";
 import { verticesDeProsaUtm } from "./prosa-utm";
 import { reconstruirLinhas } from "./texto";
+import { textoEmColunas } from "./colunas";
+import { fusoProvavelUtm } from "./fuso-provavel";
 import { arredondar3, descobrirEpsgUtm, fusoUtm, geograficasParaUtm, montarCrs } from "./utm";
 import { calcularGeometria } from "./geometria";
 import { distanciaGeodesica } from "./geodesia";
@@ -211,11 +213,25 @@ export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): Resulta
   }
   // Coordenadas UTM planas em texto corrido (sem lon/lat): converte pelo fuso do memorial.
   if (vertices.length === 0) {
-    const utm = verticesDeProsaUtm(texto, opcoesFuso.fusoDeclarado, opcoesFuso.hemisferioDeclarado);
+    let fusoUtm = opcoesFuso.fusoDeclarado;
+    const avisosFuso: Aviso[] = [];
+    if (!fusoUtm) {
+      // Diário Oficial e similares trazem N/E planas sem fuso: infere pelo Brasil e avisa.
+      const provavel = fusoProvavelUtm(texto);
+      if (provavel) {
+        fusoUtm = provavel.fuso;
+        avisosFuso.push({
+          codigo: "FUSO_ASSUMIDO",
+          mensagem: `O memorial não informa o fuso UTM. Foi assumido o fuso ${provavel.fuso}S${provavel.candidatos.length > 1 ? ` (as coordenadas também cabem em outros fusos, como ${provavel.candidatos.filter((f) => f !== provavel.fuso).join(", ")})` : ""}. Confira a posição no mapa e informe o fuso correto se for outro.`,
+        });
+      }
+    }
+    const utm = verticesDeProsaUtm(texto, fusoUtm, opcoesFuso.hemisferioDeclarado);
     if (utm.length) {
       return processarEntradaComPartes(utm, opcoes, opcoesFuso, [
         ...parametros.avisos,
         ...avisos,
+        ...avisosFuso,
         { codigo: "COORDENADAS_UTM_LIDAS", mensagem: "Coordenadas UTM lidas do texto do memorial e convertidas para o sistema geográfico. Confira com o original." },
       ]);
     }
@@ -226,7 +242,26 @@ export function processarTexto(texto: string, opcoes: OpcoesMotor = {}): Resulta
 /** Pipeline a partir dos itens de texto de cada página (unpdf / pdfjs-dist). */
 export function processarPaginas(paginas: ItemTexto[][], opcoes: OpcoesMotor = {}, tolY = 2, avisosIniciais: Aviso[] = []): ResultadoMotor {
   const texto = paginas.map((p) => reconstruirLinhas(p, tolY).join("\n")).join("\n");
-  const resultado = processarTexto(texto, opcoes);
+  let resultado = processarTexto(texto, opcoes);
+  // Camada de colunas: documento com 2+ colunas (Diário Oficial) tem as linhas misturadas na leitura comum, que pode
+  // falhar ou, pior, "ler" coordenadas trocadas. Relê coluna por coluna; vale o resultado das colunas se ele ler
+  // vértices e pelo menos tantos quanto a leitura comum. Tabelas que pareçam colunas não leem nada assim e ficam como estavam.
+  const col = textoEmColunas(paginas, tolY);
+  if (col.colunas > 1) {
+    const relido = processarTexto(col.texto, opcoes);
+    if (relido.ok && (!resultado.ok || relido.vertices.length >= resultado.vertices.length)) {
+      const extras: Aviso[] = [
+        { codigo: "COLUNAS_REORDENADAS", mensagem: `O documento tem ${col.colunas} colunas de texto; foram lidas uma após a outra.` },
+      ];
+      if (!relido.geometria.poligonoFechado || !/inicia-se|ponto\s+(?:inicial|de\s+partida)|fechando|in[ií]cio\s+da\s+descri/i.test(col.texto)) {
+        extras.push({
+          codigo: "LEITURA_PARCIAL",
+          mensagem: "O perímetro lido está incompleto (o memorial continua em outra página ou começa antes do trecho enviado). Estes são os vértices encontrados; envie o memorial completo para fechar o polígono.",
+        });
+      }
+      resultado = { ...relido, avisos: [...extras, ...relido.avisos] };
+    }
+  }
   return avisosIniciais.length ? { ...resultado, avisos: [...avisosIniciais, ...resultado.avisos] } : resultado;
 }
 
