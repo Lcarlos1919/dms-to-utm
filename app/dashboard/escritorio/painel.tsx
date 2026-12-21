@@ -8,9 +8,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 
-type Membro = { id: string; user_id: string; nome?: string; role: string; status: string; can_edit: boolean; can_export: boolean; can_laudo: boolean; can_delete: boolean; clients: string[] | null }
+type Membro = { id: string; user_id: string; nome?: string; email?: string | null; role: string; status: string; can_edit: boolean; can_export: boolean; can_laudo: boolean; can_delete: boolean; clients: string[] | null }
 type Evento = { id: number; actor_id: string; nome?: string; action: string; created_at: string }
-type Estado = { sala: { id: string; name: string } | null; dono?: boolean; membros?: Membro[]; eventos?: Evento[]; minhaSituacao?: string }
+type Convite = { id: string; email: string | null; papel: string; status: "pendente" | "aceito" | "recusado" | "expirado" | "revogado"; criado: string; quem: string | null }
+const ROTULO_STATUS: Record<Convite["status"], string> = { pendente: "Pendente", aceito: "Aceito", recusado: "Recusado", expirado: "Expirado", revogado: "Revogado" }
+type Estado = { convites?: Convite[]; sala: { id: string; name: string } | null; dono?: boolean; membros?: Membro[]; eventos?: Evento[]; minhaSituacao?: string }
 type Previa = { sala: string; convidadoPor: string; papel: "editor" | "reader"; permissoes: { editar: boolean; exportar: boolean; laudo: boolean; excluir: boolean }; entraDireto: boolean }
 
 const FLAGS = [
@@ -100,12 +102,13 @@ export function EscritorioPainel({ conviteInicial = "" }: { conviteInicial?: str
     await carregar()
   }
 
-  const convidar = async (papel: "editor" | "reader") => {
-    const { ok, j } = await chamar("/api/escritorio/convites", "POST", { papel, email: email.trim() || null })
+  const convidar = async (papel: "editor" | "reader", emailAlvo?: string | null) => {
+    const { ok, j } = await chamar("/api/escritorio/convites", "POST", { papel, email: (emailAlvo ?? email).trim() || null })
     if (!ok) { setNovo(null); setMsg(j.erro?.mensagem ?? "Erro."); return }
     setMsg("")
     setCopiado(false)
     setNovo({ codigo: j.codigo, link: `${window.location.origin}/dashboard/escritorio?convite=${encodeURIComponent(j.codigo)}` })
+    await carregar()
   }
 
   const copiar = async (texto: string) => {
@@ -217,13 +220,36 @@ export function EscritorioPainel({ conviteInicial = "" }: { conviteInicial?: str
         </Secao>
       )}
 
+      {e.dono && (
+        <Secao icone={MailCheck} titulo="Convites" descricao="Convites enviados e a situação de cada um. O código só aparece na criação; para reenviar, gere um novo.">
+          {(e.convites ?? []).length === 0 && <p className="text-sm text-muted-foreground">Nenhum convite enviado ainda.</p>}
+          <div className="divide-y">
+            {(e.convites ?? []).map((c) => (
+              <div key={c.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                <div className="min-w-48">
+                  <p className="font-medium leading-tight">{c.email ?? "Por link (sem e-mail)"}</p>
+                  <p className="text-xs text-muted-foreground">{PAPEL[c.papel] ?? c.papel} · {new Date(c.criado).toLocaleDateString("pt-BR")}{c.quem ? ` · ${c.quem}` : ""}</p>
+                </div>
+                <Badge variant={c.status === "pendente" ? "outline" : c.status === "aceito" ? "default" : "secondary"}>{ROTULO_STATUS[c.status]}</Badge>
+                <div className="ml-auto flex gap-2">
+                  {c.status === "pendente" && <Button size="sm" variant="outline" onClick={() => acao(() => chamar(`/api/escritorio/convites/${c.id}`, "DELETE"))}>Revogar</Button>}
+                  {c.status !== "aceito" && c.status !== "pendente" && (
+                    <Button size="sm" variant="outline" onClick={() => convidar(c.papel === "editor" ? "editor" : "reader", c.email ?? "")}><Link2 /> Gerar novo link</Button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Secao>
+      )}
+
       <Secao icone={Users} titulo="Pessoas">
         <div className="divide-y">
           {membros.map((m) => (
             <div key={m.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
               <span className="grid size-9 place-items-center rounded-full bg-muted text-xs font-medium">{iniciais(m.nome)}</span>
               <div className="min-w-40">
-                <p className="font-medium leading-tight">{m.nome ?? "Pessoa"}</p>
+                <p className="font-medium leading-tight">{m.nome ?? "Pessoa"}{m.email && <span className="text-xs font-normal text-muted-foreground"> · {m.email}</span>}</p>
                 <div className="mt-0.5 flex gap-1.5">
                   <Badge variant={m.role === "owner" ? "default" : "secondary"}>{PAPEL[m.role] ?? m.role}</Badge>
                   {m.status === "pending" && <Badge variant="outline"><Clock /> Pendente</Badge>}

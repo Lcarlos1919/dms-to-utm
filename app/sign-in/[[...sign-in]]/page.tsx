@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Entrar — GeoMarkBR" }
 export default function SignInPage() {
   return (
     <AuthShell>
-      <SignIn routing="path" path="/sign-in" forceRedirectUrl="/dashboard" appearance={clerkAppearance} />
+      <SignIn routing="path" path="/sign-in" fallbackRedirectUrl="/dashboard" appearance={clerkAppearance} />
     </AuthShell>
   )
 }

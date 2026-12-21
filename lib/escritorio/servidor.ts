@@ -72,10 +72,10 @@ export async function aceitarConvite(userId: string, codigo: string): Promise<{ 
   const generica = { ok: false as const, mensagem: "Convite inválido ou expirado." }
   if (await minhaSala(userId)) return { ok: false, mensagem: "Você já participa de uma sala." }
   const { data: conv } = await db().from("org_invites").select("*").eq("code_hash", hash(codigo)).maybeSingle()
-  if (!conv || conv.used_at || conv.revoked_at || new Date(conv.expires_at).getTime() < Date.now()) return generica
+  if (!conv || conv.used_at || conv.revoked_at || conv.declined_at || new Date(conv.expires_at).getTime() < Date.now()) return generica
   let status: "active" | "pending" = "pending"
   if (conv.email) {
-    if ((await emailDoUsuario(userId)) !== conv.email) return generica
+    if ((await emailDoUsuario(userId)) !== conv.email) return { ok: false, mensagem: `Este convite é para ${mascararEmail(conv.email)}. Entre com esse e-mail (verificado) para aceitar.` }
     status = "active"
   }
   // Uso único: só quem marcar used_at primeiro entra.
@@ -125,7 +125,7 @@ export async function nomesDeUsuarios(ids: string[]): Promise<Record<string, str
 /** Dados do convite para a tela de aceitar/recusar. Mesmas regras do aceite; nada é consumido. */
 export async function previaConvite(userId: string, codigo: string) {
   const { data: conv } = await db().from("org_invites").select("*").eq("code_hash", hash(codigo)).maybeSingle()
-  if (!conv || conv.used_at || conv.revoked_at || new Date(conv.expires_at).getTime() < Date.now()) return null
+  if (!conv || conv.used_at || conv.revoked_at || conv.declined_at || new Date(conv.expires_at).getTime() < Date.now()) return null
   if (conv.email && (await emailDoUsuario(userId)) !== conv.email) return null
   const { data: sala } = await db().from("orgs").select("name").eq("id", conv.org_id).is("closed_at", null).maybeSingle()
   if (!sala) return null
@@ -142,7 +142,7 @@ export async function previaConvite(userId: string, codigo: string) {
 /** Recusar: invalida o convite (revoked_at). Só quem passaria pelas mesmas regras do aceite consegue. */
 export async function recusarConvite(userId: string, codigo: string) {
   if (!(await previaConvite(userId, codigo))) return false
-  const { data } = await db().from("org_invites").update({ revoked_at: new Date().toISOString() }).eq("code_hash", hash(codigo)).is("used_at", null).is("revoked_at", null).select("id,org_id").maybeSingle()
+  const { data } = await db().from("org_invites").update({ declined_at: new Date().toISOString(), used_by: userId }).eq("code_hash", hash(codigo)).is("used_at", null).is("revoked_at", null).is("declined_at", null).select("id,org_id").maybeSingle()
   if (!data) return false
   await registrarEvento(data.org_id, userId, "convite.recusado")
   return true
@@ -155,4 +155,52 @@ export async function limiteExcedido(userId: string, acao: string, max = 20) {
   if ((count ?? 0) >= max) return true
   await db().from("rate_events").insert({ user_id: userId, acao })
   return false
+}
+
+/** "joao@gmail.com" -> "j***@gmail.com": diz com qual e-mail entrar sem expor o endereço inteiro. */
+export function mascararEmail(email: string) {
+  const [u, d] = email.split("@")
+  return `${u.slice(0, 1)}***@${d}`
+}
+
+/** Convite válido mas travado a outro e-mail: devolve a dica mascarada (ou null). */
+export async function dicaEmailDoConvite(userId: string, codigo: string): Promise<string | null> {
+  const { data: conv } = await db().from("org_invites").select("email,used_at,revoked_at,declined_at,expires_at").eq("code_hash", hash(codigo)).maybeSingle()
+  if (!conv?.email || conv.used_at || conv.revoked_at || conv.declined_at || new Date(conv.expires_at).getTime() < Date.now()) return null
+  return (await emailDoUsuario(userId)) === conv.email ? null : mascararEmail(conv.email)
+}
+
+export async function revogarConvite(salaId: string, donoId: string, conviteId: string) {
+  const { data } = await db().from("org_invites").update({ revoked_at: new Date().toISOString() }).eq("id", conviteId).eq("org_id", salaId).is("used_at", null).is("revoked_at", null).is("declined_at", null).select("id").maybeSingle()
+  if (data) await registrarEvento(salaId, donoId, "convite.revogado")
+  return Boolean(data)
+}
+
+export type ConviteLista = { id: string; email: string | null; papel: string; status: "pendente" | "aceito" | "recusado" | "expirado" | "revogado"; criado: string; quem: string | null }
+
+/** Só o dono chama: convites com e-mail, papel e situação. */
+export async function listarConvites(salaId: string): Promise<ConviteLista[]> {
+  const { data } = await db().from("org_invites").select("id,email,role,created_at,expires_at,used_at,used_by,revoked_at,declined_at").eq("org_id", salaId).order("created_at", { ascending: false }).limit(100)
+  const linhas = data ?? []
+  const nomes = await nomesDeUsuarios(linhas.map((l) => l.used_by).filter((x): x is string => Boolean(x)))
+  return linhas.map((l) => ({
+    id: l.id,
+    email: l.email,
+    papel: l.role,
+    status: l.revoked_at ? "revogado" : l.declined_at ? "recusado" : l.used_at ? "aceito" : new Date(l.expires_at).getTime() < Date.now() ? "expirado" : "pendente",
+    criado: l.created_at,
+    quem: l.used_by ? (nomes[l.used_by] ?? null) : null,
+  }))
+}
+
+/** E-mails (Clerk) só para o dono ver na lista de pessoas. */
+export async function emailsDe(ids: string[]): Promise<Record<string, string>> {
+  const unicos = [...new Set(ids)].slice(0, 100)
+  if (!unicos.length) return {}
+  try {
+    const { data } = await (await clerkClient()).users.getUserList({ userId: unicos, limit: 100 })
+    return Object.fromEntries(data.map((u) => [u.id, u.emailAddresses.find((e) => e.id === u.primaryEmailAddressId)?.emailAddress ?? ""]))
+  } catch {
+    return {}
+  }
 }
