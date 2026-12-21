@@ -128,7 +128,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             Do memorial em PDF ao DXF conferido.
           </motion.h1>
           <motion.p {...surgir(0.08)} className="mt-4 text-base leading-relaxed text-muted-foreground">
-            O GeoMarkBR lê os vértices, converte para UTM e desenha o lote para você conferir antes de baixar.
+            O GeoMark lê os vértices, converte para UTM e desenha o lote para você conferir antes de baixar.
           </motion.p>
           <motion.div {...surgir(0.16)} className="mt-8">
             <Prancha reduce={reduce} />

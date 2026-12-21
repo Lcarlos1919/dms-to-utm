@@ -454,9 +454,9 @@ export function UploadDropzone({
         <FieldDescription aria-live="polite" className="text-muted-foreground">
           {memorialType === "coordenadas"
             ? canUseAzimute
-              ? "Envie o memorial descritivo em PDF. Se ele só tiver azimutes e distâncias, o GeoMarkBR muda o tipo sozinho."
+              ? "Envie o memorial descritivo em PDF. Se ele só tiver azimutes e distâncias, o GeoMark muda o tipo sozinho."
               : "Envie o memorial descritivo em PDF."
-            : "Envie o memorial e a planta em PDF. O GeoMarkBR lê, confere e posiciona o lote; se precisar, pede o ponto de partida."}
+            : "Envie o memorial e a planta em PDF. O GeoMark lê, confere e posiciona o lote; se precisar, pede o ponto de partida."}
         </FieldDescription>
       </FieldSet>
 

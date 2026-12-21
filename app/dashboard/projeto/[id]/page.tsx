@@ -32,7 +32,7 @@ import { AZIMUTE_STATUS, azimuteDadosSchema, type AzimuteStatus } from "@/lib/az
 const CAMPOS_BASE = "id,name,source_pdf_path,status,utm_zone,utm_hemisphere,datum,error_code,error_message,created_at,updated_at,is_closed,closure_error_m"
 const CAMPOS_AZIMUTE = "memorial_type,planta_path,azimute_status,azimute_dados"
 
-export const metadata: Metadata = { title: "Projeto — GeoMarkBR" }
+export const metadata: Metadata = { title: "Projeto — GeoMark" }
 
 export default async function ProjetoPage({
   params,

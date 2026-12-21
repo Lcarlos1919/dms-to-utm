@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 
-/** Marca do GeoMarkBR: marcador de mapa (pin) com um lote de vértices dentro. */
+/** Marca do GeoMark: marcador de mapa (pin) com um lote de vértices dentro. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="6 2 52 62" className={cn("size-8 text-primary", className)} fill="none" aria-hidden="true">
@@ -21,7 +21,7 @@ export function Logo({ href = "/dashboard", className, compact = false }: { href
   return (
     <Link href={href} className={cn("inline-flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
       <LogoMark className="size-11 -mr-1" />
-      {!compact && <span className="font-display text-2xl font-semibold tracking-tight">GeoMark<span className="text-primary">BR</span></span>}
+      {!compact && <span className="font-display text-2xl font-semibold tracking-tight">GeoMark</span>}
     </Link>
   )
 }

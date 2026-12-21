@@ -21,7 +21,7 @@ export async function GET() {
       ...p,
       eventos: ((p.diagnostico as { eventos?: EventoRelatorio[] } | null)?.eventos ?? []),
     })),
-    "Relatório completo de leituras GEOMARKBR (últimos 200 projetos)",
+    "Relatório completo de leituras GEOMARK (últimos 200 projetos)",
   )
   return new Response(`﻿${texto}`, {
     headers: {

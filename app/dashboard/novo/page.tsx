@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/app-shell/page-header"
 import { UploadDropzone } from "@/components/dashboard/upload-dropzone"
 import { SetupNotice } from "@/components/setup-notice"
 
-export const metadata: Metadata = { title: "Novo projeto — GeoMarkBR" }
+export const metadata: Metadata = { title: "Novo projeto — GeoMark" }
 
 export default async function NovoProjetoPage() {
   const userId = await requireUser()
