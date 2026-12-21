@@ -4,83 +4,85 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Paleta única GeoMark, extraída da hero da landing: preto neutro, verde #4fb35f, verde-claro #86efac e azul #4f7cff (linhas topográficas). */
-  --brand-green: #4fb35f;
-  --brand-green-soft: #86efac;
+  /* Paleta única GeoMark, extraída da hero da landing: preto neutro, verde #2fd1a5, verde-claro #8af0d4 e azul #4f7cff (linhas topográficas). */
+  --brand-green: #2fd1a5;
+  --brand-green-soft: #8af0d4;
   --brand-blue: #4f7cff;
-  --background: oklch(0.05 0 0);
-  --foreground: oklch(0.98 0 0);
-  --card: oklch(0.08 0 0);
-  --card-foreground: oklch(0.98 0 0);
-  --popover: oklch(0.08 0 0);
-  --popover-foreground: oklch(0.98 0 0);
-  --primary: oklch(0.7 0.15 142);
-  --primary-foreground: oklch(0.05 0 0);
-  --secondary: oklch(0.15 0 0);
-  --secondary-foreground: oklch(0.98 0 0);
-  --muted: oklch(0.12 0 0);
-  --muted-foreground: oklch(0.7 0 0);
-  --accent: oklch(0.15 0 0);
-  --accent-foreground: oklch(0.98 0 0);
+  --brand-amber: #f5b94a;
+  --background: oklch(0.15 0.014 235);
+  --foreground: oklch(0.98 0.014 235);
+  --card: oklch(0.185 0.014 235);
+  --card-foreground: oklch(0.98 0.014 235);
+  --popover: oklch(0.185 0.014 235);
+  --popover-foreground: oklch(0.98 0.014 235);
+  --primary: oklch(0.79 0.14 172);
+  --primary-foreground: oklch(0.15 0.014 235);
+  --secondary: oklch(0.235 0.014 235);
+  --secondary-foreground: oklch(0.98 0.014 235);
+  --muted: oklch(0.22 0.014 235);
+  --muted-foreground: oklch(0.7 0.014 235);
+  --accent: oklch(0.235 0.014 235);
+  --accent-foreground: oklch(0.98 0.014 235);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.2 0 0);
-  --input: oklch(0.15 0 0);
-  --ring: oklch(0.7 0.15 142);
-  --chart-1: oklch(0.7 0.15 142);
+  --destructive-foreground: oklch(0.98 0.014 235);
+  --border: oklch(0.3 0.014 235);
+  --input: oklch(0.235 0.014 235);
+  --ring: oklch(0.79 0.14 172);
+  --chart-1: oklch(0.79 0.14 172);
   --chart-2: oklch(0.65 0.18 265);
   --chart-3: oklch(0.8 0.15 85);
   --chart-4: oklch(0.66 0.2 300);
   --chart-5: oklch(0.68 0.2 20);
   --radius: 0.75rem;
-  --sidebar: oklch(0.07 0 0);
-  --sidebar-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.7 0.15 142);
-  --sidebar-primary-foreground: oklch(0.05 0 0);
-  --sidebar-accent: oklch(0.15 0 0);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.2 0 0);
-  --sidebar-ring: oklch(0.7 0.15 142);
+  --sidebar: oklch(0.125 0.014 235);
+  --sidebar-foreground: oklch(0.98 0.014 235);
+  --sidebar-primary: oklch(0.79 0.14 172);
+  --sidebar-primary-foreground: oklch(0.15 0.014 235);
+  --sidebar-accent: oklch(0.235 0.014 235);
+  --sidebar-accent-foreground: oklch(0.98 0.014 235);
+  --sidebar-border: oklch(0.3 0.014 235);
+  --sidebar-ring: oklch(0.79 0.14 172);
 }
 
 .dark {
-  --background: oklch(0.05 0 0);
-  --foreground: oklch(0.98 0 0);
-  --card: oklch(0.08 0 0);
-  --card-foreground: oklch(0.98 0 0);
-  --popover: oklch(0.08 0 0);
-  --popover-foreground: oklch(0.98 0 0);
-  --primary: oklch(0.7 0.15 142);
-  --primary-foreground: oklch(0.05 0 0);
-  --secondary: oklch(0.15 0 0);
-  --secondary-foreground: oklch(0.98 0 0);
-  --muted: oklch(0.12 0 0);
-  --muted-foreground: oklch(0.7 0 0);
-  --accent: oklch(0.15 0 0);
-  --accent-foreground: oklch(0.98 0 0);
+  --background: oklch(0.15 0.014 235);
+  --foreground: oklch(0.98 0.014 235);
+  --card: oklch(0.185 0.014 235);
+  --card-foreground: oklch(0.98 0.014 235);
+  --popover: oklch(0.185 0.014 235);
+  --popover-foreground: oklch(0.98 0.014 235);
+  --primary: oklch(0.79 0.14 172);
+  --primary-foreground: oklch(0.15 0.014 235);
+  --secondary: oklch(0.235 0.014 235);
+  --secondary-foreground: oklch(0.98 0.014 235);
+  --muted: oklch(0.22 0.014 235);
+  --muted-foreground: oklch(0.7 0.014 235);
+  --accent: oklch(0.235 0.014 235);
+  --accent-foreground: oklch(0.98 0.014 235);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.2 0 0);
-  --input: oklch(0.15 0 0);
-  --ring: oklch(0.7 0.15 142);
-  --sidebar: oklch(0.07 0 0);
-  --sidebar-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.7 0.15 142);
-  --sidebar-primary-foreground: oklch(0.05 0 0);
-  --sidebar-accent: oklch(0.15 0 0);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.2 0 0);
-  --sidebar-ring: oklch(0.7 0.15 142);
+  --destructive-foreground: oklch(0.98 0.014 235);
+  --border: oklch(0.3 0.014 235);
+  --input: oklch(0.235 0.014 235);
+  --ring: oklch(0.79 0.14 172);
+  --sidebar: oklch(0.125 0.014 235);
+  --sidebar-foreground: oklch(0.98 0.014 235);
+  --sidebar-primary: oklch(0.79 0.14 172);
+  --sidebar-primary-foreground: oklch(0.15 0.014 235);
+  --sidebar-accent: oklch(0.235 0.014 235);
+  --sidebar-accent-foreground: oklch(0.98 0.014 235);
+  --sidebar-border: oklch(0.3 0.014 235);
+  --sidebar-ring: oklch(0.79 0.14 172);
 }
 
 @theme inline {
-  --font-sans: var(--font-manrope), "Geist", "Geist Fallback", system-ui, sans-serif;
-  --font-mono: "Geist Mono", "Geist Mono Fallback", monospace;
-  --font-display: "Cal Sans", var(--font-manrope), system-ui, sans-serif;
-  --font-heading: "Instrument Sans", var(--font-manrope), system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --font-display: var(--font-geist), system-ui, sans-serif;
+  --font-heading: var(--font-geist), system-ui, sans-serif;
   --color-brand-green: var(--brand-green);
   --color-brand-green-soft: var(--brand-green-soft);
   --color-brand-blue: var(--brand-blue);
+  --color-brand-amber: var(--brand-amber);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -129,11 +131,13 @@
 }
 
 .font-display {
-  font-family: "Cal Sans", var(--font-manrope), system-ui, sans-serif;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 .font-heading {
-  font-family: "Instrument Sans", var(--font-manrope), system-ui, sans-serif;
+  font-family: var(--font-geist), system-ui, sans-serif;
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
