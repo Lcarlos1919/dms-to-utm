@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
-import { criarSala, escritorioAtivo, minhaSala, nomesDeUsuarios } from "@/lib/escritorio/servidor"
+import { criarSala, escritorioAtivo, listarConvites, minhaSala, emailsDe, nomesDeUsuarios } from "@/lib/escritorio/servidor"
 import { z } from "zod"
 
 export const runtime = "nodejs"
@@ -19,11 +19,15 @@ export async function GET() {
     dono ? db.from("org_events").select("id,actor_id,action,project_id,created_at").eq("org_id", atual.sala.id).order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: [] }),
   ])
   const nomes = await nomesDeUsuarios([...(membros ?? []).map((m) => m.user_id), ...(eventos ?? []).map((v) => v.actor_id)])
+  // E-mails e convites só para o dono.
+  const emails = dono ? await emailsDe((membros ?? []).map((m) => m.user_id)) : {}
+  const convites = dono ? await listarConvites(atual.sala.id) : []
   return Response.json({
+    convites,
     sala: { id: atual.sala.id, name: atual.sala.name },
     eu: atual.membro,
     dono,
-    membros: (membros ?? []).map((m) => ({ ...m, nome: nomes[m.user_id] ?? "Pessoa" })),
+    membros: (membros ?? []).map((m) => ({ ...m, nome: nomes[m.user_id] ?? "Pessoa", email: dono ? emails[m.user_id] || null : undefined })),
     eventos: (eventos ?? []).map((v) => ({ ...v, nome: nomes[v.actor_id] ?? "Pessoa" })),
   })
 }

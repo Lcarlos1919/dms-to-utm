@@ -1,5 +1,5 @@
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
-import { escritorioAtivo, limiteExcedido, minhaSala, previaConvite } from "@/lib/escritorio/servidor"
+import { dicaEmailDoConvite, escritorioAtivo, limiteExcedido, minhaSala, previaConvite } from "@/lib/escritorio/servidor"
 import { z } from "zod"
 
 export const runtime = "nodejs"
@@ -15,6 +15,10 @@ export async function POST(request: Request) {
   if (!body.success) return erroApi(400, "ENTRADA_INVALIDA", "Convite inválido.")
   if (await minhaSala(userId)) return erroApi(409, "SALA", "Você já participa de uma sala.")
   const previa = await previaConvite(userId, body.data.codigo)
-  if (!previa) return erroApi(400, "CONVITE_INVALIDO", "Convite inválido ou expirado.")
+  if (!previa) {
+    const dica = await dicaEmailDoConvite(userId, body.data.codigo)
+    if (dica) return erroApi(400, "CONVITE_OUTRO_EMAIL", `Este convite é para ${dica}. Saia desta conta e entre com esse e-mail (verificado) para aceitar.`)
+    return erroApi(400, "CONVITE_INVALIDO", "Convite inválido ou expirado.")
+  }
   return Response.json(previa)
 }
