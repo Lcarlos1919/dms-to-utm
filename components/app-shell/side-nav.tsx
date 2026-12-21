@@ -15,6 +15,7 @@ import {
   ScrollText,
   Settings,
   MessageCircle,
+  Building2,
   type LucideIcon,
 } from "lucide-react"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
@@ -26,6 +27,7 @@ const navItems: Record<"dashboard" | "admin", NavItem[]> = {
     { href: "/dashboard", label: "Projetos", icon: FolderOpen, exact: true },
     { href: "/dashboard/novo", label: "Novo projeto", icon: FilePlus2 },
     { href: "/dashboard/conversor", label: "Conversor (Beta)", icon: FileInput },
+    { href: "/dashboard/escritorio", label: "Escritório", icon: Building2 },
     { href: "/dashboard/planos", label: "Planos", icon: CreditCard },
   ],
   admin: [
@@ -43,9 +45,9 @@ const navItems: Record<"dashboard" | "admin", NavItem[]> = {
   ],
 }
 
-export function SideNav({ variant, adminPermissions = [], adminRole, createProjectDisabledReason }: { variant: "dashboard" | "admin"; adminPermissions?: string[]; adminRole?: string; createProjectDisabledReason?: string }) {
+export function SideNav({ variant, adminPermissions = [], adminRole, createProjectDisabledReason, escritorioAtivo = false }: { escritorioAtivo?: boolean; variant: "dashboard" | "admin"; adminPermissions?: string[]; adminRole?: string; createProjectDisabledReason?: string }) {
   const pathname = usePathname()
-  const visibleItems = navItems[variant].filter((item) => variant !== "admin" || (!item.adminOnly || adminRole === "org:admin") && (!item.permission || adminRole === "org:admin" || adminPermissions.includes(item.permission)))
+  const visibleItems = navItems[variant].filter((item) => item.href !== "/dashboard/escritorio" || escritorioAtivo).filter((item) => variant !== "admin" || (!item.adminOnly || adminRole === "org:admin") && (!item.permission || adminRole === "org:admin" || adminPermissions.includes(item.permission)))
 
   return (
     <SidebarMenu>
