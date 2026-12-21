@@ -182,7 +182,7 @@ function PlanCard({ plan }: { plan: GlowPlan }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="font-display text-2xl leading-tight font-semibold tracking-tight text-foreground">{plan.headline ?? plan.audience}</p>
+        <p className="font-display text-2xl leading-tight font-semibold tracking-normal [word-spacing:0.12em] text-foreground">{plan.headline ?? plan.audience}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">{plan.description}</p>
       </div>
 
