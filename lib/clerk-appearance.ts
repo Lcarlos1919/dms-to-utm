@@ -6,7 +6,7 @@ export const clerkAppearance = {
     colorInputBackground: "oklch(0.2 0.014 235)",
     colorText: "oklch(0.97 0.004 235)",
     colorTextSecondary: "oklch(0.7 0.012 235)",
-    colorTextOnPrimaryBackground: "oklch(0.14 0.03 155)",
+    colorTextOnPrimaryBackground: "oklch(0.15 0.014 235)",
     colorInputText: "oklch(0.97 0.004 235)",
     colorNeutral: "oklch(0.97 0.004 235)",
     colorDanger: "oklch(0.65 0.21 25)",
