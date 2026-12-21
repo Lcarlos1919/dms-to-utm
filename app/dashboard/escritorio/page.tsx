@@ -7,13 +7,14 @@ import { EscritorioPainel } from "./painel"
 
 export const metadata: Metadata = { title: "Escritório — Vertix" }
 
-export default async function EscritorioPage() {
+export default async function EscritorioPage({ searchParams }: { searchParams: Promise<{ convite?: string }> }) {
+  const { convite } = await searchParams
   await requireUser()
   if (!escritorioAtivo()) notFound()
   return (
     <div className="space-y-6">
       <PageHeader title="Escritório" description="Sala compartilhada: convide pessoas e defina o que cada uma pode fazer." />
-      <EscritorioPainel />
+      <EscritorioPainel conviteInicial={typeof convite === "string" ? convite.slice(0, 20) : ""} />
     </div>
   )
 }
