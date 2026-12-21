@@ -8,8 +8,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getUsageStatus } from "@/lib/usage"
 
 export const metadata: Metadata = {
-  title: "Planos — Vertix",
-  description: "Compare os planos Grátis, Pro e Max do Vertix.",
+  title: "Planos — GeoMarkBR",
+  description: "Compare os planos Grátis, Pro e Max do GeoMarkBR.",
 }
 
 export default async function DashboardPlanosPage({ searchParams }: { searchParams: Promise<{ limite?: string }> }) {

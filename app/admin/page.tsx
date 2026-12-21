@@ -104,7 +104,7 @@ export default async function AdminPageRoute() {
   }
 
   return (
-    <AdminPage title="Visão geral" description="Acompanhe a operação do Vertix.">
+    <AdminPage title="Visão geral" description="Acompanhe a operação do GeoMarkBR.">
       <AdminStatGrid stats={stats} />
       {statusRows.length > 0 && (
         <section className="flex flex-col gap-3">

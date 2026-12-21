@@ -2,7 +2,7 @@
 
 /**
  * Pixel Card (React Bits), recriado fielmente: grade de pixels em canvas que surge no hover/foco
- * e some ao sair. As cores vêm por props para seguir a paleta Vertix.
+ * e some ao sair. As cores vêm por props para seguir a paleta GeoMarkBR.
  */
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";

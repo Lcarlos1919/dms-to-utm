@@ -46,7 +46,7 @@ export async function POST(request: Request): Promise<Response> {
     const dados = new Uint8Array(await arquivo.arrayBuffer())
     const r = converterParaUtm(lerEntrada(arquivo.name, dados), { fuso, hemisferio: (hemTxt || undefined) as "S" | "N" | undefined })
     const projeto = arquivo.name.replace(/\.[^.]+$/, "").slice(0, 60) || "conversao"
-    const base = { headers: { "X-Vertix-Avisos": encodeURIComponent(r.avisos.join(" | ")) } }
+    const base = { headers: { "X-GeoMarkBR-Avisos": encodeURIComponent(r.avisos.join(" | ")) } }
     const baixar = (corpo: BodyInit, tipo: string, ext: string, sufixo = "") =>
       new Response(corpo, { headers: { ...base.headers, "Content-Type": tipo, "Content-Disposition": `attachment; filename="${nomeArquivo(projeto + sufixo, ext)}"` } })
 

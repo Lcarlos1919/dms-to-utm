@@ -35,7 +35,7 @@ export function ConversorForm() {
         setErro(j?.erro?.mensagem ?? "Não foi possível converter este arquivo.")
         return
       }
-      setAvisos(decodeURIComponent(r.headers.get("X-Vertix-Avisos") ?? ""))
+      setAvisos(decodeURIComponent(r.headers.get("X-GeoMarkBR-Avisos") ?? ""))
       const nome = r.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "conversao"
       const url = URL.createObjectURL(await r.blob())
       const a = document.createElement("a")

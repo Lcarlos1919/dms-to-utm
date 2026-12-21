@@ -15,7 +15,7 @@ interface CountUpProps {
   style?: CSSProperties;
   startWhen?: boolean;
   separator?: string;
-  /** Separador decimal exibido (pt-BR: ','). Adicionado na landing Vertix. */
+  /** Separador decimal exibido (pt-BR: ','). Adicionado na landing GeoMarkBR. */
   decimalSeparator?: string;
   prefix?: string;
   suffix?: string;

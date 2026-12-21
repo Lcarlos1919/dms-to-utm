@@ -1,4 +1,4 @@
-# VERTIX: funcionalidades novas e próximas (16/12/2026)
+# GEOMARKBR: funcionalidades novas e próximas (16/12/2026)
 
 Base: PRs #97 a #106 do dms-to-utm e `docs/leitor-memoriais-camadas.md`, `docs/arquitetura-leitor.md`.
 

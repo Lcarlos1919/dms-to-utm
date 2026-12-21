@@ -84,7 +84,7 @@ export function ProjectView({
   podeLaudo?: boolean
   /** Planos Pro e Max: laudo de 1 página (Pro) ou completo (Max). */
   podeLaudoResumido?: boolean
-  /** Plano Grátis: mostra "Gerado com Vertix" no selo. */
+  /** Plano Grátis: mostra "Gerado com GeoMarkBR" no selo. */
   marca?: boolean
   areaDeclaradaHa?: number | null
   avisosLeitura?: string[]

@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/app-shell/page-header"
 import { ConversorForm } from "@/components/dashboard/conversor-form"
 import { requireUser } from "@/lib/auth"
 
-export const metadata: Metadata = { title: "Conversor de arquivos — Vertix" }
+export const metadata: Metadata = { title: "Conversor de arquivos — GeoMarkBR" }
 
 export default async function ConversorPage() {
   await requireUser()

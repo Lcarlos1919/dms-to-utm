@@ -77,7 +77,7 @@ export function SuporteChat() {
         >
           <header className="flex items-center justify-between border-b border-border px-4 py-3">
             <div>
-              <p className="text-sm font-medium text-foreground">Suporte Vertix</p>
+              <p className="text-sm font-medium text-foreground">Suporte GeoMarkBR</p>
               <p className="text-xs text-muted-foreground">Assistente e equipe respondem por aqui.</p>
             </div>
             <button type="button" onClick={() => setAberto(false)} aria-label="Fechar suporte" className="rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground">

@@ -208,7 +208,7 @@ export function EscritorioPainel({ conviteInicial = "" }: { conviteInicial?: str
                 <code className="max-w-full break-all rounded bg-muted px-2 py-1 font-mono text-xs">{novo.link}</code>
                 <Button size="sm" onClick={() => copiar(novo.link)}>{copiado ? <Check /> : <Copy />} {copiado ? "Copiado" : "Copiar link"}</Button>
                 <Button size="sm" variant="outline" asChild>
-                  <a href={`https://wa.me/?text=${encodeURIComponent(`Convite para o Escritório "${e.sala.name}" no Vertix: ${novo.link}`)}`} target="_blank" rel="noreferrer"><Send /> WhatsApp</a>
+                  <a href={`https://wa.me/?text=${encodeURIComponent(`Convite para o Escritório "${e.sala.name}" no GeoMarkBR: ${novo.link}`)}`} target="_blank" rel="noreferrer"><Send /> WhatsApp</a>
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">Ou envie só o código: <code className="font-mono">{novo.codigo}</code></p>

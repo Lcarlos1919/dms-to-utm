@@ -241,7 +241,7 @@ export function AzimuteRevisao({
             <Badge variant="outline">Azimute</Badge>
           </div>
           <p className="text-sm text-muted-foreground">
-            O Vertix vai ler o memorial e a planta, conferir a tabela de azimutes e distâncias e posicionar o lote sozinho
+            O GeoMarkBR vai ler o memorial e a planta, conferir a tabela de azimutes e distâncias e posicionar o lote sozinho
             (pela coordenada do memorial ou pela base fundiária). Se algo não puder ser resolvido automaticamente, você revisa ou escolhe o ponto de partida.
           </p>
           {mensagem && (

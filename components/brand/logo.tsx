@@ -1,21 +1,17 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 
-/** Marca do Vertix: um V feito de nós (vértices) ligados por linhas. */
+/** Marca do GeoMarkBR: marcador de mapa (pin) com um lote de vértices dentro. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={cn("size-8 text-primary", className)} fill="none" aria-hidden="true">
-      <g stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M10 12 32 54 54 12" />
-        <path d="M21 12 32 33 43 12M10 12H21M43 12H54" strokeWidth="2" opacity=".55" />
-      </g>
+    <svg viewBox="6 2 52 62" className={cn("size-8 text-primary", className)} fill="none" aria-hidden="true">
+      <path d="M32 61C32 61 11 40 11 26a21 21 0 0 1 42 0c0 14-21 35-21 35Z" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M23 21 40 18 43 32 27 34Z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" opacity=".6" />
       <g fill="currentColor">
-        <circle cx="10" cy="12" r="4.5" />
-        <circle cx="54" cy="12" r="4.5" />
-        <circle cx="32" cy="54" r="4.5" />
-        <circle cx="21" cy="12" r="3" opacity=".8" />
-        <circle cx="43" cy="12" r="3" opacity=".8" />
-        <circle cx="32" cy="33" r="3" opacity=".8" />
+        <circle cx="23" cy="21" r="3.2" />
+        <circle cx="40" cy="18" r="3.2" />
+        <circle cx="43" cy="32" r="3.2" />
+        <circle cx="27" cy="34" r="3.2" />
       </g>
     </svg>
   )
@@ -25,7 +21,7 @@ export function Logo({ href = "/dashboard", className, compact = false }: { href
   return (
     <Link href={href} className={cn("inline-flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>
       <LogoMark className="size-11 -mr-1" />
-      {!compact && <span className="font-display text-2xl font-semibold tracking-tight">Vertix</span>}
+      {!compact && <span className="font-display text-2xl font-semibold tracking-tight">GeoMark<span className="text-primary">BR</span></span>}
     </Link>
   )
 }

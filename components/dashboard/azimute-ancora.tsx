@@ -201,7 +201,7 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
               <Badge variant="outline">Etapa final</Badge>
             </div>
             <p className="text-sm text-muted-foreground">
-              A tabela foi conferida, mas o Vertix não conseguiu posicionar o lote sozinho. Escolha onde fica um dos vértices:
+              A tabela foi conferida, mas o GeoMarkBR não conseguiu posicionar o lote sozinho. Escolha onde fica um dos vértices:
               o resto da poligonal é calculado a partir dele.
             </p>
             {dados.pendencia && <p role="status" className="rounded-xl bg-amber-500/10 p-3 text-sm text-amber-200">{dados.pendencia}</p>}
@@ -251,7 +251,7 @@ export function AzimuteAncora({ projectId, dados, pronto }: { projectId: string;
                         <legend className={rotulo}>Posições possíveis (melhor primeiro)</legend>
                         {candidatas.filter((c) => c.pontuacao === candidatas[0].pontuacao).length > 1 && (
                           <p className="text-xs text-amber-200">
-                            {candidatas.filter((c) => c.pontuacao === candidatas[0].pontuacao).length} posições empatam na pontuação: o Vertix não consegue escolher sozinho. Olhe a planta e marque a posição em que cada marco fica no canto indicado.
+                            {candidatas.filter((c) => c.pontuacao === candidatas[0].pontuacao).length} posições empatam na pontuação: o GeoMarkBR não consegue escolher sozinho. Olhe a planta e marque a posição em que cada marco fica no canto indicado.
                           </p>
                         )}
                         {candidatas.map((c, i) => (

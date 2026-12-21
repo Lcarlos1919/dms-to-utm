@@ -1,4 +1,4 @@
-/** Aparência do Clerk alinhada ao tema do app (escuro, verde Vertix). */
+/** Aparência do Clerk alinhada ao tema do app (escuro, verde GeoMarkBR). */
 export const clerkAppearance = {
   variables: {
     colorPrimary: "oklch(0.75 0.17 150)",
