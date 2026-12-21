@@ -46,35 +46,28 @@ export function PricingSection({
   const glowPlans: GlowPlan[] = [
     {
       id: "free", name: CATALOGO.gratis.nome, audience: CATALOGO.gratis.publico, description: CATALOGO.gratis.descricao,
-      headline: "Teste com um memorial real", price: "R$ 0", period: "", features: [...CATALOGO.gratis.recursos], checkout: false, nivel: "pro", periodo: "mensal",
+      price: "R$ 0", period: "", features: [...CATALOGO.gratis.recursos], checkout: false, nivel: "pro", periodo: "mensal",
       badge: seu("free"),
       cta: atual("free") ? "Seu plano" : abaixo("free") ? "Incluído no seu plano" : compact ? "Ver projetos" : "Começar grátis",
       href: atual("free") || abaixo("free") ? null : compact ? "/dashboard" : "/sign-up", featured: atual("free"),
     },
     {
       id: "pro", name: CATALOGO.pro.nome, audience: CATALOGO.pro.publico, description: CATALOGO.pro.descricao,
-      headline: "Seu dia a dia sem retrabalho", featuresTitle: "Tudo do Grátis, mais:", badge: compact && currentPlan ? seu("pro") : "Recomendado",
+      badge: seu("pro"),
       price: brl(PERIODOS_PRO[0].preco), period: "/mês", features: [...CATALOGO.pro.recursos], checkout: !travado("pro") && currentPlan !== "max", nivel: "pro", periodo: "mensal",
       variantes: currentPlan === "max" ? undefined : variantes, cta: ctaPlano("pro", "Pro"), href: null,
       featured: compact && currentPlan ? currentPlan === "pro" : true,
     },
     {
       id: "max", name: CATALOGO.max.nome, audience: CATALOGO.max.publico, description: CATALOGO.max.descricao,
-      headline: "Para quem entrega laudo", featuresTitle: "Tudo do Pro, mais:",
       price: brl(149.99), period: "/mês", features: [...CATALOGO.max.recursos], badge: seu("max"), checkout: !travado("max"), nivel: "max", periodo: "mensal",
       cta: ctaPlano("max", "Max"), href: null, featured: atual("max"),
-    },
-    {
-      id: "escritorio", name: CATALOGO.escritorio.nome, audience: CATALOGO.escritorio.publico, description: CATALOGO.escritorio.descricao,
-      headline: "Um escritório, várias pessoas", featuresTitle: "Tudo do Max, mais:",
-      price: "Por assento", period: "", features: [], emBreve: [...CATALOGO.escritorio.emBreve], checkout: false,
-      cta: "Em breve", href: null, featured: false,
     },
   ]
 
   return (
     <section id="precos" className={cn(compact ? "w-full" : "scroll-mt-20 px-6 py-24")}>
-      <div className={cn("mx-auto", "max-w-7xl")}>
+      <div className={cn("mx-auto", "max-w-6xl")}>
         {!compact && (
           <header className="mb-12 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
             <div>
@@ -87,6 +80,9 @@ export function PricingSection({
           </header>
         )}
         <GlowPricing plans={glowPlans} />
+        <p className="mt-4 text-center text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">Escritório</span> · {CATALOGO.escritorio.publico.toLowerCase()}, com várias pessoas no mesmo plano · <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider">Em breve</span>
+        </p>
         <ComparativoPlanos />
       </div>
     </section>
