@@ -41,7 +41,7 @@ export function AppShell({
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupContent>
-              <SideNav variant={variant} adminPermissions={adminPermissions} adminRole={adminRole} createProjectDisabledReason={createProjectDisabledReason} />
+              <SideNav variant={variant} adminPermissions={adminPermissions} adminRole={adminRole} createProjectDisabledReason={createProjectDisabledReason} escritorioAtivo={process.env.ESCRITORIO_ATIVO === "1"} />
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
