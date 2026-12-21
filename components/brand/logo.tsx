@@ -3,13 +3,14 @@ import { cn } from "@/lib/utils"
 
 /**
  * Símbolo GeoMark: um lote (polígono de vértices) com um marco em destaque.
- * Usa currentColor no contorno e --brand-amber no marco; o anel segue a cor do fundo.
+ * G em currentColor, M no tom do texto e o marco em --brand-amber.
  */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={cn("size-8 shrink-0 text-primary", className)} fill="none" aria-hidden="true">
-      <path d="M9 25 29 9l25 9-2 25-25 13Z" stroke="currentColor" strokeWidth="5.5" strokeLinejoin="round" />
-      <circle cx="52" cy="43" r="8.5" fill="var(--brand-amber)" stroke="var(--background)" strokeWidth="3" />
+      <path d="M49.5 16A23 23 0 1 0 55 32H43" stroke="currentColor" strokeWidth="5.5" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M19 43V24l8.5 10L36 24v19" stroke="var(--foreground)" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="36" cy="24" r="3.6" fill="var(--brand-amber)" />
     </svg>
   )
 }
