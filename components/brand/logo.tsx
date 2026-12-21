@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils"
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={cn("size-8 shrink-0 text-primary", className)} fill="none" aria-hidden="true">
-      <path d="M49.5 16A23 23 0 1 0 55 32H43" stroke="currentColor" strokeWidth="5.5" strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M19 43V24l8.5 10L36 24v19" stroke="var(--foreground)" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx="36" cy="24" r="3.6" fill="var(--brand-amber)" />
+      <path d="M50.2 15.6A24.5 24.5 0 1 0 56.5 32H45" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M17.5 44.5V22.5l9.2 11 9.2-11v22" stroke="var(--foreground)" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="46" cy="32" r="3.8" fill="var(--brand-amber)" />
     </svg>
   )
 }
