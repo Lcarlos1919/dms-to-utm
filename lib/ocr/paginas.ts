@@ -7,7 +7,7 @@ import type { ItemTexto } from "@/lib/topocad/tipos"
 import { reconstruirLinhas } from "@/lib/topocad/texto"
 import { analisarPaginasComOcr, ErroOcr, ocrConfigurado } from "@/lib/ocr/azure-document-intelligence"
 import { ErroGemini, geminiConfigurado, transcreverPaginasComGemini } from "@/lib/ocr/gemini"
-import { MIN_CARACTERES_PAGINA as _MIN, ocrSubstituiNativo, situacaoDaPagina } from "@/lib/vertix-core/paginas-escaneadas"
+import { MIN_CARACTERES_PAGINA as _MIN, ocrSubstituiNativo, situacaoDaPagina } from "@/lib/geomark-core/paginas-escaneadas"
 import { analisarPaginasComVision, ErroVision, visionConfigurado } from "@/lib/ocr/google-vision"
 
 /** Página com menos caracteres que isso é tratada como digitalizada (imagem). */

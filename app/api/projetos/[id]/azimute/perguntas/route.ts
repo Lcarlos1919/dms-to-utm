@@ -4,7 +4,7 @@ import { erroApi, identidadeApi } from "@/lib/api/projetos"
 import { createAdminClient } from "@/lib/supabase/server"
 import { carregarProjetoAzimute } from "@/lib/azimute/processar"
 import { azimuteDadosSchema, type AzimuteDados } from "@/lib/azimute/tipos"
-import { aplicarRespostas } from "@/lib/vertix-core/respostas"
+import { aplicarRespostas } from "@/lib/geomark-core/respostas"
 
 export const runtime = "nodejs"
 

@@ -47,7 +47,7 @@ export async function GET(request: Request) {
   return new Response(csv, {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": 'attachment; filename="vertix-admin-logs.csv"',
+      "content-disposition": 'attachment; filename="geomark-admin-logs.csv"',
       "cache-control": "no-store",
     },
   })

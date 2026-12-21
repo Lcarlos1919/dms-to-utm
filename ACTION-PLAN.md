@@ -37,7 +37,7 @@ Legenda: `[x]` feito · `[ ]` a fazer · ⚠️ bloqueia outras tarefas.
 
 ### Fluxo por azimute (parcial)
 - [x] Campo `memorial_type` e upload de memorial + planta.
-- [x] Biblioteca `lib/vertix-core` (ângulos, poligonal, âncora, lote, memorial, base fundiária).
+- [x] Biblioteca `lib/geomark-core` (ângulos, poligonal, âncora, lote, memorial, base fundiária).
 - [x] D1 — leitura dos PDFs e tela de revisão (restaurada do commit `255657b`).
 - [x] D2 — busca do lote na base fundiária (Supabase + GeoPortal) e encaixe automático.
 - [x] D3 — ponto de partida pela base, digitado (UTM ou lat/long) ou clicado no mapa.
@@ -58,7 +58,7 @@ Legenda: `[x]` feito · `[ ]` a fazer · ⚠️ bloqueia outras tarefas.
 ### Etapa 1 — Estabilizar (P0) ⚠️
 
 - [x] **1.1** Restaurar os 11 arquivos do PR #14 a partir de `255657b` em um branch, conferir com `tsc` e build e abrir PR.
-  - `lib/azimute/`, `lib/vertix-core/planta.ts`, `lib/vertix-core/revisao.ts`
+  - `lib/azimute/`, `lib/geomark-core/planta.ts`, `lib/geomark-core/revisao.ts`
   - `app/api/projetos/[id]/azimute/route.ts`, `components/dashboard/azimute-revisao.tsx`, ajuste em `app/dashboard/projeto/[id]/page.tsx`
   - `supabase/006_feature_access.sql`, `007_base_fundiaria.sql`, `007b_verificacao.sql`, `008_azimute_dados.sql`
 - [x] **1.2** Corrigir `supabase/005_project-type.sql` (agora `005b_project-type.sql`): remover o `insert into public.feature_access` (tabela inexistente); a configuração fica em `app_settings`, criada pelo `006`.
@@ -72,7 +72,7 @@ Legenda: `[x]` feito · `[ ]` a fazer · ⚠️ bloqueia outras tarefas.
 
 - [x] D2 — busca do lote e encaixe automático (`lib/azimute/base.ts`).
 - [x] D3 — tela do ponto de partida (`components/dashboard/azimute-ancora.tsx`).
-- [x] D4 — poligonal compensada (`lib/vertix-core/montagem.ts`).
+- [x] D4 — poligonal compensada (`lib/geomark-core/montagem.ts`).
 - [x] D5 — gravação do projeto pronto (`lib/azimute/processar.ts`).
 - [ ] **D6** Receber os memoriais de exemplo, rodar cada um pelo leitor e ajustar os formatos que falharem; transformar cada exemplo anonimizado em teste.
 - [ ] Adicionar ao repositório o importador da base SEDAM para `fundiario_lotes` (hoje a base é importada fora do repositório).
@@ -83,7 +83,7 @@ Legenda: `[x]` feito · `[ ]` a fazer · ⚠️ bloqueia outras tarefas.
 
 - [x] Testes do motor de coordenadas com as fixtures (`pnpm run test:topocad`, 6 casos: SIGEF, quebra de linha, Unicode, sem vértices, PDF vazio, poligonal aberta, edição).
 - [ ] Ampliar os testes com datum, fuso/hemisfério declarados e memoriais reais anonimizados.
-- [ ] Testes de `lib/vertix-core` (azimute → coordenadas, fechamento angular e linear).
+- [ ] Testes de `lib/geomark-core` (azimute → coordenadas, fechamento angular e linear).
 - [x] `pnpm test` roda todos os testes (KML, azimute e coordenadas).
 - [ ] Configurar o ESLint: o script `lint` existe, mas o ESLint não está instalado nem configurado.
 - [ ] Validar com memoriais reais anonimizados e abrir DXF/XLSX/KML em QGIS, AutoCAD e Google Earth.

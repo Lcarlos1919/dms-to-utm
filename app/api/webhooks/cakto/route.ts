@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server"
 import { ativarPro, encerrarPro } from "@/lib/plano"
-import { decidirAcao, diasDoPedido, escaparLike, hashEmailCompra, nivelDoPedido, OFERTA_MAX_PADRAO, valorCakto, verificarAssinaturaCakto } from "@/lib/vertix-core/cakto"
+import { decidirAcao, diasDoPedido, escaparLike, hashEmailCompra, nivelDoPedido, OFERTA_MAX_PADRAO, valorCakto, verificarAssinaturaCakto } from "@/lib/geomark-core/cakto"
 
 export const runtime = "nodejs"
 

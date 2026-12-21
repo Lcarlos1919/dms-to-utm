@@ -6,8 +6,8 @@ import { verificarCota } from "@/lib/plano"
 import { createAdminClient } from "@/lib/supabase/server"
 import { continuarAzimute, processarAzimute } from "@/lib/azimute/processar"
 import { azimuteDadosSchema, salvarRevisaoSchema, type AzimuteDados } from "@/lib/azimute/tipos"
-import type { Segmento } from "@/lib/vertix-core/memorial"
-import { relatorioPoligonal, validarSegmentos } from "@/lib/vertix-core/revisao"
+import type { Segmento } from "@/lib/geomark-core/memorial"
+import { relatorioPoligonal, validarSegmentos } from "@/lib/geomark-core/revisao"
 
 export const runtime = "nodejs"
 export const maxDuration = 60

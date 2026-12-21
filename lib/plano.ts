@@ -10,11 +10,11 @@ import {
   type CategoriaMemorial,
   type PerfilPlano,
   type SituacaoPlano,
-} from "@/lib/vertix-core/plano"
+} from "@/lib/geomark-core/plano"
 import { incrementUsage } from "@/lib/usage"
-import { hashEmailCompra } from "@/lib/vertix-core/cakto"
+import { hashEmailCompra } from "@/lib/geomark-core/cakto"
 
-export type { CategoriaMemorial, SituacaoPlano } from "@/lib/vertix-core/plano"
+export type { CategoriaMemorial, SituacaoPlano } from "@/lib/geomark-core/plano"
 
 async function lerPerfil(userId: string): Promise<PerfilPlano> {
   const { data, error } = await createAdminClient()

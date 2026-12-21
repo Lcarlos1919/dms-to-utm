@@ -5,7 +5,7 @@ import { CircleMarker, MapContainer, Polygon, TileLayer, Tooltip, ZoomControl, u
 import { latLngBounds, type LatLngTuple } from "leaflet"
 import { CamadasBase } from "@/components/dashboard/camadas-base"
 import { BaseLinhas } from "@/components/dashboard/base-linhas"
-import { utmParaLonLat } from "@/lib/vertix-core/utm"
+import { utmParaLonLat } from "@/lib/geomark-core/utm"
 
 type Utm = [number, number]
 

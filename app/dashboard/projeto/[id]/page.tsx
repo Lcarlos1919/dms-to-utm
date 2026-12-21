@@ -19,7 +19,7 @@ import { ProjectDeleteButton } from "@/components/dashboard/project-delete-butto
 import { formatDate, statusLabels, type ProjectStatus } from "@/lib/format"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/server"
-import { CODIGO_CROQUI } from "@/lib/vertix-core/croqui-aviso"
+import { CODIGO_CROQUI } from "@/lib/geomark-core/croqui-aviso"
 import { STALE_PROCESSING_MESSAGE, isStaleProcessing, staleProcessingCutoff } from "@/lib/project-status"
 import { linhaParaVertice } from "@/lib/topocad-db/mapeamento"
 import { AzimuteRevisao } from "@/components/dashboard/azimute-revisao"

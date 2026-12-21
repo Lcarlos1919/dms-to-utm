@@ -14,7 +14,7 @@ export function BaixarRelatorio({ projeto }: { projeto: ProjetoRelatorio }) {
     const url = URL.createObjectURL(new Blob([`﻿${texto()}`], { type: "text/plain;charset=utf-8" }))
     const a = document.createElement("a")
     a.href = url
-    a.download = `vertix-relatorio-${projeto.id}.txt`
+    a.download = `geomark-relatorio-${projeto.id}.txt`
     a.click()
     URL.revokeObjectURL(url)
   }

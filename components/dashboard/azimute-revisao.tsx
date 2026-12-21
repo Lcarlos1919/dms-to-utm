@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useConfirm } from "@/components/ui/confirm-dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { num } from "@/lib/vertix-core/angulos"
-import type { Segmento } from "@/lib/vertix-core/memorial"
-import { conferirIdentificacao, lerAnguloLivre, relatorioPoligonal, textoAzimute, resumoDocumentos, textoPrecisao, validarSegmentos, type Check } from "@/lib/vertix-core/revisao"
+import { num } from "@/lib/geomark-core/angulos"
+import type { Segmento } from "@/lib/geomark-core/memorial"
+import { conferirIdentificacao, lerAnguloLivre, relatorioPoligonal, textoAzimute, resumoDocumentos, textoPrecisao, validarSegmentos, type Check } from "@/lib/geomark-core/revisao"
 import { FUSO_PADRAO, type AzimuteDados, type AzimuteStatus } from "@/lib/azimute/tipos"
 
 interface Linha {

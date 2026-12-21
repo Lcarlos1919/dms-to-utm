@@ -1,7 +1,7 @@
 import type { EntradaVertice } from "./motor";
 import { utmParaGeograficas } from "./utm";
 import { removerMobiliarioDePagina } from "./texto";
-import { utmParaSirgas, type DatumOrigem } from "../vertix-core/datum";
+import { utmParaSirgas, type DatumOrigem } from "../geomark-core/datum";
 
 /**
  * Memorial em texto corrido com coordenadas UTM planas em cada vértice, sem tabela:

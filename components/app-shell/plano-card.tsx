@@ -5,7 +5,7 @@ import Counter from "@/components/react-bits/Counter"
 import ReflectiveCard from "@/components/react-bits/ReflectiveCard"
 import { Progress } from "@/components/ui/progress"
 import type { UsageStatus } from "@/lib/usage"
-import { avisoDeUso, avisoMensal } from "@/lib/vertix-core/plano"
+import { avisoDeUso, avisoMensal } from "@/lib/geomark-core/plano"
 
 const dataCurta = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" })
 

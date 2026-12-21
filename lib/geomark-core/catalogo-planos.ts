@@ -1,5 +1,5 @@
 // Fonte única dos planos (limites, recursos e preços exibidos). A landing espelha este arquivo
-// em content/plans.ts do repo landingpage-vertix. Limites reais: lib/vertix-core/plano.ts.
+// em content/plans.ts do repo landingpage-vertix. Limites reais: lib/geomark-core/plano.ts.
 // Regra: só entra aqui o que o app realmente entrega hoje.
 import { LIMITE_MES_MAX, LIMITE_MES_PRO, TOTAL_GRATIS, limiteProDoPeriodo } from "./plano"
 

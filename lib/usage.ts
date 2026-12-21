@@ -3,7 +3,7 @@ import "server-only"
 import { createAdminClient } from "@/lib/supabase/server"
 import { getMemorialPermissions } from "@/lib/profiles"
 import { situacaoDoPlano, type SituacaoPlano } from "@/lib/plano"
-import { TOTAL_GRATIS } from "@/lib/vertix-core/plano"
+import { TOTAL_GRATIS } from "@/lib/geomark-core/plano"
 
 /** Total de memoriais do plano Grátis (sem bônus). */
 export const DEFAULT_FREE_LIMIT = TOTAL_GRATIS

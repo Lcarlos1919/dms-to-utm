@@ -2,8 +2,8 @@ import "server-only"
 import { extractImages, getDocumentProxy } from "unpdf"
 import { analisarPaginasComOcr, ocrConfigurado } from "@/lib/ocr/azure-document-intelligence"
 import { analisarPaginasComVision, visionConfigurado } from "@/lib/ocr/google-vision"
-import { gerarCroqui, lerRotulosGrade, type Imagem, type ResultadoCroqui } from "@/lib/vertix-core/croqui-planta"
-import type { RodapePlanta } from "@/lib/vertix-core/planta"
+import { gerarCroqui, lerRotulosGrade, type Imagem, type ResultadoCroqui } from "@/lib/geomark-core/croqui-planta"
+import type { RodapePlanta } from "@/lib/geomark-core/planta"
 
 /**
  * Croqui APROXIMADO da planta Sigef: imagem do mapa (1ª página) + rótulos da grade lidos por OCR.
