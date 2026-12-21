@@ -90,6 +90,6 @@ export async function gerarLaudoPdf(d: DadosLaudo): Promise<Uint8Array> {
     "coordenadas UTM resultam. Conferência automática: não substitui a análise do responsável técnico nem a certificação.",
   ]
   for (const a of aviso) { texto(a, M, 7.5, fonte, rgb(0.4, 0.4, 0.4)); linha(10) }
-  texto("Gerado com GeoMark · vertix.app", M, 7.5, fonte, rgb(0.55, 0.55, 0.55))
+  texto("Gerado com GeoMark · geomarkbr.vercel.app", M, 7.5, fonte, rgb(0.55, 0.55, 0.55))
   return doc.save()
 }

@@ -1,8 +1,8 @@
 import { coordenadasUtmDoTexto } from "./prosa-utm";
 import { utmParaGeograficas } from "./utm";
-import { EXTENSAO_UF } from "../vertix-core/regioes";
-import { ufsCitadas } from "../vertix-core/municipios";
-import { CAIXA_UF } from "../vertix-core/correlacao";
+import { EXTENSAO_UF } from "../geomark-core/regioes";
+import { ufsCitadas } from "../geomark-core/municipios";
+import { CAIXA_UF } from "../geomark-core/correlacao";
 
 /**
  * Memorial só com coordenadas UTM planas e sem fuso escrito (comum em Diário Oficial): o fuso não está no documento.

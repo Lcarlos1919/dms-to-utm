@@ -1,8 +1,8 @@
 import { AdminPage } from "@/components/admin/admin-page"
 import { Forbidden } from "@/components/admin/forbidden"
 import { ADMIN_PERMISSIONS, ForbiddenError, requirePermission } from "@/lib/admin-auth"
-import { brl, limiteDoPeriodo, PERIODOS_PRO, PRECO_MAX_MES, PRECO_PRO_MES } from "@/lib/vertix-core/catalogo-planos"
-import { LIMITE_GRATIS_POR_CATEGORIA, LIMITE_MES_MAX, LIMITE_MES_PRO, TOTAL_GRATIS } from "@/lib/vertix-core/plano"
+import { brl, limiteDoPeriodo, PERIODOS_PRO, PRECO_MAX_MES, PRECO_PRO_MES } from "@/lib/geomark-core/catalogo-planos"
+import { LIMITE_GRATIS_POR_CATEGORIA, LIMITE_MES_MAX, LIMITE_MES_PRO, TOTAL_GRATIS } from "@/lib/geomark-core/plano"
 
 // Fonte única: catálogo e limites do app (não mais app_settings, que ficava desatualizado).
 const PLANOS = [

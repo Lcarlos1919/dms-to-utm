@@ -26,7 +26,7 @@ export async function GET() {
   return new Response(`﻿${texto}`, {
     headers: {
       "content-type": "text/plain; charset=utf-8",
-      "content-disposition": 'attachment; filename="vertix-relatorio-leituras.txt"',
+      "content-disposition": 'attachment; filename="geomark-relatorio-leituras.txt"',
       "cache-control": "no-store",
     },
   })

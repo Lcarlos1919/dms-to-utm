@@ -1,6 +1,6 @@
 import { Check, Minus } from "lucide-react"
-import { LIMITE_MES_MAX, TOTAL_GRATIS, limiteProDoPeriodo } from "@/lib/vertix-core/plano"
-import { PERIODOS_PRO } from "@/lib/vertix-core/catalogo-planos"
+import { LIMITE_MES_MAX, TOTAL_GRATIS, limiteProDoPeriodo } from "@/lib/geomark-core/plano"
+import { PERIODOS_PRO } from "@/lib/geomark-core/catalogo-planos"
 
 type Celula = string | boolean
 const proLimites = PERIODOS_PRO.map((p) => limiteProDoPeriodo(p.meses))

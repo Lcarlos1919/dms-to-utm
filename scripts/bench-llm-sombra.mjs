@@ -1,5 +1,5 @@
 // Mede o LLM contra as regras nos memoriais de uma pasta (PDFs com texto ou .txt). Uso:
-//   pnpm exec tsc -p tsconfig.vertix-test.json
+//   pnpm exec tsc -p tsconfig.geomark-test.json
 //   LLM_SOMBRA_PROVEDOR=openai LLM_SOMBRA_URL=http://localhost:3001/v1 LLM_SOMBRA_KEY=... LLM_SOMBRA_MODELO=auto \
 //     node scripts/bench-llm-sombra.mjs "D:\claude\memoriais-base-vertix" saida.csv
 // (ou GEMINI_API_KEY=... para o Gemini). PDFs escaneados (sem texto) são pulados: precisam do OCR do app.
@@ -9,7 +9,7 @@ import { join, extname } from "node:path"
 import { createRequire } from "node:module"
 
 const require = createRequire(import.meta.url)
-const b = "../.test-build/vertix-core/"
+const b = "../.test-build/geomark-core/"
 const { lerMemorial } = require(b + "memorial.js")
 const { montarPrompt, lerRespostaLLM, compararLeituras } = require(b + "auditoria-llm.js")
 

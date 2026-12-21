@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
 import { createAdminClient } from "@/lib/supabase/server"
-import { chaveCaixa, fonteDaCaixa, urlSigefNacional } from "@/lib/vertix-core/base-uf"
+import { chaveCaixa, fonteDaCaixa, urlSigefNacional } from "@/lib/geomark-core/base-uf"
 
 export const runtime = "nodejs"
 

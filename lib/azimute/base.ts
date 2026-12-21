@@ -1,14 +1,14 @@
 import "server-only"
 
 import { createAdminClient } from "@/lib/supabase/server"
-import { buscarAncoras } from "@/lib/vertix-core/ancora"
-import { baseCobreUf, motivoSemBase } from "@/lib/vertix-core/regioes"
-import { detectarEmpate, validarGeometriaBase } from "@/lib/vertix-core/conferencia-base"
-import { aneilParaUtm, conferirLoteComMemorial, localizarLote, type Anel, type Consulta } from "@/lib/vertix-core/fundiario"
-import type { Segmento } from "@/lib/vertix-core/memorial"
-import { decidirAncora, type DecisaoAncora } from "@/lib/vertix-core/montagem"
-import { buscarSigef, ordenarPeloSigef } from "@/lib/vertix-core/sigef"
-import { calcularPoligonal } from "@/lib/vertix-core/poligonal"
+import { buscarAncoras } from "@/lib/geomark-core/ancora"
+import { baseCobreUf, motivoSemBase } from "@/lib/geomark-core/regioes"
+import { detectarEmpate, validarGeometriaBase } from "@/lib/geomark-core/conferencia-base"
+import { aneilParaUtm, conferirLoteComMemorial, localizarLote, type Anel, type Consulta } from "@/lib/geomark-core/fundiario"
+import type { Segmento } from "@/lib/geomark-core/memorial"
+import { decidirAncora, type DecisaoAncora } from "@/lib/geomark-core/montagem"
+import { buscarSigef, ordenarPeloSigef } from "@/lib/geomark-core/sigef"
+import { calcularPoligonal } from "@/lib/geomark-core/poligonal"
 import type { BaseFundiaria, CandidataSalva } from "@/lib/azimute/tipos"
 
 interface ConfigFundiario {

@@ -6,7 +6,7 @@
 // Provedores: "gemini" (padrão, usa GEMINI_API_KEY) ou "openai" (qualquer API compatível, ex.: freellmapi:
 // LLM_SOMBRA_URL=http://host:3001/v1, LLM_SOMBRA_KEY, LLM_SOMBRA_MODEL).
 
-import { lerRespostaLLM, montarPrompt, type LeituraLLM } from "@/lib/vertix-core/auditoria-llm"
+import { lerRespostaLLM, montarPrompt, type LeituraLLM } from "@/lib/geomark-core/auditoria-llm"
 
 const TEMPO_MS = 40_000
 

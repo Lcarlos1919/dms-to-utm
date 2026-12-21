@@ -1,5 +1,5 @@
-import { lerMemorial } from "../vertix-core/memorial";
-import { corrigirDistancias, textoCorrecao } from "../vertix-core/correcao";
+import { lerMemorial } from "../geomark-core/memorial";
+import { corrigirDistancias, textoCorrecao } from "../geomark-core/correcao";
 import type { EntradaVertice } from "./motor";
 import type { Aviso } from "./tipos";
 

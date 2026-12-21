@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/server"
 import { localizarNaBase } from "@/lib/azimute/base"
 import { carregarProjetoAzimute, finalizarAzimute } from "@/lib/azimute/processar"
 import { azimuteDadosSchema, definirAncoraSchema, type AzimuteDados } from "@/lib/azimute/tipos"
-import { validarSegmentos } from "@/lib/vertix-core/revisao"
+import { validarSegmentos } from "@/lib/geomark-core/revisao"
 
 export const runtime = "nodejs"
 export const maxDuration = 60

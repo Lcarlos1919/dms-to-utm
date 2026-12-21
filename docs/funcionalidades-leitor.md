@@ -1,6 +1,6 @@
 # Leitor de memoriais: funcionalidades, como funcionam e o que vem
 
-Atualizado em 2026-12-16. Fonte de verdade técnica: `lib/vertix-core/` e `lib/azimute/ler-documentos.ts`. Detalhes de arquitetura em `arquitetura-leitor.md` e `leitor-memoriais-camadas.md`.
+Atualizado em 2026-12-16. Fonte de verdade técnica: `lib/geomark-core/` e `lib/azimute/ler-documentos.ts`. Detalhes de arquitetura em `arquitetura-leitor.md` e `leitor-memoriais-camadas.md`.
 
 ## 1. O que já está na main
 
