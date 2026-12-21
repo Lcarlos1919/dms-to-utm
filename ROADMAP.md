@@ -21,7 +21,7 @@ O produto atende dois tipos de memorial:
 | **Coordenadas** | Memorial com coordenadas UTM ou geográficas de cada vértice | Fluxo completo entregue |
 | **Azimute e distância** | Memorial sem coordenadas + PDF da planta; precisa de um ponto de amarração (memorial, base fundiária, digitado ou mapa) | Fluxo completo no código; falta validar com memoriais reais |
 
-`TopoCAD` (`lib/topocad`) é o motor do fluxo por coordenadas. `Vertix Core` (`lib/vertix-core`) é o motor do fluxo por azimute. A marca do produto é Vertix.
+`TopoCAD` (`lib/topocad`) é o motor do fluxo por coordenadas. `Vertix Core` (`lib/geomark-core`) é o motor do fluxo por azimute. A marca do produto é Vertix.
 
 ## 2. Arquitetura
 
@@ -37,7 +37,7 @@ O produto atende dois tipos de memorial:
 | `app/admin` | Painel de staff: usuários, projetos, uso, logs, planos, staff, configurações |
 | `app/api` | Rotas de projetos, exportação, admin, health e webhook Clerk |
 | `lib/engine`, `lib/topocad` | Parser do memorial, DMS, UTM, geometria, exportação DXF/XLSX |
-| `lib/vertix-core` | Ângulos, poligonal, âncora, lote, memorial e base fundiária (fluxo azimute) |
+| `lib/geomark-core` | Ângulos, poligonal, âncora, lote, memorial e base fundiária (fluxo azimute) |
 | `lib/export` | KML 2.2 e regras de disponibilidade |
 | `supabase/` | Scripts SQL manuais e numerados, mais `verify.sql` |
 
@@ -52,7 +52,7 @@ O produto atende dois tipos de memorial:
 - Planos `free`/`pro`, limite mensal gratuito configurável (padrão 3) e créditos bônus.
 - Campo `memorial_type` (coordenadas/azimute) e upload de memorial + planta para o tipo azimute.
 - Acesso por ferramenta e por plano (`memorial_azimute`, `export_kml`), configurável no admin.
-- Biblioteca `lib/vertix-core` (cálculos do fluxo azimute e busca de lote na base fundiária/GeoPortal SEDAM-RO), agora ligada ao app.
+- Biblioteca `lib/geomark-core` (cálculos do fluxo azimute e busca de lote na base fundiária/GeoPortal SEDAM-RO), agora ligada ao app.
 - **Memorial por azimute pronto automaticamente** (`lib/azimute/processar.ts`): lê memorial e planta, confere a tabela e posiciona o lote sozinho, pela coordenada escrita no memorial ou pelo encaixe no lote da base fundiária. Grava vértices, área, perímetro e EPSG e aplica a compensação de Bowditch.
 - **Ponto de partida manual (D3)** quando o posicionamento automático não é seguro: escolher na base, digitar UTM ou lat/long, ou clicar no mapa de satélite, com pré-visualização.
 - Leitor de memorial tolerante a vários formatos: azimute antes ou depois do vértice de destino, rumos, tabela De/Para, coordenada inicial UTM ou geográfica, fuso ou meridiano central.
@@ -61,7 +61,7 @@ O produto atende dois tipos de memorial:
 ### Problemas conhecidos
 
 1. ~~Entrega D1 apagada pelo commit `6f26ecd`~~ — restaurada.
-2. ~~`lib/vertix-core` sem uso~~ — ligada ao pipeline do azimute.
+2. ~~`lib/geomark-core` sem uso~~ — ligada ao pipeline do azimute.
 3. ~~`005_project-type.sql` inserindo em tabela inexistente~~ — corrigido e renomeado para `005b_project-type.sql`.
 4. ~~Dois scripts `005`~~ — agora `005` e `005b`.
 5. ~~SQL pendentes no Supabase~~ — conferido em 2026-11-18 no projeto GEO-CONVERSOR: `005b`–`008` aplicados, `fundiario_lotes` com 114.256 lotes (base de 2026-10-29, 253 glebas), `buscar_lote` funcionando, RLS ligada, bucket `memoriais` privado, PostGIS 3.3.7 instalado e `memorial_azimute` liberado para o plano Pro. Já existe 1 memorial por azimute pronto em produção.

@@ -93,7 +93,7 @@ Documentos irmãos: `ROADMAP.md` (visão e fases) e `ACTION-PLAN.md` (o que falt
 
 ### 12/nov — Vertix Core e azimute D1
 
-- `28815b8` `lib/vertix-core` (ângulos, poligonal, âncora, lote, memorial, base fundiária) e acesso por ferramenta/plano no admin. **PR #12**
+- `28815b8` `lib/geomark-core` (ângulos, poligonal, âncora, lote, memorial, base fundiária) e acesso por ferramenta/plano no admin. **PR #12**
 - `518906a`, `442af81` Ajustes do Vertix Core conforme arquivos anexados. **PR #13**
 - `255657b` **Azimute D1:** leitura dos PDFs, tela de revisão da tabela de segmentos, SQL `006`–`008`. **PR #14**
 

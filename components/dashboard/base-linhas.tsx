@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { GeoJSON, useMap, useMapEvents } from "react-leaflet"
 
-import { rotuloFonte, type FonteBase } from "@/lib/vertix-core/base-uf"
+import { rotuloFonte, type FonteBase } from "@/lib/geomark-core/base-uf"
 
 const ZOOM_MINIMO = 13
 

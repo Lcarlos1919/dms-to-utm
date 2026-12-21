@@ -15,7 +15,7 @@ import { gerarLaudoPdf } from "@/lib/laudo/pdf"
 import { calcularSelo, dmsParaGraus } from "@/lib/laudo/selo"
 import { azimuteDadosSchema } from "@/lib/azimute/tipos"
 import type { Vertice } from "@/lib/topocad/tipos"
-import { CODIGO_CROQUI } from "@/lib/vertix-core/croqui-aviso"
+import { CODIGO_CROQUI } from "@/lib/geomark-core/croqui-aviso"
 
 export const runtime = "nodejs"
 

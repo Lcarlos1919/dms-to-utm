@@ -7,7 +7,7 @@ import { writeAdminAuditLog } from "@/lib/audit"
 import { ensureProfile } from "@/lib/profiles"
 import { currentMonth } from "@/lib/usage"
 import { createAdminClient } from "@/lib/supabase/server"
-import { FIM_VITALICIO, mesesDoPedido } from "@/lib/vertix-core/plano"
+import { FIM_VITALICIO, mesesDoPedido } from "@/lib/geomark-core/plano"
 
 export async function GET() {
   const authorization = await requireStaffApiPermission(ADMIN_PERMISSIONS.usersRead)

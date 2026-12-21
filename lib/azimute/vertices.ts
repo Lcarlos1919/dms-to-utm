@@ -1,9 +1,9 @@
 // D4/D5: transforma a tabela de segmentos + âncora nos vértices do projeto
 // (mesmo formato do fluxo por coordenadas: mapa, edição e exportação iguais).
 import { calcularGeometria, utmParaGeograficas, type Geometria, type Vertice } from "@/lib/topocad"
-import { formatDMS } from "@/lib/vertix-core/angulos"
-import type { Segmento } from "@/lib/vertix-core/memorial"
-import { montarPoligonal, posicionar } from "@/lib/vertix-core/montagem"
+import { formatDMS } from "@/lib/geomark-core/angulos"
+import type { Segmento } from "@/lib/geomark-core/memorial"
+import { montarPoligonal, posicionar } from "@/lib/geomark-core/montagem"
 
 /** -62.67 -> -62°40'12,000" (mesmo estilo dos memoriais SIGEF). */
 export function grausParaDms(valor: number): string {

@@ -5,10 +5,10 @@
     "moduleResolution": "node",
     "strict": true,
     "skipLibCheck": true,
-    "outDir": ".test-build/vertix-core",
-    "rootDir": "lib/vertix-core",
+    "outDir": ".test-build/geomark-core",
+    "rootDir": "lib/geomark-core",
     "declaration": false,
     "sourceMap": false
   },
-  "include": ["lib/vertix-core/*.ts"]
+  "include": ["lib/geomark-core/*.ts"]
 }

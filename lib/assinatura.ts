@@ -2,7 +2,7 @@ import "server-only"
 
 import { randomBytes } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/server"
-import { OFERTAS_PRO, OFERTA_MAX_PADRAO, type PeriodoPlano } from "@/lib/vertix-core/cakto"
+import { OFERTAS_PRO, OFERTA_MAX_PADRAO, type PeriodoPlano } from "@/lib/geomark-core/cakto"
 
 export type { PeriodoPlano }
 

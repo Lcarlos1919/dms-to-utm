@@ -2,7 +2,7 @@ import { GlowEyebrow, GlowPricing, type GlowPlan, type GlowVariante } from "@/co
 import { ComparativoPlanos } from "@/components/sections/comparativo-planos"
 import { cn } from "@/lib/utils"
 
-import { CATALOGO, PERIODOS_PRO, brl, economia, recursosPro } from "@/lib/vertix-core/catalogo-planos"
+import { CATALOGO, PERIODOS_PRO, brl, economia, recursosPro } from "@/lib/geomark-core/catalogo-planos"
 
 const variantes: GlowVariante[] = PERIODOS_PRO.map((p) => {
   const e = economia(p)
