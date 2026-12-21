@@ -122,7 +122,7 @@ const SpotlightCard = ({
   const settingsRef = useRef(settings);
 
   useEffect(() => {
-    // Landing Vertix: ref atualizado no efeito (não durante o render).
+    // Landing GeoMarkBR: ref atualizado no efeito (não durante o render).
     settingsRef.current = settings;
     wakeRef.current?.();
   });
@@ -231,7 +231,7 @@ const SpotlightCard = ({
     wakeRef.current = wake;
 
     const onMove = (event: PointerEvent) => {
-      // Landing Vertix: sem spotlight em toque.
+      // Landing GeoMarkBR: sem spotlight em toque.
       if (event.pointerType === 'touch') return;
       pointer.x = event.clientX;
       pointer.y = event.clientY;

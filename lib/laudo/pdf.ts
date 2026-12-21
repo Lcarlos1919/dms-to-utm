@@ -52,7 +52,7 @@ export async function gerarLaudoPdf(d: DadosLaudo): Promise<Uint8Array> {
 
   if (d.selo) {
     const cor = d.selo.nivel === "alta" ? rgb(0.1, 0.45, 0.2) : d.selo.nivel === "media" ? rgb(0.7, 0.45, 0) : rgb(0.75, 0.2, 0.1)
-    texto(`Selo Vertix: ${d.selo.rotulo}`, M, 12, negrito, cor)
+    texto(`Selo GeoMarkBR: ${d.selo.rotulo}`, M, 12, negrito, cor)
     linha(14)
     for (const m of d.selo.motivos.slice(0, 5)) { texto(`- ${m}`, M + 6, 8.5); linha(11) }
     linha(8)
@@ -90,6 +90,6 @@ export async function gerarLaudoPdf(d: DadosLaudo): Promise<Uint8Array> {
     "coordenadas UTM resultam. Conferência automática: não substitui a análise do responsável técnico nem a certificação.",
   ]
   for (const a of aviso) { texto(a, M, 7.5, fonte, rgb(0.4, 0.4, 0.4)); linha(10) }
-  texto("Gerado com Vertix · vertix.app", M, 7.5, fonte, rgb(0.55, 0.55, 0.55))
+  texto("Gerado com GeoMarkBR · vertix.app", M, 7.5, fonte, rgb(0.55, 0.55, 0.55))
   return doc.save()
 }

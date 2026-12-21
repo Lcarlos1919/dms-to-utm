@@ -51,7 +51,7 @@ export function relatorioProjeto(p: ProjetoRelatorio): string {
   return linhas.join("\n")
 }
 
-export function relatorioCompleto(projetos: ProjetoRelatorio[], titulo = "Relatório de leituras VERTIX"): string {
+export function relatorioCompleto(projetos: ProjetoRelatorio[], titulo = "Relatório de leituras GEOMARKBR"): string {
   const cab = [`${titulo}`, `Gerado em: ${new Date().toISOString()}`, `Projetos: ${projetos.length}`, "=".repeat(60), ""]
   return [...cab, ...projetos.map((p) => `${relatorioProjeto(p)}\n${"=".repeat(60)}\n`)].join("\n")
 }

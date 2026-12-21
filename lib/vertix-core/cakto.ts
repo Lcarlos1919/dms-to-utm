@@ -42,7 +42,7 @@ export type AcaoWebhook = "liberar" | "revogar" | "ignorar"
 
 /**
  * Decide o que o webhook faz com o evento. Regras:
- * - só pedidos do produto Vertix Pro (quando CAKTO_PRODUCT_ID está definido) e só o pedido principal;
+ * - só pedidos do produto GeoMarkBR Pro (quando CAKTO_PRODUCT_ID está definido) e só o pedido principal;
  * - libera apenas com status "paid" e se o pedido ainda não foi estornado/contestado
  *   (evita reativar o Pro quando "refund" chega antes de um "purchase_approved" atrasado);
  * - estorno e chargeback revogam; cancelamento, atraso ou pausa não: o Pro vale até o fim dos 30 dias pagos.
@@ -73,7 +73,7 @@ export function escaparLike(valor: string): string {
 export type PeriodoPlano = "mensal" | "trimestral" | "semestral" | "anual"
 
 /**
- * Ofertas do Vertix Pro na Cakto. `valor` é o preço mostrado ao cliente e sempre termina em ,99; na Cakto a oferta fica
+ * Ofertas do GeoMarkBR Pro na Cakto. `valor` é o preço mostrado ao cliente e sempre termina em ,99; na Cakto a oferta fica
  * R$ 0,99 abaixo (`precoCakto`), porque a taxa da plataforma de R$ 0,99 completa o valor mostrado.
  */
 export const OFERTAS_PRO: Record<PeriodoPlano, { oferta: string; dias: number; valor: number; precoCakto: number }> = {

@@ -1,7 +1,7 @@
 // Assistente de suporte: respostas prontas (FAQ) primeiro; Gemini só como segunda via, limitado ao texto do FAQ.
 // Se não houver resposta segura, escala para a equipe. Nunca recebe dados de outras contas.
 
-export const PREFIXO_IA = "🤖 Assistente Vertix: "
+export const PREFIXO_IA = "🤖 Assistente GeoMarkBR: "
 export const MARCA_ESCALADO = "Encaminhei sua dúvida para a equipe"
 
 export const MENSAGEM_ESCALADO =
@@ -74,7 +74,7 @@ async function respostaGemini(mensagem: string): Promise<string | null> {
   if (!chave) return null
   const base = FAQ.map((f) => `- ${f.resposta}`).join("\n")
   const sistema =
-    "Você é o suporte do Vertix, app que transforma memorial descritivo em PDF em XLSX, DXF e KML. " +
+    "Você é o suporte do GeoMarkBR, app que transforma memorial descritivo em PDF em XLSX, DXF e KML. " +
     "Responda em português, em até 3 frases, usando SOMENTE a base abaixo. " +
     "Se a base não responder com segurança, ou o assunto for cobrança específica, bug, conta de alguém ou dado pessoal, responda exatamente: ESCALAR\n\nBase:\n" + base
   try {

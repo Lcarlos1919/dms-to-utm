@@ -23,21 +23,21 @@ const clerkLocalization = {
   formFieldInputPlaceholder__signUpPassword: "Crie uma senha",
   signIn: {
     ...ptBR.signIn,
-    start: { ...ptBR.signIn?.start, title: "Entrar no Vertix", subtitle: "Acesse seus projetos e memoriais." },
+    start: { ...ptBR.signIn?.start, title: "Entrar no GeoMarkBR", subtitle: "Acesse seus projetos e memoriais." },
   },
   signUp: {
     ...ptBR.signUp,
-    start: { ...ptBR.signUp?.start, title: "Criar conta no Vertix", subtitle: "Comece grátis, com 3 memoriais." },
+    start: { ...ptBR.signUp?.start, title: "Criar conta no GeoMarkBR", subtitle: "Comece grátis, com 3 memoriais." },
   },
 }
 
 export const metadata: Metadata = {
-  title: "Vertix — Memorial descritivo em PDF para DXF",
+  title: "GeoMarkBR — Memorial descritivo em PDF para DXF",
   description,
   generator: "v0.app",
-  applicationName: "Vertix",
+  applicationName: "GeoMarkBR",
   openGraph: {
-    title: "Vertix — Memorial descritivo em PDF para DXF",
+    title: "GeoMarkBR — Memorial descritivo em PDF para DXF",
     description,
     locale: "pt_BR",
     type: "website",

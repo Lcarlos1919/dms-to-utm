@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth"
 import { escritorioAtivo } from "@/lib/escritorio/servidor"
 import { EscritorioPainel } from "./painel"
 
-export const metadata: Metadata = { title: "Escritório — Vertix" }
+export const metadata: Metadata = { title: "Escritório — GeoMarkBR" }
 
 export default async function EscritorioPage({ searchParams }: { searchParams: Promise<{ convite?: string }> }) {
   const { convite } = await searchParams

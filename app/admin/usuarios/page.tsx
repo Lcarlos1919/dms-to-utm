@@ -149,7 +149,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
         <FilterSubmit />
       </AdminFilters>
 
-      <AdminDataTable caption="Usuários do Clerk e seus dados do Vertix" headers={["Nome", "E-mail", "Plano", "Perfil", "Uso no mês", "Permissões", "Cadastro"]} empty={users.length === 0}>
+      <AdminDataTable caption="Usuários do Clerk e seus dados do GeoMarkBR" headers={["Nome", "E-mail", "Plano", "Perfil", "Uso no mês", "Permissões", "Cadastro"]} empty={users.length === 0}>
         {users.map((user) => {
           const profile = profiles.get(user.id)
           const email = profile?.email ?? user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? null

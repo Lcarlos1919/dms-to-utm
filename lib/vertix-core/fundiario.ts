@@ -238,7 +238,7 @@ const descreve = (l: LoteBase) => `gleba ${l.gleba || '—'}${l.nomeGleba ? ` ($
 
 /**
  * O lote achado na base é o mesmo do memorial? A busca é frouxa de propósito (o nome vem com acento quebrado), então o
- * mesmo número de lote existe em várias glebas. Sem gleba/nome no memorial, ou com gleba diferente, o Vertix NÃO escolhe
+ * mesmo número de lote existe em várias glebas. Sem gleba/nome no memorial, ou com gleba diferente, o GeoMarkBR NÃO escolhe
  * sozinho: bloqueia o encaixe automático e diz o que a base trouxe. Área muito diferente também bloqueia.
  */
 export function conferirLoteComMemorial(q: Consulta, lote: LoteBase, areaMemorialHa?: number): ConferenciaLoteBase {
