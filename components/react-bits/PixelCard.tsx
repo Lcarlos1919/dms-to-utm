@@ -95,7 +95,7 @@ export type PixelCardProps = {
 };
 
 export default function PixelCard({
-  colors = "#4fb35f,#86efac,#4f7cff",
+  colors = "#2fd1a5,#8af0d4,#4f7cff",
   gap = 6,
   speed = 35,
   className,
