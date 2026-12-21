@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * Cards de planos lado a lado, na ordem: nome e selo, frase de benefício, botão, preço e lista
- * "Tudo do plano anterior, mais:". O Pro traz o seletor de período no próprio card.
- * API do app: variantes de período e checkout com periodo/nivel.
+ * Tabela de preços: uma única superfície dividida em colunas (sem cartões flutuantes,
+ * brilho ou partículas). Cabeçalho, preço, botão e itens ficam alinhados entre os planos
+ * via subgrid no desktop. Mesmo visual da landing (landingpage-vertix: components/glow-pricing.tsx),
+ * com a API do app: variantes de período e checkout com periodo/nivel.
  * Usa tokens do tema (foreground, muted-foreground, border) para funcionar no claro e no escuro.
  */
 import { ArrowRight, Check } from "lucide-react";
@@ -15,8 +16,6 @@ import { cn } from "@/lib/utils";
 export type GlowPlan = {
   id: string;
   name: string;
-  /** Frase de benefício do card (ex.: "Seu dia a dia sem retrabalho"). */
-  headline?: string;
   audience: string;
   description: string;
   price: string;
@@ -125,7 +124,7 @@ function CheckoutButton({
 /** Preço com o símbolo menor. */
 function Price({ value }: { value: string }) {
   const match = /^(R\$)\s*(.+)$/.exec(value);
-  if (!match) return <span className="font-display text-3xl leading-none">{value}</span>;
+  if (!match) return <span className="font-display text-5xl leading-none">{value}</span>;
   return (
     <span className="flex items-baseline gap-1.5 leading-none">
       <span className="font-heading text-lg font-medium text-muted-foreground">{match[1]}</span>
@@ -134,33 +133,39 @@ function Price({ value }: { value: string }) {
   );
 }
 
-function PlanCard({ plan }: { plan: GlowPlan }) {
+function PlanColumn({ plan }: { plan: GlowPlan }) {
   const [escolhida, setEscolhida] = useState(0);
   const variante = plan.variantes?.[escolhida];
   const precoAtual = variante?.price ?? plan.price;
   const periodoAtual = variante?.period ?? plan.period;
   const notaAtual = variante ? variante.note : plan.note;
+  const seloAtual = variante && plan.badge !== "Seu plano" ? variante.badge : plan.badge;
   const featured = !!plan.featured;
-  const seletor = plan.variantes && plan.variantes.length > 1;
   const ctaClass = cn(
-    "group/cta inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold no-underline outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "group/cta inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold no-underline outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     featured
       ? "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary)_85%,white)]"
-      : "border border-border bg-background text-foreground hover:bg-muted",
+      : "border border-border text-foreground hover:bg-muted",
   );
 
   return (
-    <li
-      className={cn(
-        "relative flex flex-col gap-6 rounded-3xl border p-6",
-        featured ? "border-primary/60 bg-primary/[0.06] shadow-[0_0_0_1px_var(--primary)]" : "border-border bg-card",
-      )}
-    >
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <h3 className="font-heading text-lg font-semibold tracking-tight text-foreground">{plan.name}</h3>
-        {seletor ? (
-          <div role="radiogroup" aria-label={`Período do plano ${plan.name}`} className="flex rounded-full border border-border bg-background p-0.5">
-            {plan.variantes!.map((v, i) => (
+    <li className={cn("relative flex flex-col gap-7 p-7 sm:p-8 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-7", featured && "bg-muted/40")}>
+      {/* destaque discreto: filete na cor da marca no topo da coluna */}
+      {featured && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-primary" />}
+
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">{plan.audience}</span>
+          {seloAtual && <span className="font-mono text-xs uppercase tracking-[0.12em] text-primary">{seloAtual}</span>}
+        </div>
+        <h3 className="font-heading text-2xl font-semibold tracking-tight text-foreground">{plan.name}</h3>
+        <p className="text-[15px] leading-relaxed text-muted-foreground">{plan.description}</p>
+      </div>
+
+      <div className="flex flex-col gap-4">
+        {plan.variantes && plan.variantes.length > 1 && (
+          <div role="radiogroup" aria-label={`Período do plano ${plan.name}`} className="grid grid-cols-4 rounded-lg border border-border p-0.5">
+            {plan.variantes.map((v, i) => (
               <button
                 key={v.periodo}
                 type="button"
@@ -168,7 +173,7 @@ function PlanCard({ plan }: { plan: GlowPlan }) {
                 aria-checked={i === escolhida}
                 onClick={() => setEscolhida(i)}
                 className={cn(
-                  "cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  "cursor-pointer rounded-md px-1 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   i === escolhida ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -176,17 +181,17 @@ function PlanCard({ plan }: { plan: GlowPlan }) {
               </button>
             ))}
           </div>
-        ) : (
-          plan.badge && <span className="rounded-full bg-primary/15 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">{plan.badge}</span>
         )}
+        <div className="flex flex-col gap-2">
+          <p className="flex items-end gap-1.5 text-foreground">
+            <Price value={precoAtual} />
+            {periodoAtual && <span className="pb-1 text-sm text-muted-foreground">{periodoAtual}</span>}
+          </p>
+          {notaAtual && <p className="text-sm text-muted-foreground">{notaAtual}</p>}
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <p className="font-display text-2xl leading-tight font-semibold tracking-normal [word-spacing:0.12em] text-foreground">{plan.headline ?? plan.audience}</p>
-        <p className="text-sm leading-relaxed text-muted-foreground">{plan.description}</p>
-      </div>
-
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {plan.checkout ? (
           <CheckoutButton label={plan.cta} className={ctaClass} periodo={variante?.periodo ?? plan.periodo} nivel={plan.nivel} />
         ) : plan.href ? (
@@ -195,41 +200,34 @@ function PlanCard({ plan }: { plan: GlowPlan }) {
           </Link>
         ) : (
           <button type="button" disabled className={cn(ctaClass, "cursor-not-allowed opacity-60")}>
-            <span>{plan.cta}</span>
+            <CtaInner label={plan.cta} />
           </button>
         )}
+        {plan.finePrint && <p className="text-xs text-muted-foreground">{plan.finePrint}</p>}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <p className="flex items-end gap-1.5 text-foreground">
-          <Price value={precoAtual} />
-          {periodoAtual && <span className="pb-1 text-sm text-muted-foreground">{periodoAtual}</span>}
+      <div className="border-t border-border pt-6">
+        <p className="mb-4 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
+          {plan.featuresTitle ?? "O que está incluso"}
         </p>
-        {notaAtual && (
-          <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            {notaAtual}
-            {seletor && variante?.badge && <span className="rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">{variante.badge}</span>}
-          </p>
-        )}
-      </div>
-
-      <div className="border-t border-border pt-5">
-        {plan.featuresTitle && <p className="mb-3 text-sm font-medium text-foreground">{plan.featuresTitle}</p>}
         <ul className="flex flex-col gap-3">
           {(variante?.features ?? plan.features).map((feature) => (
-            <li key={feature} className="flex items-start gap-3 text-sm text-foreground/85">
-              <Check aria-hidden="true" className={cn("mt-0.5 size-4 shrink-0", featured ? "text-primary" : "text-muted-foreground")} strokeWidth={2.5} />
+            <li key={feature} className="flex items-start gap-3 text-[15px] text-foreground/85">
+              <Check
+                aria-hidden="true"
+                className={cn("mt-0.5 size-4 shrink-0", featured ? "text-primary" : "text-muted-foreground")}
+                strokeWidth={2.5}
+              />
               {feature}
             </li>
           ))}
           {plan.emBreve?.map((item) => (
-            <li key={item} className="flex items-start gap-3 text-sm text-muted-foreground">
+            <li key={item} className="flex items-start gap-3 text-[14px] text-muted-foreground">
               <span aria-hidden="true" className="mt-0.5 w-4 shrink-0 text-center">·</span>
               <span>{item} <span className="ml-1 rounded-full border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider">Em breve</span></span>
             </li>
           ))}
         </ul>
-        {plan.finePrint && <p className="mt-4 text-xs text-muted-foreground">{plan.finePrint}</p>}
       </div>
     </li>
   );
@@ -244,13 +242,14 @@ export function GlowPricing({ plans, className }: { plans: GlowPlan[]; className
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.5, ease }}
       className={cn(
-        "mx-auto grid w-full gap-4",
-        plans.length >= 4 ? "sm:grid-cols-2 xl:grid-cols-4" : plans.length === 3 ? "lg:grid-cols-3" : plans.length === 2 ? "max-w-4xl lg:grid-cols-2" : "max-w-md",
+        "mx-auto grid w-full overflow-hidden rounded-2xl border border-border bg-card",
+        "divide-y divide-border lg:divide-x lg:divide-y-0",
+        plans.length === 3 ? "lg:grid-cols-3" : plans.length === 2 ? "max-w-4xl lg:grid-cols-2" : "max-w-md",
         className,
       )}
     >
       {plans.map((plan) => (
-        <PlanCard key={plan.id} plan={plan} />
+        <PlanColumn key={plan.id} plan={plan} />
       ))}
     </motion.ul>
   );
