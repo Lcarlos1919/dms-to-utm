@@ -26,31 +26,43 @@ export function PricingSection({
   headingLevel = "h2",
   compact = false,
   currentPlan,
+  vitalicio = false,
 }: {
   headingLevel?: "h1" | "h2"
   compact?: boolean
   currentPlan?: Nivel
+  /** Plano concedido no admin sem data de fim: nunca mostra "Renovar" nem pede assinatura. */
+  vitalicio?: boolean
 }) {
   const Heading = headingLevel
   const atual = (id: Nivel) => compact && currentPlan === id
+  const ordem: Nivel[] = ["free", "pro", "max"]
+  /** Plano abaixo do atual: já está incluso, não pede assinatura. */
+  const abaixo = (id: Nivel) => compact && !!currentPlan && ordem.indexOf(id) < ordem.indexOf(currentPlan)
+  const ctaPlano = (id: "pro" | "max", nome: string) =>
+    atual(id) ? (vitalicio ? "Seu plano · vitalício" : `Renovar o ${nome}`) : abaixo(id) ? "Incluído no seu plano" : `Assinar o ${nome}`
+  const travado = (id: "pro" | "max") => abaixo(id) || (atual(id) && vitalicio)
+  const seu = (id: Nivel) => (atual(id) ? "Seu plano" : undefined)
   const glowPlans: GlowPlan[] = [
     {
       id: "free", name: CATALOGO.gratis.nome, audience: CATALOGO.gratis.publico, description: CATALOGO.gratis.descricao,
       headline: "Teste com um memorial real", price: "R$ 0", period: "", features: [...CATALOGO.gratis.recursos], checkout: false, nivel: "pro", periodo: "mensal",
-      cta: atual("free") ? "Plano atual" : compact ? "Ver projetos" : "Começar grátis",
-      href: atual("free") ? null : compact ? "/dashboard" : "/sign-up", featured: false,
+      badge: seu("free"),
+      cta: atual("free") ? "Seu plano" : abaixo("free") ? "Incluído no seu plano" : compact ? "Ver projetos" : "Começar grátis",
+      href: atual("free") || abaixo("free") ? null : compact ? "/dashboard" : "/sign-up", featured: atual("free"),
     },
     {
       id: "pro", name: CATALOGO.pro.nome, audience: CATALOGO.pro.publico, description: CATALOGO.pro.descricao,
-      headline: "Seu dia a dia sem retrabalho", featuresTitle: "Tudo do Grátis, mais:", badge: "Recomendado",
-      price: brl(PERIODOS_PRO[0].preco), period: "/mês", features: [...CATALOGO.pro.recursos], checkout: !atual("max"), nivel: "pro", periodo: "mensal",
-      variantes, cta: currentPlan === "pro" ? "Renovar o Pro" : "Assinar o Pro", href: null, featured: true,
+      headline: "Seu dia a dia sem retrabalho", featuresTitle: "Tudo do Grátis, mais:", badge: compact && currentPlan ? seu("pro") : "Recomendado",
+      price: brl(PERIODOS_PRO[0].preco), period: "/mês", features: [...CATALOGO.pro.recursos], checkout: !travado("pro") && currentPlan !== "max", nivel: "pro", periodo: "mensal",
+      variantes: currentPlan === "max" ? undefined : variantes, cta: ctaPlano("pro", "Pro"), href: null,
+      featured: compact && currentPlan ? currentPlan === "pro" : true,
     },
     {
       id: "max", name: CATALOGO.max.nome, audience: CATALOGO.max.publico, description: CATALOGO.max.descricao,
       headline: "Para quem entrega laudo", featuresTitle: "Tudo do Pro, mais:",
-      price: brl(149.99), period: "/mês", features: [...CATALOGO.max.recursos], checkout: true, nivel: "max", periodo: "mensal",
-      cta: currentPlan === "max" ? "Renovar o Max" : "Assinar o Max", href: null, featured: false,
+      price: brl(149.99), period: "/mês", features: [...CATALOGO.max.recursos], badge: seu("max"), checkout: !travado("max"), nivel: "max", periodo: "mensal",
+      cta: ctaPlano("max", "Max"), href: null, featured: atual("max"),
     },
     {
       id: "escritorio", name: CATALOGO.escritorio.nome, audience: CATALOGO.escritorio.publico, description: CATALOGO.escritorio.descricao,

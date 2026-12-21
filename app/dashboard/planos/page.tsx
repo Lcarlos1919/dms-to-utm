@@ -29,7 +29,7 @@ export default async function DashboardPlanosPage({ searchParams }: { searchPara
       {usage.plano === "pro" && !usage.canCreate && usage.canCreateMemorials && (
         <p role="status" className="rounded-xl border border-primary/40 bg-card p-4 text-sm">Você chegou ao limite de {usage.limiteMes} memoriais deste mês. Ele renova no dia 1º. Seus projetos continuam acessíveis; para mais volume, assine o Max.</p>
       )}
-      <PricingSection compact currentPlan={usage.nivel === "gratis" ? "free" : usage.nivel} />
+      <PricingSection compact currentPlan={usage.nivel === "gratis" ? "free" : usage.nivel} vitalicio={usage.vitalicio} />
     </div>
   )
 }
