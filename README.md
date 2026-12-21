@@ -1,6 +1,6 @@
-# GeoMarkBR
+# GeoMark
 
-O GeoMarkBR transforma memoriais descritivos em projetos topográficos: recebe o PDF, processa os vértices e permite revisar, editar e exportar os dados. O motor geoespacial interno é organizado em `lib/topocad`.
+O GeoMark transforma memoriais descritivos em projetos topográficos: recebe o PDF, processa os vértices e permite revisar, editar e exportar os dados. O motor geoespacial interno é organizado em `lib/topocad`.
 
 ## Funcionalidades
 

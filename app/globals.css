@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Paleta única GeoMarkBR, extraída da hero da landing: preto neutro, verde #4fb35f, verde-claro #86efac e azul #4f7cff (linhas topográficas). */
+  /* Paleta única GeoMark, extraída da hero da landing: preto neutro, verde #4fb35f, verde-claro #86efac e azul #4f7cff (linhas topográficas). */
   --brand-green: #4fb35f;
   --brand-green-soft: #86efac;
   --brand-blue: #4f7cff;

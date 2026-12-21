@@ -254,7 +254,7 @@ export async function lerDocumentosDoProjeto(memorialPath: string, plantaPath: s
   if (memorial && !memorial.gleba && planta.gleba) avisos.push(`Gleba ${planta.gleba} lida da planta (o memorial não a trouxe): confira.`)
   if (memorial && !memorial.gleba && !planta.gleba) avisos.push("Gleba não identificada no memorial nem na planta: preencha a gleba, senão o lote não pode ser localizado com segurança na base fundiária.")
 
-  // Datum: a tabela de azimutes não traz coordenadas, então o GeoMarkBR posiciona pela base fundiária (SIRGAS 2000) ou pelo
+  // Datum: a tabela de azimutes não traz coordenadas, então o GeoMark posiciona pela base fundiária (SIRGAS 2000) ou pelo
   // ponto que o usuário informar. Memoriais dos anos 80 foram feitos em Córrego Alegre/SAD 69; isso não é presumido em silêncio.
   if (memorial && !coord?.datum) {
     avisos.push(`O memorial não declara o datum nem o fuso UTM. O resultado sai em SIRGAS 2000, fuso ${fuso}, posicionado pela base fundiária ou pelo ponto que você informar. Memoriais de 1980 a 2005 costumam ser SAD 69 (e os anteriores, Córrego Alegre), mas como a tabela é só de azimutes e distâncias, o datum não altera o desenho; ele só desloca o lote no mapa (dezenas de metros entre SAD 69 e SIRGAS 2000), e o encaixe pela base fundiária (SIRGAS 2000) já corrige isso.`)

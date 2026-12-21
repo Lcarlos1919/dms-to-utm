@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/app-shell/page-header"
 import { Button } from "@/components/ui/button"
 import { SetupNotice } from "@/components/setup-notice"
 
-export const metadata: Metadata = { title: "Projetos — GeoMarkBR" }
+export const metadata: Metadata = { title: "Projetos — GeoMark" }
 
 export default async function DashboardPage() {
   const userId = await requireUser()

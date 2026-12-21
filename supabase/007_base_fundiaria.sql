@@ -1,6 +1,6 @@
 -- =====================================================================
 -- 007_base_fundiaria.sql
--- GeoMarkBR: base fundiaria (lotes da SEDAM/RO) para ancorar memoriais
+-- GeoMark: base fundiaria (lotes da SEDAM/RO) para ancorar memoriais
 -- por azimute. So as colunas necessarias; sem nome de proprietario.
 --
 -- Execute no Supabase > SQL Editor ANTES de rodar o importador.
@@ -10,7 +10,7 @@
 -- fica em JSON (graus, SIRGAS 2000) com a caixa delimitadora em colunas.
 --
 -- Seguranca: a tabela tem RLS ligada e NENHUMA politica, e o acesso do
--- navegador (anon e authenticated) e revogado. So o servidor do GeoMarkBR,
+-- navegador (anon e authenticated) e revogado. So o servidor do GeoMark,
 -- com a chave de servico (service_role), le a base.
 -- =====================================================================
 

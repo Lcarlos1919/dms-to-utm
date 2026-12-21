@@ -34,7 +34,7 @@ export function LimiteAtingido({ usado, total }: { usado: number; total: number 
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-muted-foreground">Garantia de leitura: se o GeoMarkBR não conseguir ler o memorial, ele não conta na cota. Reembolso em 7 dias.</p>
+        <p className="text-xs text-muted-foreground">Garantia de leitura: se o GeoMark não conseguir ler o memorial, ele não conta na cota. Reembolso em 7 dias.</p>
         <AssinarButton label="Assinar o Pro por R$ 69,99/mês" />
       </CardContent>
     </Card>

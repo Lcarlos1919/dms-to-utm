@@ -3,7 +3,7 @@ import { SignIn } from "@clerk/nextjs"
 import { AuthShell } from "@/components/brand/auth-shell"
 import { clerkAppearance } from "@/lib/clerk-appearance"
 
-export const metadata: Metadata = { title: "Entrar — GeoMarkBR" }
+export const metadata: Metadata = { title: "Entrar — GeoMark" }
 
 export default function SignInPage() {
   return (

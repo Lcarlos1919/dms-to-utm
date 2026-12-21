@@ -1,6 +1,6 @@
 # Política de retenção de dados (LGPD) — rascunho técnico
 
-Dados que o GeoMarkBR guarda e por quanto tempo. Este texto precisa de revisão jurídica antes de virar política pública (ver Termos/Privacidade na landing).
+Dados que o GeoMark guarda e por quanto tempo. Este texto precisa de revisão jurídica antes de virar política pública (ver Termos/Privacidade na landing).
 
 | Dado | Onde | Finalidade | Retenção |
 |---|---|---|---|
