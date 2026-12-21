@@ -108,3 +108,51 @@ export async function donoDaSalaDoMembro(userId: string, orgId: string) {
 }
 
 export type { Papel }
+
+
+/** Nomes para exibir na tela (só o nome, nunca o e-mail). Falha silenciosa: cai no rótulo "Pessoa". */
+export async function nomesDeUsuarios(ids: string[]): Promise<Record<string, string>> {
+  const unicos = [...new Set(ids)].slice(0, 100)
+  if (!unicos.length) return {}
+  try {
+    const { data } = await (await clerkClient()).users.getUserList({ userId: unicos, limit: 100 })
+    return Object.fromEntries(data.map((u) => [u.id, [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || "Pessoa"]))
+  } catch {
+    return {}
+  }
+}
+
+/** Dados do convite para a tela de aceitar/recusar. Mesmas regras do aceite; nada é consumido. */
+export async function previaConvite(userId: string, codigo: string) {
+  const { data: conv } = await db().from("org_invites").select("*").eq("code_hash", hash(codigo)).maybeSingle()
+  if (!conv || conv.used_at || conv.revoked_at || new Date(conv.expires_at).getTime() < Date.now()) return null
+  if (conv.email && (await emailDoUsuario(userId)) !== conv.email) return null
+  const { data: sala } = await db().from("orgs").select("name").eq("id", conv.org_id).is("closed_at", null).maybeSingle()
+  if (!sala) return null
+  const nomes = await nomesDeUsuarios([conv.created_by])
+  return {
+    sala: sala.name as string,
+    convidadoPor: nomes[conv.created_by] ?? "O dono da sala",
+    papel: conv.role as "editor" | "reader",
+    permissoes: { editar: Boolean(conv.can_edit), exportar: Boolean(conv.can_export), laudo: Boolean(conv.can_laudo), excluir: Boolean(conv.can_delete) },
+    entraDireto: Boolean(conv.email),
+  }
+}
+
+/** Recusar: invalida o convite (revoked_at). Só quem passaria pelas mesmas regras do aceite consegue. */
+export async function recusarConvite(userId: string, codigo: string) {
+  if (!(await previaConvite(userId, codigo))) return false
+  const { data } = await db().from("org_invites").update({ revoked_at: new Date().toISOString() }).eq("code_hash", hash(codigo)).is("used_at", null).is("revoked_at", null).select("id,org_id").maybeSingle()
+  if (!data) return false
+  await registrarEvento(data.org_id, userId, "convite.recusado")
+  return true
+}
+
+/** Limite por hora por ação, contra tentativa de adivinhar códigos. */
+export async function limiteExcedido(userId: string, acao: string, max = 20) {
+  const desde = new Date(Date.now() - 3_600_000).toISOString()
+  const { count } = await db().from("rate_events").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("acao", acao).gte("created_at", desde)
+  if ((count ?? 0) >= max) return true
+  await db().from("rate_events").insert({ user_id: userId, acao })
+  return false
+}

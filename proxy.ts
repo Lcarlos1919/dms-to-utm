@@ -22,7 +22,12 @@ export default clerkMiddleware(async (auth, request) => {
 
   if (isDashboardRoute(request)) {
     const { userId } = await auth()
-    if (!userId) return NextResponse.redirect(new URL("/sign-in", request.url))
+    if (!userId) {
+      // Guarda o destino (ex.: link de convite do Escritório) para voltar depois do login.
+      const login = new URL("/sign-in", request.url)
+      login.searchParams.set("redirect_url", request.nextUrl.pathname + request.nextUrl.search)
+      return NextResponse.redirect(login)
+    }
     return
   }
 
