@@ -1,4 +1,5 @@
 import type React from "react"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { UserButton } from "@clerk/nextjs"
 import { ShieldCheck } from "lucide-react"
@@ -10,6 +11,8 @@ import { getStaffAccess } from "@/lib/staff"
 import { getUsageStatus } from "@/lib/usage"
 import { PlanoCard } from "@/components/app-shell/plano-card"
 import { SuporteChat } from "@/components/suporte/suporte-chat"
+
+export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const userId = await requireUser()
