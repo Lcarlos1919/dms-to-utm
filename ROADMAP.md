@@ -66,7 +66,7 @@ O produto atende dois tipos de memorial:
 4. ~~Dois scripts `005`~~ — agora `005` e `005b`.
 5. ~~SQL pendentes no Supabase~~ — conferido em 2026-11-18 no projeto GEO-CONVERSOR: `005b`–`008` aplicados, `fundiario_lotes` com 114.256 lotes (base de 2026-10-29, 253 glebas), `buscar_lote` funcionando, RLS ligada, bucket `memoriais` privado, PostGIS 3.3.7 instalado e `memorial_azimute` liberado para o plano Pro. Já existe 1 memorial por azimute pronto em produção.
 6. O leitor de memoriais ainda não foi testado com memoriais reais. Faltam exemplos de cada formato usado pelos clientes.
-7. O proprietário não é armazenado. O município só é preenchido no KML dos memoriais por azimute; nos memoriais por coordenadas ele ainda sai vazio.
+7. Proprietário e município agora são guardados no projeto (migração 020) e editáveis na tela; falta extrair o proprietário automaticamente do memorial.
 8. Cobrança real não está conectada; planos existem apenas no código.
 9. Nenhum teste com login real no navegador foi registrado.
 

@@ -116,6 +116,14 @@ export default async function ProjetoPage({
   // Cliente e matrícula (Max): consulta separada para não quebrar sem a migração 016.
   const pasta = podeLaudo ? (await supabase.from("projects").select("client_name,registration").eq("id", project.id).maybeSingle()).data : null
 
+  // Proprietário e município para o KML (migração 020): consulta separada para não quebrar sem a coluna.
+  const { data: imovelDb } = await supabase.from("projects").select("owner_name,municipality").eq("id", project.id).maybeSingle()
+  const cabMunicipio = dadosSelo?.cabecalho.municipio
+  const dadosImovel = {
+    proprietario: imovelDb?.owner_name ?? "",
+    municipio: imovelDb?.municipality ?? (cabMunicipio ? `${cabMunicipio}${dadosSelo?.cabecalho.uf ? `/${dadosSelo.cabecalho.uf}` : ""}` : ""),
+  }
+
   if (project.memorial_type === "azimute") {
     const [memorialUrl, plantaUrl] = await Promise.all(
       [project.source_pdf_path, project.planta_path].map(async (path: string | null) => {
@@ -151,6 +159,7 @@ export default async function ProjetoPage({
             <ProjectView
               key={`${project.id}-${project.updated_at}-${project.status}-${project.datum}-${project.utm_zone}-${(linhas ?? []).length}-${(linhas ?? []).reduce((t, l) => t + Number(l.easting ?? 0) + Number(l.northing ?? 0), 0)}`}
               projectId={project.id}
+              dadosImovel={dadosImovel}
               initialVertices={(linhas ?? []).map(linhaParaVertice)}
               initialZone={project.utm_zone}
               initialHemisphere={project.utm_hemisphere}
@@ -285,6 +294,7 @@ export default async function ProjetoPage({
       <ProjectView
         key={`${project.id}-${project.updated_at}-${project.status}-${project.datum}-${project.utm_zone}-${(rows ?? []).length}-${(rows ?? []).reduce((t, r) => t + Number(r.easting ?? 0) + Number(r.northing ?? 0), 0)}`}
         projectId={project.id}
+        dadosImovel={dadosImovel}
         initialVertices={vertices}
         initialZone={project.utm_zone}
         initialHemisphere={project.utm_hemisphere}
