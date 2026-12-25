@@ -119,7 +119,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         }
 
   return (
-    <main className="app-backdrop grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+    <main className="dark app-backdrop grid min-h-screen bg-background text-foreground lg:grid-cols-[1.05fr_1fr]">
       <section className="hidden flex-col justify-between gap-10 border-r border-border/60 p-12 lg:flex xl:p-16">
         <Logo href="/" />
 
