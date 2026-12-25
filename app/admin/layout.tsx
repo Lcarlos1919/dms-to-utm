@@ -1,4 +1,5 @@
 import type React from "react"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { auth } from "@clerk/nextjs/server"
@@ -8,6 +9,8 @@ import { getStaffPermissions } from "@/lib/admin-auth"
 import { getStaffAccess, isStaffRole } from "@/lib/staff"
 
 export const dynamic = "force-dynamic"
+
+export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { userId } = await auth()

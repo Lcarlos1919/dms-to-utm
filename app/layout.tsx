@@ -1,3 +1,4 @@
+import { APP_URL } from "@/lib/site-url"
 import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
@@ -29,17 +30,20 @@ const clerkLocalization = {
   },
 }
 
+
 export const metadata: Metadata = {
+  metadataBase: new URL(APP_URL),
   title: "GeoMark — Memorial descritivo em PDF para DXF",
   description,
-  generator: "v0.app",
   applicationName: "GeoMark",
   openGraph: {
     title: "GeoMark — Memorial descritivo em PDF para DXF",
     description,
     locale: "pt_BR",
     type: "website",
+    siteName: "GeoMark",
   },
+  twitter: { card: "summary", title: "GeoMark — Memorial descritivo em PDF para DXF", description },
   icons: {
     icon: [
       {
