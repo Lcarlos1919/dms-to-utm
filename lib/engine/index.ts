@@ -13,6 +13,7 @@ import { ehPlantaSigef, lerRodapePlanta } from "@/lib/geomark-core/planta"
 import { lerCroquiDaPlanta } from "@/lib/pdf/croqui"
 import { avisoCroqui, CODIGO_CROQUI, type ResultadoCroquiServidor } from "@/lib/geomark-core/croqui-aviso"
 import { projetoDoResultado, verticeParaLinha } from "@/lib/topocad-db/mapeamento"
+import { registrarErroLeitura } from "@/lib/engine/erros-leitura"
 import { anexarEventos, contarPistas, criarDiagnostico, gravarDiagnostico, registrar, resumirPilha } from "@/lib/engine/diagnostico"
 
 export type ProcessResult =
@@ -365,6 +366,7 @@ export async function processMemorial(projectId: string, userId: string, opcoes:
     console.error("[memorial] falha no processamento", JSON.stringify({ projectId, codigo: code, status, mensagem: message, pilha }))
     // Separado do update de status: se a coluna diagnostico faltar, o erro ainda fica registrado.
     await gravarDiagnostico(projectId, userId, diagnostico)
+    await registrarErroLeitura(projectId, project.memorial_type ?? null, code, diagnostico)
 
     return { ok: false, error: code, message, status }
   }
