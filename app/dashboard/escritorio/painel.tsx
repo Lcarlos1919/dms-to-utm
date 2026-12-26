@@ -12,7 +12,7 @@ type Membro = { id: string; user_id: string; nome?: string; email?: string | nul
 type Evento = { id: number; actor_id: string; nome?: string; action: string; created_at: string }
 type Convite = { id: string; email: string | null; papel: string; status: "pendente" | "aceito" | "recusado" | "expirado" | "revogado"; criado: string; quem: string | null }
 const ROTULO_STATUS: Record<Convite["status"], string> = { pendente: "Pendente", aceito: "Aceito", recusado: "Recusado", expirado: "Expirado", revogado: "Revogado" }
-type Estado = { convites?: Convite[]; sala: { id: string; name: string } | null; dono?: boolean; membros?: Membro[]; eventos?: Evento[]; minhaSituacao?: string }
+type Estado = { assentos?: { total: number; ocupados: number; livres: number }; convites?: Convite[]; sala: { id: string; name: string } | null; dono?: boolean; eu?: { user_id: string }; membros?: Membro[]; eventos?: Evento[]; minhaSituacao?: string }
 type Previa = { sala: string; convidadoPor: string; papel: "editor" | "reader"; permissoes: { editar: boolean; exportar: boolean; laudo: boolean; excluir: boolean }; entraDireto: boolean }
 
 const FLAGS = [
@@ -29,6 +29,15 @@ const ACOES: Record<string, string> = {
   "convite.recusado": "recusou um convite",
   "membro.entrou": "entrou na sala",
   "membro.pediu_entrada": "pediu para entrar",
+  "membro.aprovado": "aprovou uma entrada",
+  "membro.permissoes": "mudou permissões de alguém",
+  "membro.removido": "removeu uma pessoa (ou saiu da sala)",
+  "convite.revogado": "revogou um convite",
+  "projeto.view": "abriu um projeto",
+  "projeto.edit": "editou um projeto",
+  "projeto.export": "exportou um projeto",
+  "projeto.laudo": "baixou um laudo",
+  "projeto.delete": "excluiu um projeto",
 }
 
 async function chamar(url: string, metodo: string, corpo?: unknown) {
@@ -190,11 +199,17 @@ export function EscritorioPainel({ conviteInicial = "" }: { conviteInicial?: str
         <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary"><Building2 className="size-5" aria-hidden="true" /></span>
         <div>
           <h2 className="text-xl font-semibold leading-tight">{e.sala.name}</h2>
-          <p className="text-sm text-muted-foreground">{membros.filter((m) => m.status === "active").length} pessoa(s) ativa(s){pendentes.length ? ` · ${pendentes.length} aguardando aprovação` : ""}</p>
+          <p className="text-sm text-muted-foreground">{membros.filter((m) => m.status === "active").length} pessoa(s) ativa(s){pendentes.length ? ` · ${pendentes.length} aguardando aprovação` : ""}{e.assentos ? ` · ${e.assentos.ocupados} de ${e.assentos.total} assentos em uso` : ""}</p>
         </div>
-        {e.dono && <Badge className="ml-auto"><Crown /> Você é o dono</Badge>}
+        {e.dono ? <Badge className="ml-auto"><Crown /> Você é o dono</Badge> : (
+          <Button size="sm" variant="outline" className="ml-auto" onClick={() => { const meu = membros.find((m) => m.role !== "owner" && m.status === "active" && m.user_id === e.eu?.user_id); if (meu && window.confirm("Sair desta sala? Seus projetos compartilhados ficam com a sala.")) void acao(() => chamar(`/api/escritorio/membros/${meu.id}`, "DELETE")) }}>Sair da sala</Button>
+        )}
       </div>
       {msg && <p role="alert" className="text-sm text-destructive">{msg}</p>}
+
+      {e.dono && e.assentos && e.assentos.livres === 0 && (
+        <p role="status" className="rounded-xl border border-dashed p-3 text-sm text-muted-foreground">Todos os {e.assentos.total} assentos estão em uso. Revogue um convite ou remova alguém para convidar outra pessoa.</p>
+      )}
 
       {e.dono && (
         <Secao icone={UserPlus} titulo="Convidar" descricao="Gere um link para enviar. Quem abrir vê o convite e escolhe Aceitar ou Recusar.">
