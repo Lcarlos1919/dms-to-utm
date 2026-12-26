@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
+import { LIMITE_BASE_FUNDIARIA, respostaLimite, verificarLimite } from "@/lib/rate-limit"
 import { createAdminClient } from "@/lib/supabase/server"
 import { chaveCaixa, fonteDaCaixa, urlSigefNacional } from "@/lib/geomark-core/base-uf"
 
@@ -20,6 +21,7 @@ export async function GET(request: Request) {
   const userId = await identidadeApi()
   if (!userId) return erroApi(401, "NAO_AUTENTICADO", "Entre na sua conta para ver a base.")
 
+  // Valida a caixa antes de gastar uma "tentativa" do limite com requisição inválida.
   const p = Object.fromEntries(new URL(request.url).searchParams)
   const parsed = bboxSchema.safeParse(p)
   if (!parsed.success) return erroApi(400, "BBOX_INVALIDA", "Área do mapa inválida.")
@@ -27,6 +29,9 @@ export async function GET(request: Request) {
   if (maxLon <= minLon || maxLat <= minLat || maxLon - minLon > MAX_AREA_GRAUS || maxLat - minLat > MAX_AREA_GRAUS) {
     return erroApi(400, "AREA_GRANDE", "Aproxime o mapa para ver a base.")
   }
+
+  const limite = await verificarLimite(userId, "base_fundiaria", LIMITE_BASE_FUNDIARIA)
+  if (!limite.ok) return respostaLimite(limite, "LIMITE")
 
   const caixa = { minLon, minLat, maxLon, maxLat }
   const fonte = fonteDaCaixa(caixa)

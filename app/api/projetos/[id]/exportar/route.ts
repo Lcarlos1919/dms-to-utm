@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/server"
 import { buildKml } from "@/lib/export/kml"
 import { resolveKmlCrs } from "@/lib/export/kml-availability"
 import { erroApi, identidadeApi, nomeArquivo } from "@/lib/api/projetos"
+import { LIMITE_EXPORTAR, respostaLimite, verificarLimite } from "@/lib/rate-limit"
 import { canUseFeature } from "@/lib/features"
 import { gerarDxf, gerarXlsx } from "@/lib/topocad"
 import { crsDoProjeto, linhaParaVertice } from "@/lib/topocad-db/mapeamento"
@@ -28,6 +29,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (formato !== "xlsx" && formato !== "dxf" && formato !== "kml" && formato !== "laudo" && formato !== "geojson" && formato !== "csv" && formato !== "shp" && formato !== "docx") {
     return erroApi(400, "FORMATO_INVALIDO", "Use formato=xlsx, dxf, kml, laudo, geojson, csv, shp ou docx.")
   }
+
+  const limite = await verificarLimite(userId, "exportar", LIMITE_EXPORTAR)
+  if (!limite.ok) return respostaLimite(limite)
 
   if (formato === "kml" && !(await canUseFeature(userId, "export_kml"))) {
     return erroApi(403, "RECURSO_INDISPONIVEL", "A exportação KML não está disponível para o seu plano.")
