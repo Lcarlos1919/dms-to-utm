@@ -105,7 +105,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   // Consulta separada para não quebrar a exportação em bancos sem a coluna (SQL 008 pendente).
   const { data: extra } = await db.from("projects").select("azimute_dados").eq("id", id).eq("user_id", acesso.ownerId!).maybeSingle()
   const cab = azimuteDadosSchema.safeParse(extra?.azimute_dados).data?.cabecalho
-  const municipio = cab?.municipio ? `${cab.municipio}${cab.uf ? `/${cab.uf}` : ""}` : ""
+  // Proprietário e município informados pelo usuário (migração 020); consulta separada para não quebrar sem a coluna.
+  const { data: imovel } = await db.from("projects").select("owner_name,municipality").eq("id", id).eq("user_id", acesso.ownerId!).maybeSingle()
+  const municipio = imovel?.municipality || (cab?.municipio ? `${cab.municipio}${cab.uf ? `/${cab.uf}` : ""}` : "")
+  const proprietario = imovel?.owner_name ?? ""
 
   const { data: rows, error: verticesError } = await db
     .from("project_vertices")
@@ -197,7 +200,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         hemisphere: resolution.crs.hemisphere,
         metadata: {
           propertyName: projeto.name,
-          owner: "",
+          owner: proprietario,
           municipality: municipio,
           areaHa: Number(projeto.area_m2 ?? 0) / 10000,
           perimeterM: Number(projeto.perimeter_m ?? 0),

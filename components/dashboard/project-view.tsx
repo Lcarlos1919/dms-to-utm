@@ -7,6 +7,7 @@ import { saveProjectVertices } from "@/app/dashboard/novo/actions"
 import { DashboardCard } from "@/components/dashboard/dashboard-card"
 import { ProjectAlerts } from "@/components/dashboard/project-alerts"
 import { ExportButton } from "@/components/dashboard/export-button"
+import { KmlExportButton } from "@/components/dashboard/kml-export-button"
 import { ConferenciaTela } from "@/components/dashboard/conferencia-tela"
 import { AbrirNoMapa } from "@/components/dashboard/abrir-no-mapa"
 import { displayDatum } from "@/lib/project-status"
@@ -71,6 +72,7 @@ export function ProjectView({
   areaDeclaradaHa = null,
   avisosLeitura = [],
   partes = null,
+  dadosImovel = { proprietario: "", municipio: "" },
 }: {
   projectId: string
   initialVertices: Vertex[]
@@ -90,6 +92,8 @@ export function ProjectView({
   avisosLeitura?: string[]
   /** Memorial com várias partes; `todas` indica que as demais partes estão guardadas para exportar. */
   partes?: { total: number; escolhida: number; todas: boolean } | null
+  /** Proprietário e município guardados no projeto (vão para o ExtendedData do KML). */
+  dadosImovel?: { proprietario: string; municipio: string }
 }) {
   const [alvo, setAlvo] = useState<number | "todas">(partes?.escolhida ?? 1)
   const parteExport = partes ? alvo : undefined
@@ -248,10 +252,10 @@ export function ProjectView({
               Shapefile, GeoJSON, CSV e DOCX · plano Max (laudo PDF a partir do Pro)
             </a>
           )}
-          <ExportButton
+          <KmlExportButton
             parte={parteExport}
             projectId={projectId}
-            format="kml"
+            dados={dadosImovel}
             disabled={!canExport || !kmlCrs.ok}
             disabledReason={canExport && !kmlCrs.ok ? kmlCrs.message : undefined}
             onError={setExportError}
