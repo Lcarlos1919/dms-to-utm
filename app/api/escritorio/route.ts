@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server"
 import { erroApi, identidadeApi } from "@/lib/api/projetos"
-import { criarSala, escritorioAtivo, listarConvites, minhaSala, emailsDe, nomesDeUsuarios } from "@/lib/escritorio/servidor"
+import { criarSala, escritorioAtivo, listarConvites, minhaSala, emailsDe, nomesDeUsuarios, assentosDaSala } from "@/lib/escritorio/servidor"
 import { z } from "zod"
 
 export const runtime = "nodejs"
@@ -21,9 +21,11 @@ export async function GET() {
   const nomes = await nomesDeUsuarios([...(membros ?? []).map((m) => m.user_id), ...(eventos ?? []).map((v) => v.actor_id)])
   // E-mails e convites só para o dono.
   const emails = dono ? await emailsDe((membros ?? []).map((m) => m.user_id)) : {}
+  const assentos = await assentosDaSala(atual.sala.id)
   const convites = dono ? await listarConvites(atual.sala.id) : []
   return Response.json({
     convites,
+    assentos: { total: assentos.total, ocupados: assentos.total - assentos.livres, livres: assentos.livres },
     sala: { id: atual.sala.id, name: atual.sala.name },
     eu: atual.membro,
     dono,

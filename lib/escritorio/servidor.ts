@@ -3,6 +3,7 @@ import "server-only"
 import { createHash, randomBytes } from "node:crypto"
 import { clerkClient } from "@clerk/nextjs/server"
 import { createAdminClient } from "@/lib/supabase/server"
+import { assentosLivres, podeConvidar, podeEntrar, totalDeAssentos, type Uso } from "./assentos"
 import { gerarCodigoConvite, limparClientes, normalizarCodigo, permissoesDoPapel, podeAgir, type Acao, type Membro, type Papel } from "./permissoes"
 
 /** O Escritório fica atrás de flag até o plano ser decidido. */
@@ -21,6 +22,22 @@ export async function minhaSala(userId: string): Promise<{ sala: Sala; membro: M
   if (!membro) return null
   const { data: sala } = await db().from("orgs").select("id,name,owner_id").eq("id", membro.org_id).is("closed_at", null).maybeSingle()
   return sala ? { sala, membro: membro as MembroSala } : null
+}
+
+/** Assentos da sala: total (orgs.seats, padrão 3 se a coluna ainda não existe) e uso atual. */
+export async function assentosDaSala(orgId: string) {
+  const { data: org } = await db().from("orgs").select("*").eq("id", orgId).maybeSingle()
+  const total = totalDeAssentos((org as { seats?: number } | null)?.seats)
+  const [{ data: membros }, { data: convites }] = await Promise.all([
+    db().from("org_members").select("status").eq("org_id", orgId).in("status", ["active", "pending"]),
+    db().from("org_invites").select("email").eq("org_id", orgId).not("email", "is", null).is("used_at", null).is("revoked_at", null).is("declined_at", null).gt("expires_at", new Date().toISOString()),
+  ])
+  const uso: Uso = {
+    membrosAtivos: (membros ?? []).filter((m) => m.status === "active").length,
+    pendentes: (membros ?? []).filter((m) => m.status === "pending").length,
+    convitesPorEmail: (convites ?? []).length,
+  }
+  return { total, uso, livres: assentosLivres(total, uso) }
 }
 
 export async function registrarEvento(orgId: string, actorId: string, action: string, projectId?: string | null, meta: Record<string, unknown> = {}) {
@@ -42,6 +59,8 @@ export async function criarSala(userId: string, nome: string) {
 
 /** Dono cria convite: com e-mail (entra direto ao aceitar) ou só código (entra pendente e o dono aprova). */
 export async function criarConvite(salaId: string, donoId: string, dados: { email?: string | null; papel: "editor" | "reader"; clientes?: unknown; can_export?: boolean; can_laudo?: boolean; can_delete?: boolean }) {
+  const a = await assentosDaSala(salaId)
+  if (!podeConvidar(a.total, a.uso)) return "SEM_ASSENTO" as const
   const bytes = randomBytes(12)
   const codigo = gerarCodigoConvite(bytes)
   const base = permissoesDoPapel(dados.papel)
@@ -78,6 +97,8 @@ export async function aceitarConvite(userId: string, codigo: string): Promise<{ 
     if ((await emailDoUsuario(userId)) !== conv.email) return { ok: false, mensagem: `Este convite é para ${mascararEmail(conv.email)}. Entre com esse e-mail (verificado) para aceitar.` }
     status = "active"
   }
+  const a = await assentosDaSala(conv.org_id)
+  if (!podeEntrar(a.total, a.uso, Boolean(conv.email))) return { ok: false, mensagem: "A sala está sem assentos livres. Peça ao dono para liberar uma vaga." }
   // Uso único: só quem marcar used_at primeiro entra.
   const { data: marcado } = await db().from("org_invites").update({ used_at: new Date().toISOString(), used_by: userId }).eq("id", conv.id).is("used_at", null).select("id").maybeSingle()
   if (!marcado) return generica

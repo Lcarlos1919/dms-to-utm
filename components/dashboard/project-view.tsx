@@ -71,6 +71,7 @@ export function ProjectView({
   areaDeclaradaHa = null,
   avisosLeitura = [],
   partes = null,
+  formatoPreferido,
 }: {
   projectId: string
   initialVertices: Vertex[]
@@ -90,6 +91,8 @@ export function ProjectView({
   avisosLeitura?: string[]
   /** Memorial com várias partes; `todas` indica que as demais partes estão guardadas para exportar. */
   partes?: { total: number; escolhida: number; todas: boolean } | null
+  /** Preferência do usuário (Configurações): formato de exportação em destaque. */
+  formatoPreferido?: "xlsx" | "dxf" | "kml"
 }) {
   const [alvo, setAlvo] = useState<number | "todas">(partes?.escolhida ?? 1)
   const parteExport = partes ? alvo : undefined
@@ -231,8 +234,8 @@ export function ProjectView({
             </button>
           </div>
         )}
-          <ExportButton parte={parteExport} projectId={projectId} format="xlsx" disabled={!canExport} onError={setExportError} />
-          <ExportButton parte={parteExport} projectId={projectId} format="dxf" disabled={!canExport} onError={setExportError} />
+          <ExportButton parte={parteExport} projectId={projectId} format="xlsx" destaque={formatoPreferido === "xlsx"} disabled={!canExport} onError={setExportError} />
+          <ExportButton parte={parteExport} projectId={projectId} format="dxf" destaque={formatoPreferido === "dxf"} disabled={!canExport} onError={setExportError} />
           {(podeLaudo || podeLaudoResumido) && (
             <ExportButton parte={parteExport} projectId={projectId} format="laudo" disabled={!canExport} onError={setExportError} />
           )}
@@ -251,7 +254,7 @@ export function ProjectView({
           <ExportButton
             parte={parteExport}
             projectId={projectId}
-            format="kml"
+            format="kml" destaque={formatoPreferido === "kml"}
             disabled={!canExport || !kmlCrs.ok}
             disabledReason={canExport && !kmlCrs.ok ? kmlCrs.message : undefined}
             onError={setExportError}

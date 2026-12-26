@@ -57,9 +57,10 @@ function datumDoEpsg(epsg: number): DatumDetectado | undefined {
 
 function localizarFusos(textoNormalizado: string) {
   const linhas = textoNormalizado.split(/\r?\n/)
+  // (?![.,]?\d): "UTM 9.812.110,60 m Norte" é uma coordenada, não o fuso 9.
   const padroes = [
-    /\b(?:FUSO|ZONA)\s*(?:UTM\s*)?[:=]?\s*(\d{1,2})\s*(?:°\s*)?(NORTE|SUL|N|S)?\b/,
-    /\bUTM\s*(?:ZONA|ZONE)?\s*[:=]?\s*(\d{1,2})\s*(?:°\s*)?(NORTE|SUL|N|S)?\b/,
+    /\b(?:FUSO|ZONA)\s*(?:UTM\s*)?[:=]?\s*(\d{1,2})(?![.,]?\d)\s*(?:°\s*)?(NORTE|SUL|N|S)?\b/,
+    /\bUTM\s*(?:ZONA|ZONE)?\s*[:=]?\s*(\d{1,2})(?![.,]?\d)\s*(?:°\s*)?(NORTE|SUL|N|S)?\b/,
   ]
   const encontrados: { fuso: number; hemisferio?: "S" | "N" }[] = []
   const vistos = new Set<string>()
