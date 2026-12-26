@@ -23,9 +23,9 @@ const RE_ID = new RegExp(
 );
 // Sem a palavra "vértice": "até o Pt 1568, de coordenadas N ..." (só rótulo letras+número).
 const RE_ID_SOLTO = new RegExp(String.raw`(?<![A-Za-z0-9])([A-Za-z]{1,4}[ \t]?[-.]?[ \t]?\d{1,5}[A-Za-z]?)\s*[,;]?\s*(?:de\s+)?coordenadas?`, "gi");
-// Par de coordenadas, em qualquer ordem: "N 7979122.96 m e E 572408.20 m", "E = 236.057,9699 e N = 7.489.009,1357", "(N=8.170.914,665;E=685.172,398)".
+// Par de coordenadas, em qualquer ordem ("m." com ponto depois da unidade vale: "N 9.850.759,549 m. e E 782.544,936 m."): "N 7979122.96 m e E 572408.20 m", "E = 236.057,9699 e N = 7.489.009,1357", "(N=8.170.914,665;E=685.172,398)".
 const PAR = new RegExp(
-  String.raw`(?<![A-Za-z])(?:N\s*[=:]?\s*${VAL}\s*m?\s*[,;]?\s*(?:e\s*)?E\s*[=:]?\s*${VAL}|E\s*[=:]?\s*${VAL}\s*m?\s*[,;]?\s*(?:e\s*)?N\s*[=:]?\s*${VAL})`,
+  String.raw`(?<![A-Za-z])(?:N\s*[=:]?\s*${VAL}\s*m?\.?\s*[,;]?\s*(?:e\s*)?E\s*[=:]?\s*${VAL}|E\s*[=:]?\s*${VAL}\s*m?\.?\s*[,;]?\s*(?:e\s*)?N\s*[=:]?\s*${VAL})`,
   "gi",
 );
 const INICIO_PARTE = /inicia-se\s+a\s+descri[cç][aã]o|inicia(?:-se)?\s+no\s+v[eé]rtice|tem\s+(?:como\s+|o\s+)?ponto\s+inicial/gi;
