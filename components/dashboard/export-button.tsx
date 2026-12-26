@@ -48,6 +48,7 @@ export function ExportButton({
   disabledReason,
   onError,
   parte,
+  destaque,
 }: {
   projectId: string
   format: ExportFormat
@@ -56,6 +57,8 @@ export function ExportButton({
   onError: (message: string | null) => void
   /** Memorial com várias partes: número da parte ou "todas" (ZIP). */
   parte?: number | "todas"
+  /** Formato preferido do usuário (Configurações): botão em destaque. */
+  destaque?: boolean
 }) {
   const [isLoading, setIsLoading] = useState(false)
   const label = format === "laudo" ? "Laudo PDF" : format === "docx" ? "Memorial DOCX" : format === "shp" ? "Shapefile" : format === "geojson" ? "GeoJSON" : `Exportar ${format.toUpperCase()}`
@@ -78,7 +81,7 @@ export function ExportButton({
         onClick={download}
         disabled={disabled || isLoading}
         aria-label={`${label}${sufixo}`}
-        className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-muted-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+        className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 ${destaque ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90" : "border-border text-muted-foreground hover:bg-accent"}`}
       >
         {isLoading ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

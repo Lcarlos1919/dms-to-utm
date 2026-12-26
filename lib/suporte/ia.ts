@@ -14,13 +14,13 @@ const FAQ: Faq[] = [
     id: "planos",
     palavras: [/\bplano/, /\bpro\b/, /\bmax\b/, /gratis|gratuito/, /\bpre[cç]o|valor|quanto custa|mensalidade/],
     resposta:
-      "Temos 3 planos: Grátis (3 memoriais no total), Pro (100 memoriais por mês, R$ 69,99/mês) e Max (500 memoriais por mês). Você assina ou muda de plano na página de planos dentro do app.",
+      "Temos 3 planos: Grátis (3 memoriais no total), Pro (100 memoriais por mês no mensal, 120 no trimestral e 160 no semestral; R$ 69,99/mês) e Max (500 memoriais por mês). Você assina ou muda de plano na página de planos dentro do app.",
   },
   {
     id: "limite",
     palavras: [/limite/, /acabou|esgot|atingi|cota/, /quantos memoriais/],
     resposta:
-      "O plano Grátis permite 3 memoriais no total. Pro permite 100 por mês e Max 500 por mês, com o contador zerando a cada mês. Para continuar depois de atingir o limite, mude de plano na página de planos.",
+      "O plano Grátis permite 3 memoriais no total. Pro permite 100 por mês (120 no trimestral e 160 no semestral) e Max 500 por mês, com o contador zerando a cada mês. Para continuar depois de atingir o limite, mude de plano na página de planos.",
   },
   {
     id: "cobranca",

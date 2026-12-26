@@ -11,6 +11,7 @@ import { ProcessingRefresh } from "@/components/dashboard/processing-refresh"
 import { RetryProjectButton } from "@/components/dashboard/retry-project-button"
 import { SetupNotice } from "@/components/setup-notice"
 import { requireUser } from "@/lib/auth"
+import { getUserSettings } from "@/lib/user-settings"
 import { situacaoDoPlano } from "@/lib/plano"
 import { ProjetoPasta } from "@/components/dashboard/projeto-pasta"
 import { getMemorialPermissions } from "@/lib/profiles"
@@ -150,6 +151,7 @@ export default async function ProjetoPage({
           ) : (
             <ProjectView
               key={`${project.id}-${project.updated_at}-${project.status}-${project.datum}-${project.utm_zone}-${(linhas ?? []).length}-${(linhas ?? []).reduce((t, l) => t + Number(l.easting ?? 0) + Number(l.northing ?? 0), 0)}`}
+              formatoPreferido={(await getUserSettings(userId)).formato_export}
               projectId={project.id}
               initialVertices={(linhas ?? []).map(linhaParaVertice)}
               initialZone={project.utm_zone}
@@ -284,6 +286,7 @@ export default async function ProjetoPage({
       {partes && <ParteSeletor projectId={project.id} total={partes.total} escolhida={partes.escolhida} />}
       <ProjectView
         key={`${project.id}-${project.updated_at}-${project.status}-${project.datum}-${project.utm_zone}-${(rows ?? []).length}-${(rows ?? []).reduce((t, r) => t + Number(r.easting ?? 0) + Number(r.northing ?? 0), 0)}`}
+        formatoPreferido={(await getUserSettings(userId)).formato_export}
         projectId={project.id}
         initialVertices={vertices}
         initialZone={project.utm_zone}

@@ -47,7 +47,7 @@ export default function ReflectiveCard({
     <div
       ref={ref}
       onPointerMove={onMove}
-      className={`relative overflow-hidden rounded-xl border border-white/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_24px_-12px_rgb(0_0_0/0.8)] ${className ?? ''}`}
+      className={`relative overflow-hidden rounded-xl border border-white/15 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_24px_-12px_rgb(0_0_0/0.8)] ${className ?? ''}`}
       style={style}
     >
       {/* fundo LiquidChrome (React Bits) suavizado por um véu escuro para manter o texto legível */}

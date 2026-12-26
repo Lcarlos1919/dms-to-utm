@@ -10,6 +10,8 @@ import { isSupabaseAdminConfigured } from "@/lib/supabase/server"
 import { getStaffAccess } from "@/lib/staff"
 import { getUsageStatus } from "@/lib/usage"
 import { PlanoCard } from "@/components/app-shell/plano-card"
+import { ThemeSync } from "@/components/theme-sync"
+import { getUserSettings } from "@/lib/user-settings"
 import { SuporteChat } from "@/components/suporte/suporte-chat"
 
 export const metadata: Metadata = { robots: { index: false, follow: false } }
@@ -40,6 +42,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     }
   }
 
+  const settings = await getUserSettings(userId)
   const staff = await getStaffAccess()
   const adminCard = staff.isStaff ? (
     <Link
@@ -76,6 +79,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       }
     >
+      <ThemeSync tema={settings.theme} />
       {children}
       <SuporteChat />
     </AppShell>

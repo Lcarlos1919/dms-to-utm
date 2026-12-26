@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { ClerkProvider } from "@clerk/nextjs"
 import { ptBR } from "@clerk/localizations"
 import { clerkPublishableKey } from "@/lib/clerk-env"
+import { ThemeProvider } from "@/components/theme-provider"
 import { LenisProvider } from "@/components/providers/lenis-provider"
 import "leaflet/dist/leaflet.css"
 import "./globals.css"
@@ -65,7 +66,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0e1316",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 }
 
 function AppContent({ children }: { children: React.ReactNode }) {
@@ -83,10 +84,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-BR" className="dark">
+    <html lang="pt-BR" className="dark" suppressHydrationWarning>
             <body className={`${geist.variable} ${geistMono.variable} font-sans antialiased bg-background text-foreground`}>
         <ClerkProvider publishableKey={clerkPublishableKey} localization={clerkLocalization} afterSignOutUrl="/sign-in">
-          <AppContent>{children}</AppContent>
+          <ThemeProvider attribute="class" defaultTheme="dark" enableSystem storageKey="geomark-theme" disableTransitionOnChange>
+            <AppContent>{children}</AppContent>
+          </ThemeProvider>
         </ClerkProvider>
       </body>
     </html>

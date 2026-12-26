@@ -29,6 +29,7 @@ const navItems: Record<"dashboard" | "admin", NavItem[]> = {
     { href: "/dashboard/conversor", label: "Conversor (Beta)", icon: FileInput },
     { href: "/dashboard/escritorio", label: "Escritório", icon: Building2 },
     { href: "/dashboard/planos", label: "Planos", icon: CreditCard },
+    { href: "/dashboard/configuracoes", label: "Configurações", icon: Settings },
   ],
   admin: [
     { href: "/admin", label: "Visão geral", icon: LayoutDashboard, exact: true },
