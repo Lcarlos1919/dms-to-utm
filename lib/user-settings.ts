@@ -25,9 +25,10 @@ export async function getUserSettings(userId: string): Promise<UserSettings> {
 }
 
 export async function saveUserSettings(userId: string, parcial: Partial<UserSettings>) {
-  const atual = await getUserSettings(userId)
+  // Só as colunas enviadas entram no upsert: gravações simultâneas não sobrescrevem uma à outra
+  // e, na primeira vez, as demais colunas usam o padrão da tabela.
   const { error } = await createAdminClient()
     .from("user_settings")
-    .upsert({ user_id: userId, ...atual, ...parcial, updated_at: new Date().toISOString() }, { onConflict: "user_id" })
+    .upsert({ user_id: userId, ...parcial, updated_at: new Date().toISOString() }, { onConflict: "user_id" })
   return !error
 }

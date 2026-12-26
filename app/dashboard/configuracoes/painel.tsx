@@ -74,8 +74,10 @@ export function ConfiguracoesPainel({ inicial, email, nome, plano }: { inicial: 
     void salvar({ formato_export: f })
   }
   function restaurar() {
-    escolherTema("dark")
-    escolherFormato("xlsx")
+    setTemaLocal("dark")
+    setTheme("dark")
+    setFormato("xlsx")
+    void salvar({ theme: "dark", formato_export: "xlsx" })
   }
 
   return (
