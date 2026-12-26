@@ -22,6 +22,7 @@ export async function POST(request: Request) {
   const body = schema.safeParse(await request.json().catch(() => null))
   if (!body.success) return erroApi(400, "ENTRADA_INVALIDA", "Dados do convite inválidos.")
   const codigo = await criarConvite(atual.sala.id, userId, { ...body.data, clientes: body.data.clientes ?? null })
+  if (codigo === "SEM_ASSENTO") return erroApi(409, "SEM_ASSENTO", "A sala não tem assentos livres. Revogue um convite, remova alguém ou peça mais assentos.")
   if (!codigo) return erroApi(500, "ERRO_BANCO", "Não foi possível criar o convite.")
   return Response.json({ codigo, expiraEmDias: 7 }, { status: 201 })
 }
