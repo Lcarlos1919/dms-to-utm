@@ -1,12 +1,12 @@
 // Leitura de memoriais em texto corrido fora do modelo "azimute de A e distância de D até o vértice ID".
 // Percorre os ângulos do texto; para cada azimute procura a distância (depois ou antes dele) e o vértice de chegada.
 // Toda busca é feita em trechos de tamanho limitado, então o tempo cresce linearmente com o texto.
-import { DMS_SRC, dmsToDeg, fatorParaMetros, norm360, num } from './angulos';
+import { DMS_SRC, dmsToDeg, fatorParaMetros, norm360, num, rumoToAzimute } from './angulos';
 import type { Segmento } from './memorial';
 
 export interface LadosLivres { segmentos: Segmento[]; inicio?: string; avisos: string[] }
 
-interface Angulo { ini: number; fim: number; graus: number; texto: string; valido: boolean; temSegundos: boolean }
+interface Angulo { ini: number; fim: number; graus: number; texto: string; valido: boolean; temSegundos: boolean; tipo: Segmento['tipo'] }
 interface Lado {
   ini: number; fim: number;         // trecho do texto ocupado pelo lado, até o vértice de chegada
   angulo: Angulo; distancia: number;
@@ -26,12 +26,17 @@ const MAX_LADO_M = 100_000;
 /** Aceita milhar com espaço ("1 520,02") e pula o número de linha do PDF que cai antes do valor ("6 52,78 m"). */
 const DISTANCIA = String.raw`(?:\d{1,2}\s+(?=\d{1,2},\d+\s*m))?(\d{1,3}(?:\s\d{3})+,\d+|\d[\d.,]*\d|\d)(?!\d|[.,]\d|\s*°|\s*(?:da?m|hm)\b|\s*(?:bra[çc]a|vara|l[ée]gua|p[ée]s))\s*(?:(mm|km|quil[ôo]metros?|cm|cent[íi]metros?|m(?:etros?)?)(?![a-zà-ú]))?`;
 const DIST_DEPOIS = new RegExp(String.raw`^(\s*[,;]?\s*(?:(?:e|-|–)\s+)?(?:(?:por|com|uma|a|na)\s+){0,3}(?:(?:\d{1,2}\s+)?(?:dist[âa]ncia|extens[ãa]o)\s*(?:\(m\)\s*)?(?:(?:\d{1,2}\s+)?de\s+)?)?)${DISTANCIA}`, 'i');
-const DIST_ANTES = new RegExp(String.raw`[^\d.,]${DISTANCIA}\s*,?\s*e\s+(?:com\s+)?(?:o\s+)?azimute(?:\s+plano)?(?:\s+de)?\s*$`, 'i');
+/** "azimute A, confrontando com X, numa distância de D": a distância só aparece depois do confrontante. */
+const DIST_LONGE = new RegExp(String.raw`(?:dist[âa]ncia|extens[ãa]o)\s+de\s+${DISTANCIA}`, 'i');
+const DIST_ANTES = new RegExp(String.raw`[^\d.,]${DISTANCIA}\s*,?\s*(?:e\s+(?:com\s+)?|com\s+)(?:o\s+)?azimute(?:\s+plano)?(?:\s+de)?\s*$`, 'i');
 
 const MARCO = String.raw`(?:ponto|v[ée]rtice|marco|esta[çc][ãa]o)`;
-/** "D18-P-0039", "Pt 1630", "MC358", "M-442" ou só o número "69". Não pega o começo de uma coordenada. */
-const ID = String.raw`"?((?!(?:de|do|da|e|em|com|na|no)\s)(?:[A-Z0-9]{2,6}-[A-Z]{1,2}-\d{1,6}|[A-Z]{1,4}\s?[-–—~]?\s?\d{1,6}[A-Z]?(?:-\d+)?|\d{1,5})(?!\d|[.,]\d|\s*°))`;
-const CHEGADA = new RegExp(String.raw`(?:at[ée]\s+(?:(?:encontrar|atingir)\s+)?|chega(?:-?se)?\s+)(?:(?:o|a|no|na|ao)\s+)?${MARCO}[\s.]*(?:${ID})?`, 'i');
+/** "D18-P-0039", "BGH-M-CU36", "D3D-M0163", "Pt 1630", "MC358", "M-442" ou só o número "69". Não pega o começo de uma coordenada. */
+const ID = String.raw`["']?((?!(?:de|do|da|e|em|com|na|no)\s)(?:[A-Z][A-Z0-9]{1,5}-\s?(?:[A-Z]{1,2}-\s?)?[A-Z]{0,2}\d{1,6}[A-Z]?|[A-Z]{1,4}\s?[-–—~]?\s?\d{1,6}[A-Z]?(?:-\d+)?|\d{1,5}|[A-Z](?![A-Za-zÀ-ú]|\s*[=:]))(?!\d|[.,]\d|\s*°))`;
+const CHEGADA = new RegExp(String.raw`(?:at[ée]\s+(?:(?:encontrar|atingir|chegar)\s+)?|chega(?:-?se)?\s+)(?:(?:o|a|no|na|ao)\s+)?${MARCO}[\s.]*(?:(?:inicial\s+)?${ID})?`, 'i');
+/** "segue até o ponto 2 com azimute de A e distância de D": o vértice de chegada vem antes do lado. */
+const COM_AZIMUTE = /^\s*,?\s*com\s+(?:o\s+)?azimute/i;
+const CHEGADA_ANTES = new RegExp(CHEGADA.source + String.raw`\s*,?\s*com\s+(?:o\s+)?azimute\s+(?:de\s+)?$`, 'i');
 const MARCO_COM_ID = new RegExp(String.raw`${MARCO}\s+(?:denominad[oa]\s+)?${ID}`, 'gi');
 const INICIAL = /^[^;]{0,80}?(?:inicial|in[íi]cio)/i;
 
@@ -39,31 +44,39 @@ const FIM_PERIMETRO = /onde\s+(?:teve|deu)\s+in[íi]cio|(?:ponto|v[ée]rtice|mar
 /** O OCR perdeu o símbolo de minutos ("154°1256’"): o ângulo lido estaria truncado no grau. */
 const ANGULO_TRUNCADO = /^\s?[\dlIO~]/;
 const SEM_MEDIDA = /segu(?:e|indo)\s+pel[oa]\s+(?:limite|margem|divisa)/i;
+/** "até encontrar o vértice 9, através dos seguintes azimutes e distâncias:" só anuncia os lados que vêm a seguir. */
+const ANUNCIO = /at[ée]\s[^;]{1,120}?d[oa]s\s+seguintes\s+azimutes?/gi;
 const CURVA = /\bem\s+curva\b|\bdesenvolvimento\s+de\b/i;
 const CONFRONTANTE = /(?:confrontando|confinando|confronta)(?:\s+neste\s+trecho|\s+nesta\s+linha)?\s+com\s+([^;]{1,200}?)(?=\s*[,;]|\s+(?:com\s+(?:os?\s+)?(?:seguintes?\s+)?azimute|seguindo|segue)|\s*$)/i;
 
+/** Letra solta só é nome de vértice em maiúscula: "vértice A", não "até o ponto e". */
+const idLido = (s: string | undefined) => (s && !/^[a-z]$/.test(s) ? limpaId(s) : undefined);
+/** "MC-02" e "MC02", "XO1" (OCR) e "X01", "01" e "1" são o mesmo marco. */
+const chave = (id: string) => id.replace(/-/g, '').replace(/O(?=\d)/g, '0').replace(/(^|[A-Z])0+(?=\d)/g, '$1');
+const mesmoMarco = (a?: string, b?: string) => a !== undefined && b !== undefined && chave(a) === chave(b);
+
 /** Unifica as aspas que a extração de PDF devolve para minutos e segundos (‟ ‘ ’ ´ ″ ”). */
-const normalizaAspas = (t: string) => t.replace(/[‘’‛‟′´]/g, "'").replace(/[“”″¨]/g, '"').replace(/[º˚]/g, '°');
+const normalizaAspas = (t: string) => t.replace(/[‘’‛‟′´]/g, "'").replace(/[“”″¨]/g, '"').replace(/[º˚]/g, '°')
+  .replace(/((?:dist[âa]ncia|extens[ãa]o) de \d{1,4}) ?, ?(?=\d{2,3}\s*m)/gi, '$1,'); // "15, 07 metros" (OCR)
 
 function limpaId(s: string): string {
-  const id = s.replace(/\s+/g, '').replace(/[–—~]/g, '-').toUpperCase();
-  return id;
+  return s.replace(/\s+/g, '').replace(/[–—~]/g, '-').toUpperCase();
 }
-/** "MC-02" e "MC02" são o mesmo marco escrito de dois jeitos. */
-const mesmoMarco = (a?: string, b?: string) => a !== undefined && b !== undefined && a.replace(/-/g, '') === b.replace(/-/g, '');
 
 /** Ângulos cuja última palavra-chave antes deles é "azimute" (descarta lat/long, ângulos internos, rumos e meridianos). */
 function listarAzimutes(t: string): Angulo[] {
-  const re = new RegExp(`${DMS_SRC}|(azimute)|rumo|[âa]ngulo|deflex|latitude|longitude|\\blat\\b|\\blong\\b|meridiano|converg[êe]ncia`, 'gi');
+  const re = new RegExp(`${DMS_SRC}(?:\\s*([NS])([EWO])(?![A-Za-zÀ-ú]))?|(azimute)|rumo|[âa]ngulo|deflex|latitude|longitude|\\blat\\b|\\blong\\b|meridiano|converg[êe]ncia`, 'gi');
   const azimutes: Angulo[] = [];
   let emAzimute = false;
   for (const m of t.matchAll(re)) {
-    if (m[1] === undefined) { emAzimute = m[4] !== undefined; continue; }
+    if (m[1] === undefined) { emAzimute = m[6] !== undefined; continue; }
     if (!emAzimute) continue;
-    const graus = dmsToDeg(m[1], m[2], m[3]);
+    const lido = dmsToDeg(m[1], m[2], m[3]);
+    // "azimute de 53°05'24\" SW": o documento chama de azimute o que é rumo
+    const graus = m[4] ? rumoToAzimute(m[4], lido, m[5]) : lido;
     // Segundos iguais a 60 são arredondamento do programa que gerou o memorial ("134°59'60.00''")
-    const valido = graus <= 360 && Number(m[2] ?? 0) < 60 && (!m[3] || num(m[3]) <= 60);
-    azimutes.push({ ini: m.index, fim: m.index + m[0].length, graus, texto: m[0].trim(), valido, temSegundos: !!m[3] });
+    const valido = lido <= (m[4] ? 90 : 360) && Number(m[2] ?? 0) < 60 && (!m[3] || num(m[3]) <= 60);
+    azimutes.push({ ini: m.index, fim: m.index + m[0].length, graus, texto: m[0].trim(), valido, temSegundos: !!m[3], tipo: m[4] ? 'rumo' : 'azimute' });
   }
   return azimutes;
 }
@@ -72,6 +85,7 @@ function lerLado(t: string, a: Angulo, proximo: number): Lado | undefined {
   const depois = t.slice(a.fim, Math.min(a.fim + MAX_DEPOIS, proximo));
   if (!a.temSegundos && ANGULO_TRUNCADO.test(depois)) return undefined;
   let ini = a.ini;
+  let confrontanteAntes: string | undefined;
   let resto = 0; // posição em `depois` a partir da qual se procura o vértice de chegada
   let d = DIST_DEPOIS.exec(depois);
   let valor: string, unidade: string | undefined;
@@ -82,23 +96,35 @@ function lerLado(t: string, a: Angulo, proximo: number): Lado | undefined {
   } else {
     const base = Math.max(0, a.ini - MAX_ANTES);
     d = DIST_ANTES.exec(t.slice(base, a.ini));
-    if (!d) return undefined;
-    [, valor, unidade] = d;
-    ini = base + d.index + 1;
+    if (d) {
+      [, valor, unidade] = d;
+      ini = base + d.index + 1;
+    } else {
+      d = DIST_LONGE.exec(depois);
+      const pulado = d ? depois.slice(0, d.index) : '';
+      // Se já passou por um vértice ou por uma curva, a distância é de outro trecho
+      if (!d || CHEGADA.test(pulado) || CURVA.test(pulado)) return undefined;
+      [, valor, unidade] = d;
+      confrontanteAntes = nomeConfrontante(pulado.replace(/[\s,]*(?:e|n?uma|na|com)?\s*$/i, ''));
+      resto = d.index + d[0].length;
+    }
   }
   // "1,234.56" (programa em inglês): a vírgula é milhar
   const distancia = num(/^\d{1,3}(?:,\d{3})+\.\d+$/.test(valor) ? valor.replace(/,/g, '') : valor) * fatorParaMetros(unidade);
   if (!(distancia < MAX_LADO_M)) return undefined;
   const trecho = depois.slice(resto);
-  const c = CHEGADA.exec(trecho);
+  const antes = CHEGADA_ANTES.exec(t.slice(Math.max(0, ini - MAX_ANTES), ini));
+  const seguinte = antes ? null : CHEGADA.exec(trecho);
+  // "...; deste segue até o ponto 3 com azimute": essa chegada é do próximo lado
+  const c = seguinte && COM_AZIMUTE.test(trecho.slice(seguinte.index + seguinte[0].length)) ? null : seguinte;
   const fimChegada = c ? c.index + c[0].length : 0;
   return {
     ini, fim: a.fim + resto + fimChegada, angulo: a,
     emMilimetros: /^mm$/i.test(unidade ?? ''),
     distancia,
-    para: c?.[1] ? limpaId(c[1]) : undefined,
-    voltaAoInicio: !!c && !c[1] && INICIAL.test(trecho.slice(fimChegada)),
-    confrontante: c ? nomeConfrontante(trecho.slice(0, c.index)) : undefined,
+    para: idLido(antes?.[1] ?? c?.[1]),
+    voltaAoInicio: !!c && !idLido(c[1]) && INICIAL.test(trecho.slice(fimChegada)),
+    confrontante: confrontanteAntes ?? (c ? nomeConfrontante(trecho.slice(0, c.index)) : undefined),
     continuaSemMedida: !!c && SEM_MEDIDA.test(trecho.slice(0, c.index)),
   };
 }
@@ -121,7 +147,7 @@ function acharInicio(t: string, primeiroLado: number): string | undefined {
   const marcos = [...abertura.matchAll(MARCO_COM_ID)];
   // Com "inicia-se", vale o primeiro marco citado; sem ele, o último antes do lado ("Do vértice 68, segue...").
   const m = inicia >= 0 ? marcos[0] : marcos[marcos.length - 1];
-  return m && limpaId(m[1]);
+  return m && idLido(m[1]);
 }
 
 /** O confrontante entre dois lados é do próximo ("deste, segue confrontando com X") ou do anterior ("..., confrontando com X, daí segue"). */
@@ -132,11 +158,23 @@ function confrontanteEntreLados(entre: string): { nome: string; doProximo: boole
 }
 
 /** Vértice alcançado entre dois lados lidos: um trecho sem medidas (rio, curva, limite) ou um lado ilegível. */
-function chegadaEntreLados(entre: string): { para?: string; semMedida: boolean } | undefined {
+function chegadaEntreLados(trecho: string): { para?: string; semMedida: boolean } | undefined {
+  const entre = trecho.replace(ANUNCIO, '');
   const chegadas = [...entre.matchAll(new RegExp(CHEGADA.source, 'gi'))];
   const ultima = chegadas[chegadas.length - 1];
   if (!ultima) return undefined;
-  return { para: ultima[1] && limpaId(ultima[1]), semMedida: !/azimute/i.test(entre.slice(0, ultima.index)) };
+  if (COM_AZIMUTE.test(entre.slice(ultima.index + ultima[0].length))) return undefined;
+  return { para: idLido(ultima[1]), semMedida: !/azimute/i.test(entre.slice(0, ultima.index)) };
+}
+
+/** Voltar ao nome do marco inicial só encerra o perímetro se a geometria também voltar (um "P-001" mal lido não encerra). */
+const MAX_ERRO_RELATIVO_FECHO = 0.1;
+function voltouAoInicio(lados: Lado[]): boolean {
+  const soma = lados.reduce((s, l) => {
+    const rad = (l.angulo.graus * Math.PI) / 180;
+    return { x: s.x + l.distancia * Math.sin(rad), y: s.y + l.distancia * Math.cos(rad), per: s.per + l.distancia };
+  }, { x: 0, y: 0, per: 0 });
+  return Math.hypot(soma.x, soma.y) <= soma.per * MAX_ERRO_RELATIVO_FECHO;
 }
 
 /** Separa os lados do primeiro perímetro e diz onde ele acaba. */
@@ -149,8 +187,8 @@ function primeiroPerimetro(t: string, azimutes: Angulo[], inicioDe: (l: Lado) =>
     const anterior = lados[lados.length - 1];
     if (!anterior) inicio = inicioDe(lado);
     else {
-      const fechou = anterior.voltaAoInicio || mesmoMarco(anterior.para, inicio);
-      if (fechou || FIM_PERIMETRO.test(t.slice(anterior.fim, Math.min(lado.ini, anterior.fim + MAX_ENTRE_LADOS))))
+      const fechou = anterior.voltaAoInicio || (mesmoMarco(anterior.para, inicio) && voltouAoInicio(lados));
+      if (fechou || FIM_PERIMETRO.test(t.slice(anterior.fim, Math.min(lado.ini, anterior.fim + MAX_ENTRE_LADOS)).replace(ANUNCIO, '')))
         return { lados, inicio, fim: anterior.fim, haOutro: true };
     }
     lados.push(lado);
@@ -179,12 +217,12 @@ export function lerLadosLivres(texto: string, maxSegmentos: number): LadosLivres
     if (l.continuaSemMedida || salto?.semMedida || (i && CURVA.test(entre))) semMedida++;
     const conf = confrontanteEntreLados(entre.slice(-MAX_ENTRE_LADOS));
     if (conf && !conf.doProximo && i) segmentos[i - 1] = { ...segmentos[i - 1], confrontante: segmentos[i - 1].confrontante ?? conf.nome };
-    const para = l.para ?? (l.voltaAoInicio && inicio ? inicio : `SEM-NOME-${++semNome}`);
+    const para = mesmoMarco(l.para, inicio) ? inicio! : l.para ?? (l.voltaAoInicio && inicio ? inicio : `SEM-NOME-${++semNome}`);
     if (l.distancia === 0) zeros++;
     if (l.emMilimetros) avisos.push(`Segmento ${atual}→${para}: o memorial traz a distância em "mm"; lida como ${l.distancia} metros, conferir.`);
     if (!l.angulo.valido || !(l.distancia >= 0)) avisos.push(`Segmento ${atual}→${para}: valor suspeito (${l.angulo.texto}, ${l.distancia} m)`);
     segmentos.push({
-      de: atual, para, azimute: norm360(l.angulo.graus), azimuteTexto: l.angulo.texto, tipo: 'azimute',
+      de: atual, para, azimute: norm360(l.angulo.graus), azimuteTexto: l.angulo.texto, tipo: l.angulo.tipo,
       distancia: l.distancia, confrontante: l.confrontante ?? (conf?.doProximo ? conf.nome : undefined),
     });
     atual = para;
