@@ -8,6 +8,14 @@ export function num(s: string): number {
   return parseFloat(s.replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
 }
 
+/** Distância sem unidade é tomada como metros (modelo comum: "29,97 ao Lado Esquerdo"). */
+export function fatorParaMetros(unidade: string | undefined): number {
+  if (!unidade) return 1;
+  if (/^(km|quil)/i.test(unidade)) return 1000;
+  if (/^(cm|cent)/i.test(unidade)) return 0.01;
+  return 1;
+}
+
 /** Casa um DMS tolerante: aspas de segundos podem faltar, minutos/segundos podem faltar. */
 export const DMS_SRC = `(\\d{1,3})\\s*${DEG}\\s*(?:(\\d{1,2})\\s*${MIN}\\s*(?:(\\d{1,2}(?:[.,]\\d+)?)\\s*(?:${SEC})?)?)?`;
 

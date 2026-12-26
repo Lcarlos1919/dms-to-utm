@@ -2,6 +2,7 @@ import { DMS_SRC, dmsToDeg, norm360, num, rumoToAzimute } from './angulos';
 import { conferirPoligonal, lerTabelaPerimetro, lerTabelaTolerante, sugerirCorrecaoDigito, type Conferencia } from './tabela';
 import { normalizarOcr } from './ocr-normalizar';
 import { lerDeflexoes } from './deflexao';
+import { lerLadosLivres } from './memorial-livre';
 import { refinarLeitura, type DiagnosticoLeitura } from './camadas';
 
 export interface Segmento {
@@ -65,7 +66,29 @@ export function lerMemorial(textoBruto: string): MemorialLido {
       base.avisos.push('Descrição por deflexões: o azimute de cada lado foi calculado somando as deflexões ao azimute inicial. Confira no documento original.');
     }
   }
+  if (base.conferencia?.valido !== true) usarFormatosLivres(textoBruto, base);
   return refinarLeitura(textoBruto, base);
+}
+
+const MAX_SEGMENTOS_LIVRES = 5_000;
+/** Avisos da leitura descartada; os do cabeçalho (gleba deduzida, carimbo do município) continuam valendo. */
+const AVISO_DA_TABELA = /^(?:Nenhum segmento|Conferência da tabela|Sugestão|Foram vistas|A descrição não volta|Ponto inicial|Segmento |Memorial lido por|Azimutes e distâncias lidos)/;
+
+/**
+ * Formatos fora do padrão "azimute de A por D até o vértice": distância antes do azimute, rótulo antes dos valores,
+ * lista de pares, vértice só com número (memorial-livre.ts). Troca a leitura só se a nova fechar ou se não havia nenhum lado.
+ */
+function usarFormatosLivres(textoBruto: string, base: MemorialLido): void {
+  const livre = lerLadosLivres(normalizaTexto(normalizarOcr(textoBruto)), MAX_SEGMENTOS_LIVRES);
+  if (livre.segmentos.length < 3) return;
+  const conferencia = conferirPoligonal(livre.segmentos, { perimetroM: base.perimetroM, areaHa: base.areaHa });
+  if (!conferencia.valido && base.segmentos.length) return;
+  base.segmentos = livre.segmentos;
+  base.inicio = livre.inicio ?? livre.segmentos[0].de;
+  base.conferencia = conferencia;
+  base.avisos = [...base.avisos.filter(a => !AVISO_DA_TABELA.test(a)), 'Memorial lido por um formato alternativo: confira a tabela.', ...livre.avisos];
+  if (!conferencia.valido) base.avisos.push(`Conferência da tabela falhou: ${conferencia.problemas.join('; ')}.`);
+  if (!livre.inicio) base.avisos.push('Ponto inicial não identificado.');
 }
 
 function lerMemorialBase(textoBruto: string): MemorialLido {
